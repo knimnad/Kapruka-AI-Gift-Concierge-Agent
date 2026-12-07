@@ -39,7 +39,7 @@ def main() -> int:
     t = usage_tracker.totals()
     print(f"reply: {reply}")
     print(f"tokens in/out: {t['input_tokens']}/{t['output_tokens']}  latency: {t['latency_ms']:.0f} ms  cost: ${t['cost_usd']:.6f}")
-    print(f"trace: {url or '(tracing off)'}")
+    print(f"trace: {url or ('(no URL: check LANGFUSE_BASE_URL region)' if tracing.is_enabled() else '(tracing off)')}")
     tracing.flush()
     return 0
 

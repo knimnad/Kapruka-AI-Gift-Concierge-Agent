@@ -27,22 +27,21 @@ _warned: set[str] = set()
 # Circuit breaker for *synchronous* LangFuse calls (prompt fetch, trace URL lookup).
 # After one failure we skip remote calls for `tracing.remote_cooldown_s`, so an outage
 # never adds seconds of blocking latency to every turn. Span export is already async.
+# One breaker per kind of call, so a missing prompt (404) does not block the trace URL.
 _now: Callable[[], float] = time.monotonic
-_remote_down_until: float = 0.0
+_down_until: dict[str, float] = {}
 
 
-def _remote_available() -> bool:
-    return _now() >= _remote_down_until
+def _remote_available(kind: str) -> bool:
+    return _now() >= _down_until.get(kind, 0.0)
 
 
-def _trip_breaker() -> None:
-    global _remote_down_until
-    _remote_down_until = _now() + get_settings().tracing.remote_cooldown_s
+def _trip_breaker(kind: str) -> None:
+    _down_until[kind] = _now() + get_settings().tracing.remote_cooldown_s
 
 
 def reset_breaker() -> None:
-    global _remote_down_until
-    _remote_down_until = 0.0
+    _down_until.clear()
 
 
 def _warn_once(helper: str, err: Exception) -> None:
@@ -136,12 +135,12 @@ def score_trace(name: str, value: float) -> None:
 
 def get_trace_url() -> str | None:
     """URL of the current trace. Call it inside `trace_turn` or an observed function."""
-    if not is_enabled() or not _remote_available():
+    if not is_enabled() or not _remote_available("trace_url"):
         return None
     try:
         return _client().get_trace_url()
     except Exception as err:
-        _trip_breaker()
+        _trip_breaker("trace_url")
         _warn_once("get_trace_url", err)
         return None
 
@@ -152,7 +151,7 @@ def fetch_prompt(name: str, fallback: str) -> str:
     Fails fast (no SDK retries, short timeout) and trips the circuit breaker on failure, so a
     LangFuse outage costs at most one short timeout per cooldown window, not one per prompt.
     """
-    if not is_enabled() or not _remote_available():
+    if not is_enabled() or not _remote_available("prompt"):
         return fallback
     try:
         prompt = _client().get_prompt(
@@ -162,10 +161,10 @@ def fetch_prompt(name: str, fallback: str) -> str:
             fetch_timeout_seconds=get_settings().tracing.prompt_fetch_timeout_s,
         )
         if getattr(prompt, "is_fallback", False):
-            _trip_breaker()  # the SDK hid the failure and handed back our fallback
+            _trip_breaker("prompt")  # the SDK hid the failure (or 404) and handed back our fallback
         return prompt.compile()
     except Exception as err:
-        _trip_breaker()
+        _trip_breaker("prompt")
         _warn_once("fetch_prompt", err)
         return fallback
 

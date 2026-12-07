@@ -149,3 +149,15 @@ def test_get_trace_url_respects_circuit_breaker(monkeypatch, enabled_tracing):
     monkeypatch.setattr(tracing, "_now", lambda: 5000.0)
     assert tracing.get_trace_url() is None and tracing.get_trace_url() is None
     assert len(calls) == 1
+
+
+def test_prompt_fallback_does_not_block_trace_url(monkeypatch, enabled_tracing):
+    """A missing prompt (404) only pauses prompt fetches; the trace URL must still be fetched."""
+    class LF(_FakeLF):
+        def get_trace_url(self):
+            return "https://lf/project/P/traces/abc"
+
+    lf = LF(remote_ok=False)  # prompt not uploaded -> SDK returns our fallback
+    monkeypatch.setattr(tracing, "_client", lambda: lf)
+    assert tracing.fetch_prompt("kapruka-x", fallback="LOCAL") == "LOCAL"
+    assert tracing.get_trace_url() == "https://lf/project/P/traces/abc"

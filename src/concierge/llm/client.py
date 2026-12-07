@@ -7,12 +7,15 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import threading
 import time
-from typing import Any, Callable, TypeVar
+from collections import OrderedDict
+from typing import Any, Callable, Literal, TypeVar
 
+import numpy as np
 import openai
 from loguru import logger
 from pydantic import BaseModel, ValidationError
@@ -288,3 +291,98 @@ def chat(messages: list[Message], **kwargs: Any) -> LLMResponse:
 
 def chat_json(messages: list[Message], schema: type[T], **kwargs: Any) -> T:
     return get_client().chat_json(messages, schema, **kwargs)
+
+
+# ---------------------------------------------------------------------------
+# Text embeddings: one model for the whole project (CLAUDE.md §4)
+# ---------------------------------------------------------------------------
+#
+# kind="query"   -> asymmetric search side (user message, search_text); gets embeddings.query_prefix
+# kind="passage" -> stored content, and both sides of symmetric comparisons (fact vs fact, CAG)
+
+EmbedKind = Literal["query", "passage"]
+
+_embed_cache: "OrderedDict[str, np.ndarray]" = OrderedDict()
+_embed_lock = threading.Lock()
+_text_model: Any = None
+_text_dim: int | None = None
+
+
+def embedding_model_name() -> str:
+    return get_settings().env.embed_model
+
+
+def _load_text_model() -> Any:
+    global _text_model
+    if _text_model is None:
+        env = get_settings().env
+        if env.embed_provider == "fastembed":
+            from fastembed import TextEmbedding
+
+            logger.info("Loading embedding model {}", env.embed_model)
+            _text_model = TextEmbedding(model_name=env.embed_model)
+        else:
+            if env.openai_api_key is None:
+                raise LLMConfigError("OPENAI_API_KEY is not set but EMBED_PROVIDER=openai.")
+            _text_model = openai.OpenAI(api_key=env.openai_api_key.get_secret_value(), max_retries=3)
+    return _text_model
+
+
+def embedding_dim() -> int:
+    global _text_dim
+    if _text_dim is None:
+        env = get_settings().env
+        if env.embed_provider == "fastembed":
+            from fastembed import TextEmbedding
+
+            _text_dim = int(TextEmbedding.get_embedding_size(env.embed_model))
+        else:
+            _text_dim = int(_embed_uncached(["dimension probe"]).shape[1])
+    return _text_dim
+
+
+def _embed_uncached(texts: list[str]) -> np.ndarray:
+    """Embed texts as given (any query prefix is already applied). Returns float32 (n, dim)."""
+    model = _load_text_model()
+    if get_settings().env.embed_provider == "fastembed":
+        batch = get_settings().embeddings.batch_size
+        vecs = list(model.embed(texts, batch_size=batch))
+    else:
+        resp = model.embeddings.create(model=embedding_model_name(), input=texts)
+        vecs = [d.embedding for d in resp.data]
+    return np.asarray(vecs, dtype=np.float32)
+
+
+def clear_embed_cache() -> None:
+    with _embed_lock:
+        _embed_cache.clear()
+
+
+def embed(texts: list[str], kind: EmbedKind = "passage") -> np.ndarray:
+    """L2-normalised float32 vectors, shape (len(texts), dim). Repeated texts come from an LRU cache."""
+    if kind not in ("query", "passage"):
+        raise ValueError(f"kind must be 'query' or 'passage', got {kind!r}")
+    settings = get_settings()
+    if not texts:
+        return np.zeros((0, embedding_dim()), dtype=np.float32)
+    prefix = settings.embeddings.query_prefix if kind == "query" else ""
+    model = settings.env.embed_model
+    prepared = [prefix + t for t in texts]
+    keys = [hashlib.sha256(f"{model}|{kind}|{t}".encode()).hexdigest() for t in prepared]
+
+    with _embed_lock:
+        found = {k: _embed_cache[k] for k in keys if k in _embed_cache}
+        for k in found:
+            _embed_cache.move_to_end(k)
+    missing = [(k, t) for k, t in dict(zip(keys, prepared)).items() if k not in found]
+    if missing:
+        vecs = _embed_uncached([t for _, t in missing])
+        norms = np.linalg.norm(vecs, axis=1, keepdims=True)
+        vecs = vecs / np.where(norms == 0, 1.0, norms)
+        with _embed_lock:
+            for (k, _), v in zip(missing, vecs):
+                _embed_cache[k] = v
+                found[k] = v
+            while len(_embed_cache) > settings.embeddings.cache_size:
+                _embed_cache.popitem(last=False)
+    return np.stack([found[k] for k in keys]).astype(np.float32)

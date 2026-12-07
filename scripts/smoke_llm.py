@@ -8,7 +8,7 @@ import sys
 
 from concierge import tracing
 from concierge.config import get_settings
-from concierge.llm.client import chat, embed, embedding_model_name, usage_tracker
+from concierge.llm.client import api_key_for_provider, chat, embed, embedding_model_name, usage_tracker
 from concierge.llm.prompts import get_prompt_text
 
 
@@ -28,9 +28,9 @@ def smoke_turn() -> str:
 
 def main() -> int:
     s = get_settings()
-    key = s.env.openai_api_key if s.env.llm_provider == "openai" else s.env.gemini_api_key
+    key, var = api_key_for_provider(s.env)
     if key is None:
-        print(f"No API key for provider '{s.env.llm_provider}'. Fill in .env (see .env.example).")
+        print(f"No API key for provider '{s.env.llm_provider}': set {var} in .env (see .env.example).")
         return 1
     print(f"provider={s.env.llm_provider} model={s.env.llm_model} tracing={'on' if tracing.is_enabled() else 'off'}")
     with tracing.trace_turn(session_id="smoke", user_id="dev", tags=["smoke"]):

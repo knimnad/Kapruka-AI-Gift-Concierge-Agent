@@ -26,6 +26,14 @@ from concierge.config import Settings, get_settings
 Message = dict[str, str]
 
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+
+# provider -> (.env variable holding the key, base URL; None = OpenAI default)
+PROVIDERS: dict[str, tuple[str, str | None]] = {
+    "openai": ("OPENAI_API_KEY", None),
+    "gemini": ("GEMINI_API_KEY", GEMINI_BASE_URL),
+    "openrouter": ("OPENROUTER_API_KEY", OPENROUTER_BASE_URL),
+}
 TRANSIENT_ERRORS: tuple[type[Exception], ...] = (
     openai.APITimeoutError,
     openai.APIConnectionError,
@@ -132,6 +140,12 @@ class UsageTracker:
 usage_tracker = UsageTracker()
 
 
+def api_key_for_provider(env: Any) -> tuple[Any, str]:
+    """(key or None, name of the .env variable) for the configured LLM provider."""
+    var, _ = PROVIDERS[env.llm_provider]
+    return getattr(env, var.lower()), var
+
+
 class LLMClient:
     def __init__(
         self,
@@ -149,10 +163,8 @@ class LLMClient:
         if self._sdk is not None:
             return self._sdk
         env, llm = self.settings.env, self.settings.llm
-        if env.llm_provider == "openai":
-            key, key_name, base_url = env.openai_api_key, "OPENAI_API_KEY", None
-        else:
-            key, key_name, base_url = env.gemini_api_key, "GEMINI_API_KEY", GEMINI_BASE_URL
+        key, key_name = api_key_for_provider(env)
+        base_url = PROVIDERS[env.llm_provider][1]
         if key is None:
             raise LLMConfigError(f"{key_name} is not set. Add it to .env (see .env.example).")
         self._sdk = openai.OpenAI(

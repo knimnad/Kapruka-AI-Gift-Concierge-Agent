@@ -19,13 +19,13 @@ Keys in `.env`:
 
 | Variable | Where to get it | Needed for |
 |---|---|---|
-| `OPENAI_API_KEY` | platform.openai.com | LLM calls (`gpt-4o-mini`) |
+| `OPENAI_API_KEY` **or** `OPENROUTER_API_KEY` | platform.openai.com or openrouter.ai/keys | LLM calls (`gpt-4o-mini`) |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | free project at cloud.langfuse.com → Settings → API keys | tracing (optional: without keys tracing turns itself off) |
 | `TAVILY_API_KEY` | tavily.com (free tier) | FAQ web fallback, Phase 3 |
 
 Embeddings run locally with FastEmbed (`BAAI/bge-small-en-v1.5`, free). The model downloads on first use (~130 MB).
 
-To use Gemini instead of OpenAI, set `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-2.0-flash` and `GEMINI_API_KEY`.
+**Other models:** to use OpenRouter (many models with one key), set `LLM_PROVIDER=openrouter`, `OPENROUTER_API_KEY`, and `LLM_MODEL` to an OpenRouter model id such as `openai/gpt-4o-mini` (list: openrouter.ai/models). For Gemini directly: `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-2.0-flash`, `GEMINI_API_KEY`. Add the per-token price of a new model to `llm.pricing_usd_per_1m` in `config/settings.yaml` so cost tracking works.
 
 ## Commands
 

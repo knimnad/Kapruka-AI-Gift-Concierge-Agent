@@ -78,3 +78,30 @@ def test_generation_metadata_has_no_secrets(settings_with_key, monkeypatch):
     LLMClient(settings_with_key, sdk_client=FakeSDK(["x"])).chat(MSG)
     assert seen["model"] == "gpt-4o-mini" and seen["usage"] == {"input": 10, "output": 5}
     assert "sk-test" not in repr(seen)
+
+
+def test_openrouter_needs_openrouter_key():
+    s = load_settings(SETTINGS_YAML, env={"LLM_PROVIDER": "openrouter", "LLM_MODEL": "openai/gpt-4o-mini"})
+    with pytest.raises(LLMConfigError, match="OPENROUTER_API_KEY"):
+        LLMClient(s).chat(MSG)
+
+
+def test_openrouter_uses_openrouter_base_url():
+    s = load_settings(SETTINGS_YAML, env={"LLM_PROVIDER": "openrouter", "LLM_MODEL": "openai/gpt-4o-mini",
+                                          "OPENROUTER_API_KEY": "sk-or-test"})
+    sdk = LLMClient(s)._sdk_client()
+    assert str(sdk.base_url).startswith("https://openrouter.ai/api/v1")
+
+
+def test_openrouter_model_has_price(settings):
+    s = load_settings(SETTINGS_YAML, env={"LLM_PROVIDER": "openrouter", "LLM_MODEL": "openai/gpt-4o-mini"})
+    r = LLMClient(s, sdk_client=FakeSDK(["x"], usage=(10, 5))).chat(MSG)
+    assert r.cost_usd == pytest.approx(10 * 0.15e-6 + 5 * 0.60e-6)
+
+
+def test_api_key_for_provider_names_the_variable():
+    from concierge.llm.client import api_key_for_provider
+
+    s = load_settings(SETTINGS_YAML, env={"LLM_PROVIDER": "openrouter", "OPENROUTER_API_KEY": "sk-or-1"})
+    key, var = api_key_for_provider(s.env)
+    assert var == "OPENROUTER_API_KEY" and key.get_secret_value() == "sk-or-1"

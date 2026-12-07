@@ -23,10 +23,11 @@ class _Section(BaseModel):
 # ---------- .env ----------
 
 class EnvSettings(_Section):
-    llm_provider: Literal["openai", "gemini"] = "openai"
+    llm_provider: Literal["openai", "gemini", "openrouter"] = "openai"
     llm_model: str = "gpt-4o-mini"
     openai_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
+    openrouter_api_key: SecretStr | None = None
     embed_provider: Literal["fastembed", "openai"] = "fastembed"
     embed_model: str = "BAAI/bge-small-en-v1.5"
     clip_image_model: str = "Qdrant/clip-ViT-B-32-vision"

@@ -6,13 +6,17 @@ else
   PY := .venv/bin/python
 endif
 
-.PHONY: venv install test smoke prompts notebooks check crawl ingest eval api ui
+.PHONY: venv install kernel test smoke prompts notebooks check crawl ingest eval api ui
 
 venv:            ## create the project virtualenv
 	python -m venv .venv
 
-install:         ## install the package + dev tools into .venv
+install:         ## install the package + dev tools into .venv, and register the notebook kernel
 	$(PY) -m pip install -e ".[dev]"
+	$(PY) -m ipykernel install --user --name kapruka --display-name "Python (kapruka-concierge)"
+
+kernel:          ## (re)register the 'kapruka' Jupyter kernel pointing at .venv
+	$(PY) -m ipykernel install --user --name kapruka --display-name "Python (kapruka-concierge)"
 
 test:            ## unit tests (no network, no keys)
 	$(PY) -m pytest -q
@@ -22,6 +26,11 @@ smoke:           ## one real LLM call, traced in LangFuse (needs .env keys)
 
 prompts:         ## upload local prompts to LangFuse prompt management
 	$(PY) scripts/upload_prompts.py
+
+notebooks:       ## run every notebook top to bottom, saving outputs
+	$(PY) scripts/run_notebooks.py
+
+check: test notebooks   ## THE build check: unit tests + all notebooks
 
 # ---- later phases: each phase replaces its stub ----
 crawl:           ## Phase 1

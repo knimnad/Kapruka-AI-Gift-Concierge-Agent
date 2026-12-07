@@ -14,6 +14,7 @@ from concierge.crawler.discover import (
 )
 
 from .conftest import BASE, fx
+from .fakes import fake_fetcher
 
 SITEMAPS = {
     "root": f"{BASE}/scripts/sitemap_category_root.jsp?domain=lk",
@@ -85,17 +86,6 @@ def test_save_and_load_tree(tmp_path, tree):
     assert again == tree and isinstance(again["cakes"], CategoryNode)
 
 
-class DictFetcher:
-    """Tiny stand-in until Task 3's FakeTransport: serves fixture text by URL."""
-
-    def __init__(self, pages: dict[str, str]):
-        self.pages, self.calls = pages, []
-
-    async def fetch_text(self, url: str) -> str:
-        self.calls.append(url)
-        return self.pages[url]
-
-
 def test_discover_end_to_end_with_fixtures(scope):
     robots = "User-agent: *\nDisallow: /lk/online/flowers\nSitemap: https://www.kapruka.com/sitemap.xml\n"
     pages = {
@@ -109,10 +99,10 @@ def test_discover_end_to_end_with_fixtures(scope):
         SITEMAPS["feed"]: fx("productfeed_lk.xml"),
         SITEMAPS["feed_pc"]: fx("productfeed_lk.xml"),
     }
-    f = DictFetcher(pages)
+    f = fake_fetcher(pages, scope)
     result = asyncio.run(discover(f, scope))
     assert "cakes/kapruka_cakes/birthday" in result.tree
     assert "flowers" not in result.tree  # robots.txt says no
     assert result.product_feed_urls and len(result.product_feed_urls) == len(set(result.product_feed_urls))
     assert result.robots.allowed(f"{BASE}/lk/online/cakes")
-    assert not any("domain=au" in c or "realestate" in c for c in f.calls)  # only the /lk/ sitemaps
+    assert not any("domain=au" in c or "realestate" in c for c in f.transport.calls)  # only the /lk/ sitemaps

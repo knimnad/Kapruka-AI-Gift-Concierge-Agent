@@ -1,0 +1,157 @@
+# Content Signals Policy (https://contentsignals.org/)
+# As a condition of accessing this website, you agree to abide by the following:
+#   search=yes   : indexing with links/snippets is permitted (excludes AI-generated summaries)
+#   ai-input=yes : use as real-time input to AI answers (RAG, grounding, citations) is permitted
+#   ai-train=no  : use for training or fine-tuning AI models is NOT permitted
+
+Sitemap: https://www.kapruka.com/sitemap.xml
+
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /shops/customerAccounts/images/
+Allow: /shops/checkout/images/
+Allow: /dictionary/EnglishToSinhala.jsp$
+Allow: /dictionary/images/
+Allow: /dictionary/data/
+Allow: /dictionary/theme/
+Disallow: /dictionary/
+Disallow: /searchLocal/
+Disallow: /srilanka_online_shopping.jsp?d=d*
+Disallow: /srilanka_online_shopping.jsp?d=m*
+Disallow: /srilanka_online_shopping.jsp?m=m*
+Disallow: /srilanka_online_shopping.jsp?*subcat=
+Disallow: /*/srilanka_online_shopping.jsp?*subcat=
+Disallow: /srilanka_online_search.jsp
+Disallow: /*/srilanka_online_search.jsp
+# Keyword shortcuts that redirect to real pages (srilanka_online_search.jsp lines ~102-150): keep them followable
+Allow: /srilanka_online_search.jsp?d=cake$
+Allow: /srilanka_online_search.jsp?d=cakes$
+Allow: /srilanka_online_search.jsp?d=flower$
+Allow: /srilanka_online_search.jsp?d=flowers$
+Allow: /srilanka_online_search.jsp?d=grocery$
+Allow: /srilanka_online_search.jsp?d=valentine$
+Allow: /srilanka_online_search.jsp?d=money$
+# Country searches redirect to /online/<country> (intGiftsBean.getDeliveryCountrySlugForSearch)
+Allow: /srilanka_online_search.jsp?d=usa$
+Allow: /srilanka_online_search.jsp?d=canada$
+Allow: /srilanka_online_search.jsp?d=australia$
+Allow: /srilanka_online_search.jsp?d=uk$
+Allow: /srilanka_online_search.jsp?d=uae$
+Allow: /srilanka_online_search.jsp?d=dubai$
+Allow: /srilanka_online_search.jsp?d=france$
+Allow: /srilanka_online_search.jsp?d=new_zealand$
+Allow: /srilanka_online_search.jsp?d=italy$
+Allow: /srilanka_online_search.jsp?d=india$
+Disallow: /admin_console.jsp
+Disallow: /servlet/
+Disallow: /shops/checkout/
+Disallow: /ac/
+Disallow: /feedBack/
+Disallow: /horescope/horoscopePreviewPage.jsp
+Disallow: /Sri_Lanka/sri_lanka_pictures_zoom.jsp
+Disallow: /smail/mailClient/startClientPage.jsp
+Disallow: /actions/
+Disallow: /scripts/kapruka_online_flash_player.swf
+Disallow: /shops/customerAccounts/
+Disallow: /shops/utils/getProductImageByID_General.jsp
+Disallow: /shops/utils/also_bought_product_view_redirector.jsp
+Disallow: /shops/utils/apparelZoomDisplay.jsp
+Disallow: /shops/utils/audioStream.jsp
+Disallow: /shops/utils/bookZoomDisplay.jsp
+Disallow: /shops/utils/cakesZoomDisplay.jsp
+Disallow: /shops/utils/cdZoomDisplay.jsp
+Disallow: /shops/utils/craftsZoomDisplay.jsp
+Disallow: /shops/utils/giftVouchersZoomDisplay.jsp
+Disallow: /shops/utils/hampersZoomDisplay.jsp
+Disallow: /shops/utils/horoscopeZoomDisplay.jsp
+Disallow: /shops/utils/liquorZoomDisplay.jsp
+Disallow: /shops/utils/maskZoomDisplay.jsp
+Disallow: /shops/utils/noDelivery.jsp
+Disallow: /shops/utils/onlineMoreView.jsp
+Disallow: /shops/utils/onlineMoreViewGrocery.jsp
+Disallow: /shops/utils/onlineMoreViewMerchandise.jsp
+Disallow: /shops/utils/online_delivery_limitations.jsp
+Disallow: /shops/utils/specialGiftsZoomDisplay.jsp
+Disallow: /shops/utils/videoZoomDisplay.jsp
+Disallow: /shops/utils/zoomDisplay.jsp
+Disallow: /shops/customGifts/custom_designer.jsp
+Disallow: /shops/customGifts/uploadHandler.jsp
+Disallow: /shops/customGifts/large_preview.jsp
+Disallow: /shops/customGifts/engraved_pen_step2.jsp
+Disallow: /shops/cakes/customCakes/cakePhotoAlbums/cakeAlbumSelect.jsp
+Disallow: /contactUs/remindersStockForm.jsp
+Disallow: /Sri_Lanka/groceryOnline/cart.jsp
+Disallow: /Sri_Lanka/groceryOnline/groceryCartAccountLogin.jsp
+Disallow: /Sri_Lanka/groceryOnline/groceryOrderForm.jsp
+Disallow: /Sri_Lanka/groceryOnline/groceryOrderFormUK.jsp
+Disallow: /Sri_Lanka/Sri_Lanka/media_download/cart.jsp
+Disallow: /Sri_Lanka/Sri_Lanka/media_download/downloadLoadPBalancer.jsp
+Disallow: /Sri_Lanka/media_download/downloadLoadPBalancer.jsp
+Disallow: /Sri_Lanka/shops/cakes/customCakes/customCakesUploadHandler.jsp
+Disallow: /Sri_Lanka/mobile_reloads/filed_checker.jsp
+Disallow: /Sri_Lanka/mobile_reloads/order_preview.jsp
+Disallow: /thanks/show_note.jsp
+Disallow: /shops/utils/online_delivery_limitations_light.jsp
+Disallow: /money/money_step_2.jsp
+Disallow: /money/money_step_3.jsp
+Disallow: /load_balancer.jsp
+Disallow: /international_gifts/cart.jsp
+Disallow: /international_gifts/orderForm.jsp
+Disallow: /globalshop/order_form.jsp
+Disallow: /globalshop/custom_buy.jsp
+Disallow: /globalshop/price_cart.jsp
+Disallow: /globalshop/price_cart_qty_update.jsp
+Disallow: /tools/corp_card_verify.jsp
+Disallow: /tools/continue_order.jsp
+Disallow: /tools/smsgtw.jsp
+Disallow: /tools/product_ask_question.jsp
+Disallow: /includes/google_ecommerce_transaction_iframe.jsp
+Disallow: /shops/specialGifts/groceryFoodFullPage.jsp
+Disallow: /scripts/mp3player/pronounce_xml.jsp
+Disallow: /honeypot.jsp
+Disallow: /securityExceptionSilent.jsp
+
+# AI Search Crawlers — allow for visibility in ChatGPT, Perplexity, Google AI Overviews, Claude
+# (each named section must repeat the blocks: a crawler only reads its own section)
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /actions/
+Disallow: /admin_console.jsp
+Disallow: /servlet/
+Disallow: /shops/checkout/
+Disallow: /ac/
+Disallow: /shops/customerAccounts/
+Disallow: /searchLocal/
+Disallow: /srilanka_online_search.jsp
+Disallow: /*/srilanka_online_search.jsp
+Disallow: /srilanka_online_shopping.jsp?*subcat=
+Disallow: /*/srilanka_online_shopping.jsp?*subcat=
+Allow: /srilanka_online_search.jsp?d=cake$
+Allow: /srilanka_online_search.jsp?d=cakes$
+Allow: /srilanka_online_search.jsp?d=flower$
+Allow: /srilanka_online_search.jsp?d=flowers$
+Allow: /srilanka_online_search.jsp?d=grocery$
+Allow: /srilanka_online_search.jsp?d=valentine$
+Allow: /srilanka_online_search.jsp?d=money$
+# Country searches redirect to /online/<country> (intGiftsBean.getDeliveryCountrySlugForSearch)
+Allow: /srilanka_online_search.jsp?d=usa$
+Allow: /srilanka_online_search.jsp?d=canada$
+Allow: /srilanka_online_search.jsp?d=australia$
+Allow: /srilanka_online_search.jsp?d=uk$
+Allow: /srilanka_online_search.jsp?d=uae$
+Allow: /srilanka_online_search.jsp?d=dubai$
+Allow: /srilanka_online_search.jsp?d=france$
+Allow: /srilanka_online_search.jsp?d=new_zealand$
+Allow: /srilanka_online_search.jsp?d=italy$
+Allow: /srilanka_online_search.jsp?d=india$

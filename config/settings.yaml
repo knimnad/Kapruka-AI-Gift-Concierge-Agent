@@ -1,0 +1,60 @@
+# All thresholds, sizes and budgets live here (CLAUDE.md §8). Secrets and model names live in .env.
+llm:
+  temperature: 0.2
+  timeout_s: 60
+  max_retries: 3            # transient API errors
+  backoff_base_s: 1.0       # 1, 2, 4 s
+  json_validation_retries: 1
+  pricing_usd_per_1m:       # used for cost tracking
+    gpt-4o-mini: {input: 0.15, output: 0.60}
+    gemini-2.0-flash: {input: 0.10, output: 0.40}
+embeddings:
+  batch_size: 64
+  cache_size: 2048          # in-process LRU for repeated texts
+  query_prefix: "Represent this sentence for searching relevant passages: "   # BGE; "" for models without one
+tracing:
+  flush_on_exit: true
+short_term:
+  max_turns: 10
+  token_budget: 1500
+recall:
+  st_share: 0.6
+  lt_share: 0.4
+  token_budget: 2500
+  recall_top_k: 5
+  recall_min_score: 0.35
+  recall_load_all_threshold: 15
+  fact_embed_template: "{value}"   # or "{topic}: {value}"; chosen by the labelled recall test (Phase 2e)
+distill:
+  distill_dup_threshold: 0.90
+  min_message_chars: 12
+profile:
+  min_attribute_coverage: 0.30   # below this, a fit field becomes critic-only (never safety fields)
+  stale_after_days:              # older facts are used but trigger one confirm question
+    sizes_kids: 120
+    sizes_adult: 365
+    budget_lkr: 365
+    district: 730
+catalog_search:
+  top_k: 5
+  prefetch_k: 30
+  branches: {text: true, image: true, sparse: true}
+  result_cache_ttl_s: 600
+crag:
+  catalog_min_score: 0.30
+  catalog_min_results: 3
+  catalog_retry_k: 15
+  budget_relax_pct: 20
+  faq_min_score: 0.55
+  faq_retry_k: 10
+cag:
+  threshold: 0.90
+  ttl_stable_hours: 168
+  ttl_time_sensitive_hours: 3
+router:
+  min_confidence: 0.6
+reflection:
+  max_iterations: 3
+  safety_check_enabled: true
+tavily:
+  max_calls_per_day: 20

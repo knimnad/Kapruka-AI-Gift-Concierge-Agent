@@ -1,1 +1,20 @@
+# secrets
+.env
+# python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+# local data (Kapruka images stay local; vector store is rebuilt by `make ingest`)
+qdrant_data/
+data/images/*
+data/sessions/*
+data/raw/*
+!**/.gitkeep
+# frontend
+node_modules/
+frontend/dist/
+# agent scratch
 .superpowers/

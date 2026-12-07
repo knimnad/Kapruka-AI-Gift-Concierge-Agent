@@ -1,0 +1,177 @@
+"""Settings: thresholds from config/settings.yaml + secrets and model names from .env.
+
+One validated object, `Settings`, is the only way the rest of the code reads configuration.
+"""
+from __future__ import annotations
+
+import os
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, Literal, Mapping
+
+import yaml
+from dotenv import load_dotenv
+from pydantic import BaseModel, ConfigDict, SecretStr, field_validator
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+class _Section(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+# ---------- .env ----------
+
+class EnvSettings(_Section):
+    llm_provider: Literal["openai", "gemini"] = "openai"
+    llm_model: str = "gpt-4o-mini"
+    openai_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+    embed_provider: Literal["fastembed", "openai"] = "fastembed"
+    embed_model: str = "BAAI/bge-small-en-v1.5"
+    clip_image_model: str = "Qdrant/clip-ViT-B-32-vision"
+    clip_text_model: str = "Qdrant/clip-ViT-B-32-text"
+    vision_provider: Literal["ollama", "gemini"] = "ollama"
+    vision_model: str = "qwen2.5vl:3b"
+    ollama_host: str = "http://localhost:11434"
+    qdrant_mode: Literal["local", "url"] = "local"
+    qdrant_path: str = "./qdrant_data"
+    qdrant_url: str | None = None
+    qdrant_api_key: SecretStr | None = None
+    tracing_enabled: bool = True
+    langfuse_public_key: str | None = None
+    langfuse_secret_key: SecretStr | None = None
+    langfuse_base_url: str = "https://cloud.langfuse.com"
+    tavily_api_key: SecretStr | None = None
+
+    @classmethod
+    def from_env(cls, env: Mapping[str, str]) -> "EnvSettings":
+        values: dict[str, Any] = {}
+        for name in cls.model_fields:
+            raw = env.get(name.upper())
+            if raw is None or raw.strip() == "":
+                continue  # empty string counts as unset
+            values[name] = raw.strip()
+        return cls(**values)
+
+
+# ---------- settings.yaml sections ----------
+
+class ModelPrice(_Section):
+    input: float
+    output: float
+
+
+class LLMSettings(_Section):
+    temperature: float
+    timeout_s: float
+    max_retries: int
+    backoff_base_s: float
+    json_validation_retries: int
+    pricing_usd_per_1m: dict[str, ModelPrice]
+
+
+class EmbedSettings(_Section):
+    batch_size: int
+    cache_size: int
+    query_prefix: str
+
+
+class TracingSettings(_Section):
+    flush_on_exit: bool
+
+
+class ShortTermSettings(_Section):
+    max_turns: int
+    token_budget: int
+
+
+class RecallSettings(_Section):
+    st_share: float
+    lt_share: float
+    token_budget: int
+    recall_top_k: int
+    recall_min_score: float
+    recall_load_all_threshold: int
+    fact_embed_template: str
+
+
+class DistillSettings(_Section):
+    distill_dup_threshold: float
+    min_message_chars: int
+
+
+class ProfileSettings(_Section):
+    min_attribute_coverage: float
+    stale_after_days: dict[str, int]
+
+
+class CatalogSearchSettings(_Section):
+    top_k: int
+    prefetch_k: int
+    branches: dict[Literal["text", "image", "sparse"], bool]
+    result_cache_ttl_s: int
+
+
+class CragSettings(_Section):
+    catalog_min_score: float
+    catalog_min_results: int
+    catalog_retry_k: int
+    budget_relax_pct: float
+    faq_min_score: float
+    faq_retry_k: int
+
+
+class CagSettings(_Section):
+    threshold: float
+    ttl_stable_hours: float
+    ttl_time_sensitive_hours: float
+
+
+class RouterSettings(_Section):
+    min_confidence: float
+
+
+class ReflectionSettings(_Section):
+    max_iterations: int
+    safety_check_enabled: bool
+
+
+class TavilySettings(_Section):
+    max_calls_per_day: int
+
+
+class Settings(_Section):
+    env: EnvSettings
+    llm: LLMSettings
+    embeddings: EmbedSettings
+    tracing: TracingSettings
+    short_term: ShortTermSettings
+    recall: RecallSettings
+    distill: DistillSettings
+    profile: ProfileSettings
+    catalog_search: CatalogSearchSettings
+    crag: CragSettings
+    cag: CagSettings
+    router: RouterSettings
+    reflection: ReflectionSettings
+    tavily: TavilySettings
+
+    @field_validator("recall")
+    @classmethod
+    def _shares_sum_to_one(cls, v: RecallSettings) -> RecallSettings:
+        if abs(v.st_share + v.lt_share - 1.0) > 1e-6:
+            raise ValueError("recall.st_share + recall.lt_share must equal 1.0")
+        return v
+
+
+def load_settings(yaml_path: Path, env: Mapping[str, str]) -> Settings:
+    """Pure loader (no global state) so tests can pass their own YAML and env."""
+    data = yaml.safe_load(Path(yaml_path).read_text(encoding="utf-8")) or {}
+    return Settings(env=EnvSettings.from_env(env), **data)
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    load_dotenv(PROJECT_ROOT / ".env", override=False)
+    return load_settings(PROJECT_ROOT / "config" / "settings.yaml", os.environ)

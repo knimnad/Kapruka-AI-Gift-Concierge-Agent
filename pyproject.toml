@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kapruka-gift-concierge"
+version = "0.1.0"
+description = "Kapruka Gift-Concierge agent: plain-Python orchestration, 3-tier memory, reflection (AEE Mini Project 03)"
+requires-python = ">=3.11"
+dependencies = [
+    "openai>=2.0",
+    "pydantic>=2.7",
+    "python-dotenv>=1.0",
+    "pyyaml>=6.0",
+    "loguru>=0.7",
+    "tiktoken>=0.7",
+    "numpy>=1.26",
+    "fastembed>=0.4",
+    "langfuse>=4.14,<5",
+]
+
+[project.optional-dependencies]
+# Notebook tooling is dev-only: it runs and checks the submission notebooks, the agent never imports it.
+dev = ["pytest>=8", "pytest-timeout", "ipykernel", "nbconvert", "nbformat"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: needs real API keys"]
+addopts = "-m 'not live'"

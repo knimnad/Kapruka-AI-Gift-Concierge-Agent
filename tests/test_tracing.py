@@ -58,3 +58,94 @@ def test_helpers_swallow_langfuse_errors(monkeypatch, enabled_tracing):
     with tracing.trace_turn(session_id="s", user_id="u"):
         pass
     tracing.flush()  # none of these raise
+
+
+# ---- Final review fixes ----
+
+def test_trace_url_available_inside_trace_turn(monkeypatch, enabled_tracing):
+    """Review #1: one root span per turn, so the trace URL exists anywhere inside the block."""
+    import langfuse
+
+    monkeypatch.setattr(langfuse.Langfuse, "_get_project_id", lambda self: "PROJ")
+    with tracing.trace_turn(session_id="s", user_id="u", name="turn"):
+        url = tracing.get_trace_url()
+    assert url is not None and "/project/PROJ/traces/" in url
+
+
+def test_observed_calls_in_a_turn_share_one_trace(enabled_tracing):
+    """Review #1: chat() calls inside one turn must not become separate root traces."""
+    seen = []
+
+    @tracing.observe(name="inner", as_type="generation")
+    def inner():
+        seen.append(tracing._client().get_current_trace_id())
+
+    with tracing.trace_turn(session_id="s", user_id="u"):
+        outer = tracing._client().get_current_trace_id()
+        inner()
+        inner()
+    assert outer is not None and seen == [outer, outer]
+
+
+def test_trace_turn_does_not_swallow_app_errors(enabled_tracing):
+    import pytest
+
+    with pytest.raises(ZeroDivisionError):
+        with tracing.trace_turn(session_id="s", user_id="u"):
+            1 / 0
+
+
+class _FakePromptClient:
+    def __init__(self, text, is_fallback):
+        self._text, self.is_fallback = text, is_fallback
+
+    def compile(self):
+        return self._text
+
+
+class _FakeLF:
+    def __init__(self, remote_ok):
+        self.remote_ok, self.calls = remote_ok, []
+
+    def get_prompt(self, name, **kw):
+        self.calls.append(kw)
+        if self.remote_ok:
+            return _FakePromptClient("REMOTE", is_fallback=False)
+        return _FakePromptClient(kw["fallback"], is_fallback=True)
+
+
+def test_fetch_prompt_fails_fast(monkeypatch, enabled_tracing):
+    """Review #2: no SDK retries and a short timeout on prompt fetches."""
+    lf = _FakeLF(remote_ok=True)
+    monkeypatch.setattr(tracing, "_client", lambda: lf)
+    assert tracing.fetch_prompt("kapruka-x", fallback="LOCAL") == "REMOTE"
+    assert lf.calls[0]["max_retries"] == 0
+    assert lf.calls[0]["fetch_timeout_seconds"] == get_settings().tracing.prompt_fetch_timeout_s
+
+
+def test_fetch_prompt_circuit_breaker(monkeypatch, enabled_tracing):
+    """Review #2: after a failed fetch, skip remote calls for remote_cooldown_s, then try again."""
+    lf = _FakeLF(remote_ok=False)
+    now = [1000.0]
+    monkeypatch.setattr(tracing, "_client", lambda: lf)
+    monkeypatch.setattr(tracing, "_now", lambda: now[0])
+    assert tracing.fetch_prompt("kapruka-x", fallback="LOCAL") == "LOCAL"
+    assert tracing.fetch_prompt("kapruka-y", fallback="LOCAL2") == "LOCAL2"
+    assert len(lf.calls) == 1  # second call skipped the network
+    now[0] += get_settings().tracing.remote_cooldown_s + 1
+    tracing.fetch_prompt("kapruka-x", fallback="LOCAL")
+    assert len(lf.calls) == 2  # cooldown over: tries again
+
+
+def test_get_trace_url_respects_circuit_breaker(monkeypatch, enabled_tracing):
+    calls = []
+
+    class Down:
+        def get_trace_url(self):
+            calls.append(1)
+            raise RuntimeError("down")
+
+    monkeypatch.setattr(tracing, "_client", lambda: Down())
+    monkeypatch.setattr(tracing, "_now", lambda: 5000.0)
+    assert tracing.get_trace_url() is None and tracing.get_trace_url() is None
+    assert len(calls) == 1

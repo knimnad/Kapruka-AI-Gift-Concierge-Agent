@@ -79,6 +79,8 @@ class EmbedSettings(_Section):
 
 class TracingSettings(_Section):
     flush_on_exit: bool
+    prompt_fetch_timeout_s: int
+    remote_cooldown_s: float
 
 
 class ShortTermSettings(_Section):

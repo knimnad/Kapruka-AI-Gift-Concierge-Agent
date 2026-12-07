@@ -5,6 +5,7 @@ import re
 
 import pytest
 
+from concierge import tracing
 from concierge.config import PROJECT_ROOT, get_settings, load_settings
 
 ENV_VARS = re.findall(r"^([A-Z_]+)=", (PROJECT_ROOT / ".env.example").read_text(), flags=re.M)
@@ -21,8 +22,10 @@ def _isolated_env(monkeypatch, request):
     # Stop get_settings() from re-loading the real .env during unit tests.
     monkeypatch.setattr("concierge.config.load_dotenv", lambda *a, **k: False)
     get_settings.cache_clear()
+    tracing.reset_breaker()
     yield
     get_settings.cache_clear()
+    tracing.reset_breaker()
 
 
 @pytest.fixture

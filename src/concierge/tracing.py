@@ -13,7 +13,8 @@ v4 API used: `langfuse.observe`, `langfuse.get_client`, `langfuse.propagate_attr
 from __future__ import annotations
 
 import contextlib
-from typing import Any, Callable, ContextManager, Literal, TypeVar
+import time
+from typing import Any, Callable, Iterator, Literal, TypeVar
 
 from loguru import logger
 
@@ -22,6 +23,26 @@ from concierge.config import get_settings
 F = TypeVar("F", bound=Callable[..., Any])
 
 _warned: set[str] = set()
+
+# Circuit breaker for *synchronous* LangFuse calls (prompt fetch, trace URL lookup).
+# After one failure we skip remote calls for `tracing.remote_cooldown_s`, so an outage
+# never adds seconds of blocking latency to every turn. Span export is already async.
+_now: Callable[[], float] = time.monotonic
+_remote_down_until: float = 0.0
+
+
+def _remote_available() -> bool:
+    return _now() >= _remote_down_until
+
+
+def _trip_breaker() -> None:
+    global _remote_down_until
+    _remote_down_until = _now() + get_settings().tracing.remote_cooldown_s
+
+
+def reset_breaker() -> None:
+    global _remote_down_until
+    _remote_down_until = 0.0
 
 
 def _warn_once(helper: str, err: Exception) -> None:
@@ -54,17 +75,30 @@ def observe(name: str | None = None, *, as_type: Literal["span", "generation"] |
         return lambda fn: fn
 
 
-def trace_turn(*, session_id: str, user_id: str, tags: list[str] | None = None) -> ContextManager[Any]:
-    """Attach session, user and tags to every observation created inside the block."""
-    if not is_enabled():
-        return contextlib.nullcontext()
-    try:
-        from langfuse import propagate_attributes
+@contextlib.contextmanager
+def trace_turn(
+    *, session_id: str, user_id: str, tags: list[str] | None = None, name: str = "turn"
+) -> Iterator[None]:
+    """One LangFuse trace per user turn (CLAUDE.md §6).
 
-        return propagate_attributes(session_id=session_id, user_id=user_id, tags=tags)
-    except Exception as err:
-        _warn_once("trace_turn", err)
-        return contextlib.nullcontext()
+    Opens a root span named `name` with session, user and tags attached, so every observed call
+    inside the block (router, specialists, reflection…) nests under the same trace, and
+    `get_trace_url()` works anywhere inside it. Errors from the app's own code are never swallowed;
+    only LangFuse setup errors are.
+    """
+    stack = contextlib.ExitStack()
+    if is_enabled():
+        try:
+            from langfuse import propagate_attributes
+
+            stack.enter_context(
+                propagate_attributes(session_id=session_id, user_id=user_id, tags=tags, trace_name=name)
+            )
+            stack.enter_context(_client().start_as_current_observation(name=name, as_type="span"))
+        except Exception as err:
+            _warn_once("trace_turn", err)
+    with stack:
+        yield
 
 
 def update_generation(
@@ -101,22 +135,37 @@ def score_trace(name: str, value: float) -> None:
 
 
 def get_trace_url() -> str | None:
-    if not is_enabled():
+    """URL of the current trace. Call it inside `trace_turn` or an observed function."""
+    if not is_enabled() or not _remote_available():
         return None
     try:
         return _client().get_trace_url()
     except Exception as err:
+        _trip_breaker()
         _warn_once("get_trace_url", err)
         return None
 
 
 def fetch_prompt(name: str, fallback: str) -> str:
-    """Prompt text from LangFuse prompt management, or the local fallback."""
-    if not is_enabled():
+    """Prompt text from LangFuse prompt management, or the local fallback.
+
+    Fails fast (no SDK retries, short timeout) and trips the circuit breaker on failure, so a
+    LangFuse outage costs at most one short timeout per cooldown window, not one per prompt.
+    """
+    if not is_enabled() or not _remote_available():
         return fallback
     try:
-        return _client().get_prompt(name, fallback=fallback).compile()
+        prompt = _client().get_prompt(
+            name,
+            fallback=fallback,
+            max_retries=0,
+            fetch_timeout_seconds=get_settings().tracing.prompt_fetch_timeout_s,
+        )
+        if getattr(prompt, "is_fallback", False):
+            _trip_breaker()  # the SDK hid the failure and handed back our fallback
+        return prompt.compile()
     except Exception as err:
+        _trip_breaker()
         _warn_once("fetch_prompt", err)
         return fallback
 

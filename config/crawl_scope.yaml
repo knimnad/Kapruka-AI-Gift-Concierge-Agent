@@ -1,0 +1,66 @@
+# What the Phase 1 crawler collects, and how politely.
+# User decision (2026-12-07): the "big set" of gift categories, about 2,000 products.
+
+base_url: https://www.kapruka.com
+user_agent: "Mozilla/5.0 (compatible; KaprukaGiftConciergeStudentBot/0.1)"
+
+# Politeness and robustness
+delay_s: 1.0          # wait between two requests to www.kapruka.com
+jitter_s: 1.0         # plus a random 0..jitter_s seconds
+image_delay_s: 0.5    # wait between two image downloads (static2.kapruka.com CDN)
+timeout_s: 45
+max_retries: 3
+
+# Kapruka L1 category slugs (from /lk/online/<slug>). Spaces become "_".
+include_l1:
+  - cakes
+  - flowers
+  - chocolates
+  - fruitbaskets
+  - combogifts
+  - giftset
+  - softtoy
+  - toys
+  - perfumes
+  - cosmetics
+  - jewellery
+  - personalized_gifts
+  - baby
+  - food
+  - liquor              # age-restricted: tests the safety rules
+  - clothing
+  - fashion
+  - electronics
+  - books
+  - home_lifestyle
+  - giftvouchers
+
+# Never crawled (not gifts, or not suitable for a gift agent).
+# Other L1s not chosen (occasion pages, groceries, ...) are simply left out:
+#   ayurvedic, bicycles, curd, greetingcards, grocery, party, pet, pirikara, childrens,
+#   schoolpride, sports, vegetables, household, ornaments, promotions, occasion pages
+#   (birthday, christmas, valentine, ...). Their products still get listing names
+#   when they also appear in a crawled category.
+skip_l1:
+  - services
+  - intimate_essentials
+  - automobile
+  - pharmacy
+  - realestate
+
+# Size of the catalog
+leaf_cap: 40                # products per leaf category (a listing page shows at most 30)
+max_products_per_l1: 100
+max_products_total: 2000
+
+# Images
+images_per_product: 3       # main image + up to 2 extra
+image_max_px: 512
+image_min_px: 100           # smaller = icon / placeholder, skipped
+
+raw_snapshots_per_group: 2  # HTML pages kept in data/raw/ per item group, for debugging
+
+vision:
+  enabled: true
+  read_extra_images: false  # read only the main image of each product
+  timeout_s: 120

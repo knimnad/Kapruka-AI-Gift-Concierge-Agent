@@ -17,6 +17,8 @@ dependencies = [
     "numpy>=1.26",
     "fastembed>=0.4",
     "langfuse>=4.14,<5",
+    "playwright>=1.45",
+    "pillow>=10",
 ]
 
 [project.optional-dependencies]

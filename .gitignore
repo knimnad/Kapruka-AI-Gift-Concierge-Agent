@@ -12,6 +12,7 @@ qdrant_data/
 data/images/*
 data/sessions/*
 data/raw/*
+data/crawl_state/
 !**/.gitkeep
 # frontend
 node_modules/

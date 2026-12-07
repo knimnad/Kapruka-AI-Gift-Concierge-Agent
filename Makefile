@@ -13,6 +13,7 @@ venv:            ## create the project virtualenv
 
 install:         ## install the package + dev tools into .venv, and register the notebook kernel
 	$(PY) -m pip install -e ".[dev]"
+	$(PY) -m playwright install chromium
 	$(PY) -m ipykernel install --user --name kapruka --display-name "Python (kapruka-concierge)"
 
 kernel:          ## (re)register the 'kapruka' Jupyter kernel pointing at .venv

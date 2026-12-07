@@ -33,3 +33,14 @@ def settings():
 @pytest.fixture
 def settings_with_key():
     return load_settings(SETTINGS_YAML, env={"OPENAI_API_KEY": "sk-test-key"})
+
+
+@pytest.fixture
+def enabled_tracing(monkeypatch):
+    """Fake LangFuse keys and an unreachable host: tracing is 'on' but nothing reaches the network."""
+    monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "pk-lf-test")
+    monkeypatch.setenv("LANGFUSE_SECRET_KEY", "sk-lf-test")
+    monkeypatch.setenv("LANGFUSE_BASE_URL", "http://127.0.0.1:9")
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()

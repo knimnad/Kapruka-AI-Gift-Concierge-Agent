@@ -7,13 +7,15 @@
 """
 from __future__ import annotations
 
+import json
+import re
 import threading
 import time
-from typing import Any, Callable
+from typing import Any, Callable, TypeVar
 
 import openai
 from loguru import logger
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from concierge import tracing
 from concierge.config import Settings, get_settings
@@ -35,6 +37,49 @@ class LLMError(RuntimeError):
 
 class LLMConfigError(LLMError):
     """Configuration problem, e.g. a missing API key."""
+
+
+class LLMJSONError(LLMError):
+    """The model did not return JSON matching the schema, even after the retry."""
+
+    def __init__(self, message: str, raw: str, validation_error: str) -> None:
+        super().__init__(message)
+        self.raw = raw
+        self.validation_error = validation_error
+
+
+T = TypeVar("T", bound=BaseModel)
+
+_FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S | re.I)
+SCHEMA_HINT = "\n\nReply with ONLY a JSON object that matches this JSON schema:\n"
+RETRY_MSG = (
+    "Your previous reply was not valid for the required schema. Error: {error}. "
+    "Reply again with ONLY valid JSON matching the schema."
+)
+
+
+def extract_json(text: str) -> str:
+    """Pull the JSON out of a reply: strip code fences, else take the outermost {...} or [...]."""
+    fenced = _FENCE.search(text)
+    if fenced:
+        text = fenced.group(1)
+    text = text.strip()
+    starts = [i for i in (text.find("{"), text.find("[")) if i != -1]
+    if not starts:
+        return text
+    start = min(starts)
+    end = text.rfind("}" if text[start] == "{" else "]")
+    return text[start : end + 1] if end > start else text[start:]
+
+
+def _with_schema_hint(messages: list[Message], schema: type[BaseModel]) -> list[Message]:
+    hint = SCHEMA_HINT + json.dumps(schema.model_json_schema(), separators=(",", ":"))
+    out = [dict(m) for m in messages]  # never mutate the caller's list
+    if out and out[0]["role"] == "system":
+        out[0]["content"] += hint
+    else:
+        out.insert(0, {"role": "system", "content": hint.strip()})
+    return out
 
 
 class LLMResponse(BaseModel):
@@ -191,6 +236,38 @@ class LLMClient:
         logger.debug("{}: model={} tokens={}/{} latency={:.0f}ms", name, model, in_tok, out_tok, latency_ms)
         return result
 
+    def chat_json(
+        self,
+        messages: list[Message],
+        schema: type[T],
+        *,
+        name: str = "chat_json",
+        model: str | None = None,
+        temperature: float | None = 0.0,
+    ) -> T:
+        """Chat in JSON mode and validate with pydantic; on invalid output retry once with the error.
+
+        JSON mode returns an object, so list outputs must be wrapped in a model field.
+        """
+        convo = _with_schema_hint(messages, schema)
+        attempts = 1 + self.settings.llm.json_validation_retries
+        raw, error = "", ""
+        for attempt in range(attempts):
+            raw = self.chat(
+                convo, name=name, model=model, temperature=temperature,
+                response_format={"type": "json_object"},
+            ).text
+            try:
+                return schema.model_validate_json(extract_json(raw))
+            except (ValidationError, json.JSONDecodeError, ValueError) as err:
+                error = str(err).splitlines()[0] if isinstance(err, json.JSONDecodeError) else str(err)
+                logger.warning("{}: invalid JSON on attempt {}: {}", name, attempt + 1, error[:200])
+                convo = convo + [
+                    {"role": "assistant", "content": raw},
+                    {"role": "user", "content": RETRY_MSG.format(error=error)},
+                ]
+        raise LLMJSONError(f"{name}: no valid {schema.__name__} after {attempts} attempts", raw, error)
+
 
 _default_client: LLMClient | None = None
 _default_lock = threading.Lock()
@@ -207,3 +284,7 @@ def get_client() -> LLMClient:
 
 def chat(messages: list[Message], **kwargs: Any) -> LLMResponse:
     return get_client().chat(messages, **kwargs)
+
+
+def chat_json(messages: list[Message], schema: type[T], **kwargs: Any) -> T:
+    return get_client().chat_json(messages, schema, **kwargs)

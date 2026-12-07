@@ -87,6 +87,7 @@ def page(head: str, body_parts: list[str]) -> str:
 def trim_product(html: str) -> str:
     body = [
         element_by(html, r"<ol[^>]*BreadcrumbList"),
+        element_by(html, r"<div[^>]*id=\"sync1\""),  # image gallery
         element_by(html, r"<div[^>]*class=\"blockDelivery\"[^>]*>\s*<span[^>]*>\s*Weight"),
         enclosing(html, "div", r"<h1"),
         element_by(html, r"<div[^>]*class=\"product-infoRebrand"),

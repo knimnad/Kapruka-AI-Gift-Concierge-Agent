@@ -39,7 +39,6 @@ crawl:           ## Phase 1: full crawl (resumable; log in data/crawl_state/craw
 
 crawl-status:    ## Phase 1: how far the crawl is (add ARGS=--watch to refresh every minute)
 	$(PY) scripts/crawl_status.py $(ARGS)
-	@exit 1
 
 ingest:          ## Phase 2
 	@echo Phase 2 ingest - not built yet

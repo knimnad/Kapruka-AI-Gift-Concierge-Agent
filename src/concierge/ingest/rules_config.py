@@ -110,10 +110,13 @@ class TagRules(_Strict):
     connectivity: list[str] = []
     text_flags: dict[str, list[str]] = {}
     plant_content_words: list[str] = []
+    care_content_words: list[str] = []
+    beauty_ignore_words: list[str] = []
+    boilerplate_phrases: list[str] = []
 
     @model_validator(mode="after")
     def _check_patterns(self) -> "TagRules":
-        for pat in self.may_contain_patterns:
+        for pat in [*self.may_contain_patterns, *self.boilerplate_phrases]:
             re.compile(pat)
         return self
 

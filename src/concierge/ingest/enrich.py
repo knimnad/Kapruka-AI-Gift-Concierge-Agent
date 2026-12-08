@@ -53,8 +53,16 @@ def _as_text(value: Any) -> str:
     return str(value)
 
 
-def build_sources(p: dict) -> Sources:
+def _drop_boilerplate(text: str, rules: TagRules) -> str:
+    """Remove site-wide marketing lines ("From roses to lilies, …") that say nothing about this product."""
+    for phrase in rules.boilerplate_phrases:
+        text = re.sub(phrase, " ", text, flags=re.IGNORECASE)
+    return text
+
+
+def build_sources(p: dict, rules: TagRules | None = None) -> Sources:
     """`(source, text)` pairs in the guide's order."""
+    rules = rules or get_tag_rules()
     specs = p.get("specs") or {}
     ir = p.get("image_read") or {}
     qa = " ".join(f"{q.get('q', '')} {q.get('a', '')}" for q in (p.get("qa") or []) if isinstance(q, dict))
@@ -67,7 +75,7 @@ def build_sources(p: dict) -> Sources:
         ("listing", " | ".join(p.get("listing_memberships") or [])),
         ("name", p.get("name") or ""),
         ("bullets", _as_text(p.get("bullets"))),
-        ("description", p.get("description") or ""),
+        ("description", _drop_boilerplate(p.get("description") or "", rules)),
         ("qa", qa),
         ("image", image),
     ]
@@ -284,7 +292,7 @@ def enrich_product(p: dict, tax: TaxonomyConfig | None = None, rules: TagRules |
     rules = rules or get_tag_rules()
     t = map_product(p, tax)
     fam = tax.families[t.family]
-    sources = build_sources(p)
+    sources = build_sources(p, rules)
     specs = p.get("specs") or {}
     path = p.get("category_path") or []
     listings = p.get("listing_memberships") or []
@@ -302,9 +310,17 @@ def enrich_product(p: dict, tax: TaxonomyConfig | None = None, rules: TagRules |
             tag_source[key] = t.source.get(key, "default")
 
     # --- safety ---
-    needs = fam.food or fam.beauty or tr.contains_food(p.get("name") or "", path, listings, rules)
+    # A product listed in very many listings is spread over the store ("Personalized Hampers" on a mug):
+    # its listings say nothing about what is inside it.
+    food_listings = listings if len(listings) < tax.listing_catch_all_size else []
+    food_content = tr.contains_food(p.get("name") or "", path, food_listings, rules)
+    # Personal care outside the beauty family (baby soap, lotions) can still hold nut oils.
+    care = bool(tr.find_words(_pick(sources, "name", "breadcrumb"), rules.care_content_words))
+    needs = fam.food or fam.beauty or care or food_content
+    # In cosmetics "cream" and "shea butter" are not dairy.
+    ignore = rules.beauty_ignore_words if (fam.beauty or care) and not fam.food and not food_content else None
     image_allergens = [a for a in ((p.get("image_read") or {}).get("possible_allergens") or []) if isinstance(a, str)]
-    al = tr.tag_allergens(sources, specs, image_allergens, needs, rules)
+    al = tr.tag_allergens(sources, specs, image_allergens, needs, rules, ignore_words=ignore)
     out["allergens"] = al.allergens
     out["may_contain_allergens"] = al.may_contain
     out["ingredients_verified"] = al.ingredients_verified
@@ -317,7 +333,7 @@ def enrich_product(p: dict, tax: TaxonomyConfig | None = None, rules: TagRules |
         if listed:
             ingredients = [i.strip().lower() for i in re.split(r"[,;]", listed) if i.strip()]
             ingredients_source = "specs"
-        for word in tr.ingredient_words(_pick(sources, "name", "bullets", "description"), rules):
+        for word in tr.ingredient_words(_pick(sources, "name", "bullets", "description"), rules, ignore_words=ignore):
             if not any(word in item for item in ingredients):
                 ingredients.append(word)
                 ingredients_source = ingredients_source or "description"
@@ -443,6 +459,8 @@ def coverage_report(enriched: list[dict]) -> dict:
         fam = e["family"]
         attrs = list(dict.fromkeys([*COMMON_REPORT_ATTRS, *tax.families[fam].attributes]))
         for attr in attrs:
+            if attr == "allergens" and e.get("tag_source", {}).get("allergens") == "not_applicable":
+                continue  # a book or a phone needs no allergen tags: it is not "known safe"
             cell = per.setdefault(attr, {}).setdefault(fam, {"filled": 0, "total": 0, "sources": {}})
             cell["total"] += 1
             if _filled(attr, _get(e, attr)):

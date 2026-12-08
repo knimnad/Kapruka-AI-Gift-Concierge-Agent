@@ -1,0 +1,2369 @@
+{
+ "products": 1955,
+ "per_attribute": {
+  "product_type": {
+   "baby_mother": {
+    "filled": 23,
+    "total": 105,
+    "sources": {
+     "name": 23
+    }
+   },
+   "books_stationery": {
+    "filled": 96,
+    "total": 97,
+    "sources": {
+     "breadcrumb": 87,
+     "name": 9
+    }
+   },
+   "cakes_bakery": {
+    "filled": 108,
+    "total": 108,
+    "sources": {
+     "name": 108
+    }
+   },
+   "chocolates_sweets": {
+    "filled": 105,
+    "total": 105,
+    "sources": {
+     "name": 105
+    }
+   },
+   "hampers_combos": {
+    "filled": 179,
+    "total": 192,
+    "sources": {
+     "name": 179
+    }
+   },
+   "clothing": {
+    "filled": 60,
+    "total": 110,
+    "sources": {
+     "breadcrumb": 18,
+     "name": 42
+    }
+   },
+   "electronics": {
+    "filled": 38,
+    "total": 108,
+    "sources": {
+     "name": 32,
+     "breadcrumb": 6
+    }
+   },
+   "flowers_plants": {
+    "filled": 69,
+    "total": 113,
+    "sources": {
+     "name": 58,
+     "breadcrumb": 11
+    }
+   },
+   "beauty_fragrance": {
+    "filled": 154,
+    "total": 213,
+    "sources": {
+     "name": 47,
+     "breadcrumb": 107
+    }
+   },
+   "personalized_gifts": {
+    "filled": 42,
+    "total": 106,
+    "sources": {
+     "name": 42
+    }
+   },
+   "vouchers": {
+    "filled": 62,
+    "total": 84,
+    "sources": {
+     "name": 62
+    }
+   },
+   "fashion_accessories": {
+    "filled": 54,
+    "total": 106,
+    "sources": {
+     "name": 54
+    }
+   },
+   "fruit_veg": {
+    "filled": 46,
+    "total": 77,
+    "sources": {
+     "name": 46
+    }
+   },
+   "home_lifestyle": {
+    "filled": 20,
+    "total": 110,
+    "sources": {
+     "name": 20
+    }
+   },
+   "jewellery_watches": {
+    "filled": 90,
+    "total": 106,
+    "sources": {
+     "breadcrumb": 14,
+     "name": 76
+    }
+   },
+   "toys_kids": {
+    "filled": 147,
+    "total": 212,
+    "sources": {
+     "name": 40,
+     "breadcrumb": 107
+    }
+   },
+   "grocery": {
+    "filled": 1,
+    "total": 1,
+    "sources": {
+     "name": 1
+    }
+   },
+   "health_wellness": {
+    "filled": 0,
+    "total": 2,
+    "sources": {}
+   }
+  },
+  "vendor": {
+   "baby_mother": {
+    "filled": 0,
+    "total": 105,
+    "sources": {}
+   },
+   "books_stationery": {
+    "filled": 0,
+    "total": 97,
+    "sources": {}
+   },
+   "cakes_bakery": {
+    "filled": 104,
+    "total": 108,
+    "sources": {
+     "breadcrumb": 104
+    }
+   },
+   "chocolates_sweets": {
+    "filled": 36,
+    "total": 105,
+    "sources": {
+     "breadcrumb": 36
+    }
+   },
+   "hampers_combos": {
+    "filled": 13,
+    "total": 192,
+    "sources": {
+     "breadcrumb": 13
+    }
+   },
+   "clothing": {
+    "filled": 0,
+    "total": 110,
+    "sources": {}
+   },
+   "electronics": {
+    "filled": 0,
+    "total": 108,
+    "sources": {}
+   },
+   "flowers_plants": {
+    "filled": 27,
+    "total": 113,
+    "sources": {
+     "breadcrumb": 27
+    }
+   },
+   "beauty_fragrance": {
+    "filled": 6,
+    "total": 213,
+    "sources": {
+     "breadcrumb": 6
+    }
+   },
+   "personalized_gifts": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "vouchers": {
+    "filled": 0,
+    "total": 84,
+    "sources": {}
+   },
+   "fashion_accessories": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "fruit_veg": {
+    "filled": 0,
+    "total": 77,
+    "sources": {}
+   },
+   "home_lifestyle": {
+    "filled": 0,
+    "total": 110,
+    "sources": {}
+   },
+   "jewellery_watches": {
+    "filled": 61,
+    "total": 106,
+    "sources": {
+     "breadcrumb": 61
+    }
+   },
+   "toys_kids": {
+    "filled": 0,
+    "total": 212,
+    "sources": {}
+   },
+   "grocery": {
+    "filled": 0,
+    "total": 1,
+    "sources": {}
+   },
+   "health_wellness": {
+    "filled": 0,
+    "total": 2,
+    "sources": {}
+   }
+  },
+  "occasions": {
+   "baby_mother": {
+    "filled": 6,
+    "total": 105,
+    "sources": {
+     "name": 5,
+     "listing": 1
+    }
+   },
+   "books_stationery": {
+    "filled": 1,
+    "total": 97,
+    "sources": {
+     "name": 1
+    }
+   },
+   "cakes_bakery": {
+    "filled": 56,
+    "total": 108,
+    "sources": {
+     "listing": 46,
+     "name": 7,
+     "breadcrumb": 3
+    }
+   },
+   "chocolates_sweets": {
+    "filled": 14,
+    "total": 105,
+    "sources": {
+     "breadcrumb": 1,
+     "name": 13
+    }
+   },
+   "hampers_combos": {
+    "filled": 99,
+    "total": 192,
+    "sources": {
+     "name": 12,
+     "breadcrumb": 20,
+     "listing": 67
+    }
+   },
+   "clothing": {
+    "filled": 7,
+    "total": 110,
+    "sources": {
+     "breadcrumb": 5,
+     "listing": 2
+    }
+   },
+   "electronics": {
+    "filled": 0,
+    "total": 108,
+    "sources": {}
+   },
+   "flowers_plants": {
+    "filled": 61,
+    "total": 113,
+    "sources": {
+     "name": 7,
+     "listing": 54
+    }
+   },
+   "beauty_fragrance": {
+    "filled": 1,
+    "total": 213,
+    "sources": {
+     "breadcrumb": 1
+    }
+   },
+   "personalized_gifts": {
+    "filled": 37,
+    "total": 106,
+    "sources": {
+     "breadcrumb": 28,
+     "name": 9
+    }
+   },
+   "vouchers": {
+    "filled": 3,
+    "total": 84,
+    "sources": {
+     "breadcrumb": 3
+    }
+   },
+   "fashion_accessories": {
+    "filled": 6,
+    "total": 106,
+    "sources": {
+     "name": 4,
+     "breadcrumb": 2
+    }
+   },
+   "fruit_veg": {
+    "filled": 6,
+    "total": 77,
+    "sources": {
+     "breadcrumb": 1,
+     "name": 5
+    }
+   },
+   "home_lifestyle": {
+    "filled": 11,
+    "total": 110,
+    "sources": {
+     "name": 9,
+     "breadcrumb": 2
+    }
+   },
+   "jewellery_watches": {
+    "filled": 20,
+    "total": 106,
+    "sources": {
+     "breadcrumb": 20
+    }
+   },
+   "toys_kids": {
+    "filled": 30,
+    "total": 212,
+    "sources": {
+     "name": 8,
+     "listing": 17,
+     "breadcrumb": 5
+    }
+   },
+   "grocery": {
+    "filled": 0,
+    "total": 1,
+    "sources": {}
+   },
+   "health_wellness": {
+    "filled": 0,
+    "total": 2,
+    "sources": {}
+   }
+  },
+  "price_band": {
+   "baby_mother": {
+    "filled": 105,
+    "total": 105,
+    "sources": {
+     "unknown": 105
+    }
+   },
+   "books_stationery": {
+    "filled": 97,
+    "total": 97,
+    "sources": {
+     "unknown": 97
+    }
+   },
+   "cakes_bakery": {
+    "filled": 108,
+    "total": 108,
+    "sources": {
+     "unknown": 108
+    }
+   },
+   "chocolates_sweets": {
+    "filled": 105,
+    "total": 105,
+    "sources": {
+     "unknown": 105
+    }
+   },
+   "hampers_combos": {
+    "filled": 192,
+    "total": 192,
+    "sources": {
+     "unknown": 192
+    }
+   },
+   "clothing": {
+    "filled": 110,
+    "total": 110,
+    "sources": {
+     "unknown": 110
+    }
+   },
+   "electronics": {
+    "filled": 108,
+    "total": 108,
+    "sources": {
+     "unknown": 108
+    }
+   },
+   "flowers_plants": {
+    "filled": 113,
+    "total": 113,
+    "sources": {
+     "unknown": 113
+    }
+   },
+   "beauty_fragrance": {
+    "filled": 213,
+    "total": 213,
+    "sources": {
+     "unknown": 213
+    }
+   },
+   "personalized_gifts": {
+    "filled": 106,
+    "total": 106,
+    "sources": {
+     "unknown": 106
+    }
+   },
+   "vouchers": {
+    "filled": 84,
+    "total": 84,
+    "sources": {
+     "unknown": 84
+    }
+   },
+   "fashion_accessories": {
+    "filled": 106,
+    "total": 106,
+    "sources": {
+     "unknown": 106
+    }
+   },
+   "fruit_veg": {
+    "filled": 77,
+    "total": 77,
+    "sources": {
+     "unknown": 77
+    }
+   },
+   "home_lifestyle": {
+    "filled": 110,
+    "total": 110,
+    "sources": {
+     "unknown": 110
+    }
+   },
+   "jewellery_watches": {
+    "filled": 106,
+    "total": 106,
+    "sources": {
+     "unknown": 106
+    }
+   },
+   "toys_kids": {
+    "filled": 212,
+    "total": 212,
+    "sources": {
+     "unknown": 212
+    }
+   },
+   "grocery": {
+    "filled": 1,
+    "total": 1,
+    "sources": {
+     "unknown": 1
+    }
+   },
+   "health_wellness": {
+    "filled": 2,
+    "total": 2,
+    "sources": {
+     "unknown": 2
+    }
+   }
+  },
+  "recipient_fit.gender": {
+   "baby_mother": {
+    "filled": 9,
+    "total": 105,
+    "sources": {
+     "bullets": 3,
+     "name": 4,
+     "description": 2
+    }
+   },
+   "books_stationery": {
+    "filled": 6,
+    "total": 97,
+    "sources": {
+     "description": 4,
+     "bullets": 1,
+     "name": 1
+    }
+   },
+   "cakes_bakery": {
+    "filled": 1,
+    "total": 108,
+    "sources": {
+     "bullets": 1
+    }
+   },
+   "chocolates_sweets": {
+    "filled": 3,
+    "total": 105,
+    "sources": {
+     "name": 1,
+     "bullets": 1,
+     "description": 1
+    }
+   },
+   "hampers_combos": {
+    "filled": 108,
+    "total": 192,
+    "sources": {
+     "name": 7,
+     "description": 6,
+     "breadcrumb": 94,
+     "bullets": 1
+    }
+   },
+   "clothing": {
+    "filled": 99,
+    "total": 110,
+    "sources": {
+     "breadcrumb": 94,
+     "name": 3,
+     "listing": 1,
+     "description": 1
+    }
+   },
+   "electronics": {
+    "filled": 1,
+    "total": 108,
+    "sources": {
+     "breadcrumb": 1
+    }
+   },
+   "flowers_plants": {
+    "filled": 3,
+    "total": 113,
+    "sources": {
+     "bullets": 2,
+     "name": 1
+    }
+   },
+   "beauty_fragrance": {
+    "filled": 101,
+    "total": 213,
+    "sources": {
+     "breadcrumb": 65,
+     "name": 32,
+     "bullets": 4
+    }
+   },
+   "personalized_gifts": {
+    "filled": 21,
+    "total": 106,
+    "sources": {
+     "breadcrumb": 9,
+     "description": 3,
+     "bullets": 7,
+     "name": 2
+    }
+   },
+   "vouchers": {
+    "filled": 6,
+    "total": 84,
+    "sources": {
+     "description": 2,
+     "bullets": 4
+    }
+   },
+   "fashion_accessories": {
+    "filled": 42,
+    "total": 106,
+    "sources": {
+     "breadcrumb": 23,
+     "name": 7,
+     "bullets": 6,
+     "description": 3,
+     "listing": 3
+    }
+   },
+   "fruit_veg": {
+    "filled": 3,
+    "total": 77,
+    "sources": {
+     "breadcrumb": 3
+    }
+   },
+   "home_lifestyle": {
+    "filled": 0,
+    "total": 110,
+    "sources": {}
+   },
+   "jewellery_watches": {
+    "filled": 29,
+    "total": 106,
+    "sources": {
+     "breadcrumb": 17,
+     "description": 2,
+     "name": 5,
+     "listing": 4,
+     "bullets": 1
+    }
+   },
+   "toys_kids": {
+    "filled": 13,
+    "total": 212,
+    "sources": {
+     "description": 2,
+     "bullets": 1,
+     "name": 10
+    }
+   },
+   "grocery": {
+    "filled": 0,
+    "total": 1,
+    "sources": {}
+   },
+   "health_wellness": {
+    "filled": 2,
+    "total": 2,
+    "sources": {
+     "bullets": 1,
+     "description": 1
+    }
+   }
+  },
+  "recipient_fit.age_group": {
+   "baby_mother": {
+    "filled": 105,
+    "total": 105,
+    "sources": {
+     "breadcrumb": 105
+    }
+   },
+   "books_stationery": {
+    "filled": 10,
+    "total": 97,
+    "sources": {
+     "breadcrumb": 10
+    }
+   },
+   "cakes_bakery": {
+    "filled": 0,
+    "total": 108,
+    "sources": {}
+   },
+   "chocolates_sweets": {
+    "filled": 0,
+    "total": 105,
+    "sources": {}
+   },
+   "hampers_combos": {
+    "filled": 28,
+    "total": 192,
+    "sources": {
+     "breadcrumb": 28
+    }
+   },
+   "clothing": {
+    "filled": 5,
+    "total": 110,
+    "sources": {
+     "breadcrumb": 5
+    }
+   },
+   "electronics": {
+    "filled": 2,
+    "total": 108,
+    "sources": {
+     "bullets": 2
+    }
+   },
+   "flowers_plants": {
+    "filled": 15,
+    "total": 113,
+    "sources": {
+     "breadcrumb": 15
+    }
+   },
+   "beauty_fragrance": {
+    "filled": 29,
+    "total": 213,
+    "sources": {
+     "listing": 3,
+     "breadcrumb": 26
+    }
+   },
+   "personalized_gifts": {
+    "filled": 9,
+    "total": 106,
+    "sources": {
+     "breadcrumb": 9
+    }
+   },
+   "vouchers": {
+    "filled": 0,
+    "total": 84,
+    "sources": {}
+   },
+   "fashion_accessories": {
+    "filled": 29,
+    "total": 106,
+    "sources": {
+     "breadcrumb": 26,
+     "listing": 3
+    }
+   },
+   "fruit_veg": {
+    "filled": 0,
+    "total": 77,
+    "sources": {}
+   },
+   "home_lifestyle": {
+    "filled": 5,
+    "total": 110,
+    "sources": {
+     "breadcrumb": 5
+    }
+   },
+   "jewellery_watches": {
+    "filled": 9,
+    "total": 106,
+    "sources": {
+     "breadcrumb": 9
+    }
+   },
+   "toys_kids": {
+    "filled": 118,
+    "total": 212,
+    "sources": {
+     "breadcrumb": 118
+    }
+   },
+   "grocery": {
+    "filled": 1,
+    "total": 1,
+    "sources": {
+     "breadcrumb": 1
+    }
+   },
+   "health_wellness": {
+    "filled": 2,
+    "total": 2,
+    "sources": {
+     "breadcrumb": 2
+    }
+   }
+  },
+  "recipient_fit.relations": {
+   "baby_mother": {
+    "filled": 0,
+    "total": 105,
+    "sources": {}
+   },
+   "books_stationery": {
+    "filled": 0,
+    "total": 97,
+    "sources": {}
+   },
+   "cakes_bakery": {
+    "filled": 0,
+    "total": 108,
+    "sources": {}
+   },
+   "chocolates_sweets": {
+    "filled": 0,
+    "total": 105,
+    "sources": {}
+   },
+   "hampers_combos": {
+    "filled": 0,
+    "total": 192,
+    "sources": {}
+   },
+   "clothing": {
+    "filled": 1,
+    "total": 110,
+    "sources": {
+     "breadcrumb": 1
+    }
+   },
+   "electronics": {
+    "filled": 0,
+    "total": 108,
+    "sources": {}
+   },
+   "flowers_plants": {
+    "filled": 0,
+    "total": 113,
+    "sources": {}
+   },
+   "beauty_fragrance": {
+    "filled": 3,
+    "total": 213,
+    "sources": {
+     "breadcrumb": 3
+    }
+   },
+   "personalized_gifts": {
+    "filled": 4,
+    "total": 106,
+    "sources": {
+     "breadcrumb": 4
+    }
+   },
+   "vouchers": {
+    "filled": 0,
+    "total": 84,
+    "sources": {}
+   },
+   "fashion_accessories": {
+    "filled": 1,
+    "total": 106,
+    "sources": {
+     "breadcrumb": 1
+    }
+   },
+   "fruit_veg": {
+    "filled": 2,
+    "total": 77,
+    "sources": {
+     "breadcrumb": 2
+    }
+   },
+   "home_lifestyle": {
+    "filled": 0,
+    "total": 110,
+    "sources": {}
+   },
+   "jewellery_watches": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "toys_kids": {
+    "filled": 0,
+    "total": 212,
+    "sources": {}
+   },
+   "grocery": {
+    "filled": 0,
+    "total": 1,
+    "sources": {}
+   },
+   "health_wellness": {
+    "filled": 0,
+    "total": 2,
+    "sources": {}
+   }
+  },
+  "same_day_available": {
+   "baby_mother": {
+    "filled": 0,
+    "total": 105,
+    "sources": {}
+   },
+   "books_stationery": {
+    "filled": 0,
+    "total": 97,
+    "sources": {}
+   },
+   "cakes_bakery": {
+    "filled": 0,
+    "total": 108,
+    "sources": {}
+   },
+   "chocolates_sweets": {
+    "filled": 0,
+    "total": 105,
+    "sources": {}
+   },
+   "hampers_combos": {
+    "filled": 0,
+    "total": 192,
+    "sources": {}
+   },
+   "clothing": {
+    "filled": 0,
+    "total": 110,
+    "sources": {}
+   },
+   "electronics": {
+    "filled": 0,
+    "total": 108,
+    "sources": {}
+   },
+   "flowers_plants": {
+    "filled": 0,
+    "total": 113,
+    "sources": {}
+   },
+   "beauty_fragrance": {
+    "filled": 0,
+    "total": 213,
+    "sources": {}
+   },
+   "personalized_gifts": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "vouchers": {
+    "filled": 0,
+    "total": 84,
+    "sources": {}
+   },
+   "fashion_accessories": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "fruit_veg": {
+    "filled": 0,
+    "total": 77,
+    "sources": {}
+   },
+   "home_lifestyle": {
+    "filled": 0,
+    "total": 110,
+    "sources": {}
+   },
+   "jewellery_watches": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "toys_kids": {
+    "filled": 0,
+    "total": 212,
+    "sources": {}
+   },
+   "grocery": {
+    "filled": 0,
+    "total": 1,
+    "sources": {}
+   },
+   "health_wellness": {
+    "filled": 0,
+    "total": 2,
+    "sources": {}
+   }
+  },
+  "may_contain_allergens": {
+   "baby_mother": {
+    "filled": 0,
+    "total": 105,
+    "sources": {}
+   },
+   "books_stationery": {
+    "filled": 0,
+    "total": 97,
+    "sources": {}
+   },
+   "cakes_bakery": {
+    "filled": 2,
+    "total": 108,
+    "sources": {
+     "unknown": 2
+    }
+   },
+   "chocolates_sweets": {
+    "filled": 20,
+    "total": 105,
+    "sources": {
+     "unknown": 20
+    }
+   },
+   "hampers_combos": {
+    "filled": 0,
+    "total": 192,
+    "sources": {}
+   },
+   "clothing": {
+    "filled": 0,
+    "total": 110,
+    "sources": {}
+   },
+   "electronics": {
+    "filled": 0,
+    "total": 108,
+    "sources": {}
+   },
+   "flowers_plants": {
+    "filled": 0,
+    "total": 113,
+    "sources": {}
+   },
+   "beauty_fragrance": {
+    "filled": 0,
+    "total": 213,
+    "sources": {}
+   },
+   "personalized_gifts": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "vouchers": {
+    "filled": 0,
+    "total": 84,
+    "sources": {}
+   },
+   "fashion_accessories": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "fruit_veg": {
+    "filled": 0,
+    "total": 77,
+    "sources": {}
+   },
+   "home_lifestyle": {
+    "filled": 0,
+    "total": 110,
+    "sources": {}
+   },
+   "jewellery_watches": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "toys_kids": {
+    "filled": 0,
+    "total": 212,
+    "sources": {}
+   },
+   "grocery": {
+    "filled": 1,
+    "total": 1,
+    "sources": {
+     "unknown": 1
+    }
+   },
+   "health_wellness": {
+    "filled": 0,
+    "total": 2,
+    "sources": {}
+   }
+  },
+  "dietary": {
+   "baby_mother": {
+    "filled": 2,
+    "total": 105,
+    "sources": {
+     "bullets": 2
+    }
+   },
+   "books_stationery": {
+    "filled": 0,
+    "total": 97,
+    "sources": {}
+   },
+   "cakes_bakery": {
+    "filled": 6,
+    "total": 108,
+    "sources": {
+     "breadcrumb": 2,
+     "listing": 2,
+     "name": 2
+    }
+   },
+   "chocolates_sweets": {
+    "filled": 3,
+    "total": 105,
+    "sources": {
+     "description": 1,
+     "bullets": 2
+    }
+   },
+   "hampers_combos": {
+    "filled": 0,
+    "total": 192,
+    "sources": {}
+   },
+   "clothing": {
+    "filled": 0,
+    "total": 110,
+    "sources": {}
+   },
+   "electronics": {
+    "filled": 0,
+    "total": 108,
+    "sources": {}
+   },
+   "flowers_plants": {
+    "filled": 0,
+    "total": 113,
+    "sources": {}
+   },
+   "beauty_fragrance": {
+    "filled": 13,
+    "total": 213,
+    "sources": {
+     "bullets": 12,
+     "description": 1
+    }
+   },
+   "personalized_gifts": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "vouchers": {
+    "filled": 0,
+    "total": 84,
+    "sources": {}
+   },
+   "fashion_accessories": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "fruit_veg": {
+    "filled": 77,
+    "total": 77,
+    "sources": {
+     "breadcrumb": 77
+    }
+   },
+   "home_lifestyle": {
+    "filled": 0,
+    "total": 110,
+    "sources": {}
+   },
+   "jewellery_watches": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "toys_kids": {
+    "filled": 0,
+    "total": 212,
+    "sources": {}
+   },
+   "grocery": {
+    "filled": 0,
+    "total": 1,
+    "sources": {}
+   },
+   "health_wellness": {
+    "filled": 2,
+    "total": 2,
+    "sources": {
+     "bullets": 2
+    }
+   }
+  },
+  "ingredient_flags": {
+   "baby_mother": {
+    "filled": 0,
+    "total": 105,
+    "sources": {}
+   },
+   "books_stationery": {
+    "filled": 0,
+    "total": 97,
+    "sources": {}
+   },
+   "cakes_bakery": {
+    "filled": 21,
+    "total": 108,
+    "sources": {
+     "specs": 3,
+     "name": 2,
+     "bullets": 9,
+     "breadcrumb": 4,
+     "description": 2,
+     "listing": 1
+    }
+   },
+   "chocolates_sweets": {
+    "filled": 11,
+    "total": 105,
+    "sources": {
+     "name": 1,
+     "bullets": 9,
+     "description": 1
+    }
+   },
+   "hampers_combos": {
+    "filled": 16,
+    "total": 192,
+    "sources": {
+     "bullets": 16
+    }
+   },
+   "clothing": {
+    "filled": 0,
+    "total": 110,
+    "sources": {}
+   },
+   "electronics": {
+    "filled": 1,
+    "total": 108,
+    "sources": {
+     "specs": 1
+    }
+   },
+   "flowers_plants": {
+    "filled": 0,
+    "total": 113,
+    "sources": {}
+   },
+   "beauty_fragrance": {
+    "filled": 19,
+    "total": 213,
+    "sources": {
+     "qa": 4,
+     "bullets": 13,
+     "description": 2
+    }
+   },
+   "personalized_gifts": {
+    "filled": 1,
+    "total": 106,
+    "sources": {
+     "name": 1
+    }
+   },
+   "vouchers": {
+    "filled": 0,
+    "total": 84,
+    "sources": {}
+   },
+   "fashion_accessories": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "fruit_veg": {
+    "filled": 2,
+    "total": 77,
+    "sources": {
+     "bullets": 2
+    }
+   },
+   "home_lifestyle": {
+    "filled": 3,
+    "total": 110,
+    "sources": {
+     "bullets": 1,
+     "name": 2
+    }
+   },
+   "jewellery_watches": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "toys_kids": {
+    "filled": 0,
+    "total": 212,
+    "sources": {}
+   },
+   "grocery": {
+    "filled": 0,
+    "total": 1,
+    "sources": {}
+   },
+   "health_wellness": {
+    "filled": 0,
+    "total": 2,
+    "sources": {}
+   }
+  },
+  "toxic_to_pets": {
+   "baby_mother": {
+    "filled": 0,
+    "total": 105,
+    "sources": {}
+   },
+   "books_stationery": {
+    "filled": 0,
+    "total": 97,
+    "sources": {}
+   },
+   "cakes_bakery": {
+    "filled": 0,
+    "total": 108,
+    "sources": {}
+   },
+   "chocolates_sweets": {
+    "filled": 0,
+    "total": 105,
+    "sources": {}
+   },
+   "hampers_combos": {
+    "filled": 7,
+    "total": 192,
+    "sources": {
+     "description": 2,
+     "bullets": 5
+    }
+   },
+   "clothing": {
+    "filled": 0,
+    "total": 110,
+    "sources": {}
+   },
+   "electronics": {
+    "filled": 0,
+    "total": 108,
+    "sources": {}
+   },
+   "flowers_plants": {
+    "filled": 39,
+    "total": 113,
+    "sources": {
+     "description": 5,
+     "name": 6,
+     "bullets": 12,
+     "specs": 16
+    }
+   },
+   "beauty_fragrance": {
+    "filled": 0,
+    "total": 213,
+    "sources": {}
+   },
+   "personalized_gifts": {
+    "filled": 2,
+    "total": 106,
+    "sources": {
+     "bullets": 2
+    }
+   },
+   "vouchers": {
+    "filled": 0,
+    "total": 84,
+    "sources": {}
+   },
+   "fashion_accessories": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "fruit_veg": {
+    "filled": 0,
+    "total": 77,
+    "sources": {}
+   },
+   "home_lifestyle": {
+    "filled": 0,
+    "total": 110,
+    "sources": {}
+   },
+   "jewellery_watches": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "toys_kids": {
+    "filled": 0,
+    "total": 212,
+    "sources": {}
+   },
+   "grocery": {
+    "filled": 0,
+    "total": 1,
+    "sources": {}
+   },
+   "health_wellness": {
+    "filled": 0,
+    "total": 2,
+    "sources": {}
+   }
+  },
+  "fragrant": {
+   "baby_mother": {
+    "filled": 4,
+    "total": 105,
+    "sources": {
+     "bullets": 4
+    }
+   },
+   "books_stationery": {
+    "filled": 0,
+    "total": 97,
+    "sources": {}
+   },
+   "cakes_bakery": {
+    "filled": 5,
+    "total": 108,
+    "sources": {
+     "description": 1,
+     "name": 2,
+     "bullets": 2
+    }
+   },
+   "chocolates_sweets": {
+    "filled": 2,
+    "total": 105,
+    "sources": {
+     "name": 1,
+     "description": 1
+    }
+   },
+   "hampers_combos": {
+    "filled": 68,
+    "total": 192,
+    "sources": {
+     "bullets": 24,
+     "breadcrumb": 4,
+     "name": 38,
+     "description": 2
+    }
+   },
+   "clothing": {
+    "filled": 7,
+    "total": 110,
+    "sources": {
+     "bullets": 6,
+     "name": 1
+    }
+   },
+   "electronics": {
+    "filled": 0,
+    "total": 108,
+    "sources": {}
+   },
+   "flowers_plants": {
+    "filled": 87,
+    "total": 113,
+    "sources": {
+     "name": 27,
+     "description": 7,
+     "bullets": 9,
+     "specs": 44
+    }
+   },
+   "beauty_fragrance": {
+    "filled": 117,
+    "total": 213,
+    "sources": {
+     "name": 11,
+     "bullets": 29,
+     "breadcrumb": 71,
+     "description": 6
+    }
+   },
+   "personalized_gifts": {
+    "filled": 5,
+    "total": 106,
+    "sources": {
+     "bullets": 4,
+     "name": 1
+    }
+   },
+   "vouchers": {
+    "filled": 0,
+    "total": 84,
+    "sources": {}
+   },
+   "fashion_accessories": {
+    "filled": 3,
+    "total": 106,
+    "sources": {
+     "name": 1,
+     "bullets": 2
+    }
+   },
+   "fruit_veg": {
+    "filled": 0,
+    "total": 77,
+    "sources": {}
+   },
+   "home_lifestyle": {
+    "filled": 2,
+    "total": 110,
+    "sources": {
+     "name": 2
+    }
+   },
+   "jewellery_watches": {
+    "filled": 2,
+    "total": 106,
+    "sources": {
+     "name": 2
+    }
+   },
+   "toys_kids": {
+    "filled": 8,
+    "total": 212,
+    "sources": {
+     "name": 5,
+     "bullets": 2,
+     "description": 1
+    }
+   },
+   "grocery": {
+    "filled": 0,
+    "total": 1,
+    "sources": {}
+   },
+   "health_wellness": {
+    "filled": 0,
+    "total": 2,
+    "sources": {}
+   }
+  },
+  "age_range": {
+   "baby_mother": {
+    "filled": 19,
+    "total": 105,
+    "sources": {
+     "description": 5,
+     "name": 5,
+     "bullets": 9
+    }
+   },
+   "books_stationery": {
+    "filled": 0,
+    "total": 97,
+    "sources": {}
+   },
+   "toys_kids": {
+    "filled": 24,
+    "total": 212,
+    "sources": {
+     "bullets": 22,
+     "description": 2
+    }
+   }
+  },
+  "character": {
+   "baby_mother": {
+    "filled": 0,
+    "total": 105,
+    "sources": {}
+   },
+   "toys_kids": {
+    "filled": 0,
+    "total": 212,
+    "sources": {}
+   }
+  },
+  "size_cm": {
+   "baby_mother": {
+    "filled": 10,
+    "total": 105,
+    "sources": {
+     "bullets": 10
+    }
+   },
+   "toys_kids": {
+    "filled": 64,
+    "total": 212,
+    "sources": {
+     "specs": 13,
+     "bullets": 23,
+     "name": 28
+    }
+   }
+  },
+  "battery_needed": {
+   "baby_mother": {
+    "filled": 2,
+    "total": 105,
+    "sources": {
+     "bullets": 2
+    }
+   },
+   "toys_kids": {
+    "filled": 14,
+    "total": 212,
+    "sources": {
+     "bullets": 11,
+     "description": 2,
+     "name": 1
+    }
+   }
+  },
+  "small_parts_warning": {
+   "baby_mother": {
+    "filled": 0,
+    "total": 105,
+    "sources": {}
+   },
+   "toys_kids": {
+    "filled": 5,
+    "total": 212,
+    "sources": {
+     "description": 2,
+     "bullets": 3
+    }
+   }
+  },
+  "allergens": {
+   "baby_mother": {
+    "filled": 0,
+    "total": 10,
+    "sources": {}
+   },
+   "cakes_bakery": {
+    "filled": 53,
+    "total": 108,
+    "sources": {
+     "rules": 53
+    }
+   },
+   "chocolates_sweets": {
+    "filled": 0,
+    "total": 105,
+    "sources": {}
+   },
+   "hampers_combos": {
+    "filled": 0,
+    "total": 192,
+    "sources": {}
+   },
+   "electronics": {
+    "filled": 0,
+    "total": 4,
+    "sources": {}
+   },
+   "flowers_plants": {
+    "filled": 0,
+    "total": 4,
+    "sources": {}
+   },
+   "beauty_fragrance": {
+    "filled": 0,
+    "total": 213,
+    "sources": {}
+   },
+   "personalized_gifts": {
+    "filled": 0,
+    "total": 9,
+    "sources": {}
+   },
+   "fruit_veg": {
+    "filled": 0,
+    "total": 77,
+    "sources": {}
+   },
+   "home_lifestyle": {
+    "filled": 0,
+    "total": 13,
+    "sources": {}
+   },
+   "fashion_accessories": {
+    "filled": 0,
+    "total": 3,
+    "sources": {}
+   },
+   "vouchers": {
+    "filled": 0,
+    "total": 1,
+    "sources": {}
+   },
+   "grocery": {
+    "filled": 0,
+    "total": 1,
+    "sources": {}
+   },
+   "toys_kids": {
+    "filled": 0,
+    "total": 2,
+    "sources": {}
+   },
+   "health_wellness": {
+    "filled": 0,
+    "total": 2,
+    "sources": {}
+   }
+  },
+  "author": {
+   "books_stationery": {
+    "filled": 0,
+    "total": 97,
+    "sources": {}
+   }
+  },
+  "language": {
+   "books_stationery": {
+    "filled": 9,
+    "total": 97,
+    "sources": {
+     "name": 9
+    }
+   }
+  },
+  "format": {
+   "books_stationery": {
+    "filled": 0,
+    "total": 97,
+    "sources": {}
+   }
+  },
+  "ingredients": {
+   "cakes_bakery": {
+    "filled": 97,
+    "total": 108,
+    "sources": {
+     "description": 44,
+     "specs": 53
+    }
+   },
+   "chocolates_sweets": {
+    "filled": 81,
+    "total": 105,
+    "sources": {
+     "description": 81
+    }
+   },
+   "hampers_combos": {
+    "filled": 89,
+    "total": 192,
+    "sources": {
+     "description": 89
+    }
+   },
+   "beauty_fragrance": {
+    "filled": 18,
+    "total": 213,
+    "sources": {
+     "description": 18
+    }
+   },
+   "grocery": {
+    "filled": 1,
+    "total": 1,
+    "sources": {
+     "description": 1
+    }
+   },
+   "health_wellness": {
+    "filled": 2,
+    "total": 2,
+    "sources": {
+     "description": 2
+    }
+   }
+  },
+  "flavours": {
+   "cakes_bakery": {
+    "filled": 104,
+    "total": 108,
+    "sources": {
+     "name": 63,
+     "specs": 25,
+     "bullets": 16
+    }
+   },
+   "chocolates_sweets": {
+    "filled": 98,
+    "total": 105,
+    "sources": {
+     "bullets": 44,
+     "description": 5,
+     "name": 49
+    }
+   },
+   "hampers_combos": {
+    "filled": 116,
+    "total": 192,
+    "sources": {
+     "bullets": 80,
+     "name": 26,
+     "description": 10
+    }
+   },
+   "grocery": {
+    "filled": 1,
+    "total": 1,
+    "sources": {
+     "name": 1
+    }
+   }
+  },
+  "cake_base": {
+   "cakes_bakery": {
+    "filled": 24,
+    "total": 108,
+    "sources": {
+     "specs": 24
+    }
+   }
+  },
+  "weight_kg": {
+   "cakes_bakery": {
+    "filled": 100,
+    "total": 108,
+    "sources": {
+     "specs": 100
+    }
+   },
+   "chocolates_sweets": {
+    "filled": 70,
+    "total": 105,
+    "sources": {
+     "name": 59,
+     "bullets": 11
+    }
+   },
+   "hampers_combos": {
+    "filled": 26,
+    "total": 192,
+    "sources": {
+     "bullets": 23,
+     "description": 3
+    }
+   },
+   "fruit_veg": {
+    "filled": 66,
+    "total": 77,
+    "sources": {
+     "name": 9,
+     "bullets": 57
+    }
+   },
+   "grocery": {
+    "filled": 1,
+    "total": 1,
+    "sources": {
+     "name": 1
+    }
+   }
+  },
+  "serves": {
+   "cakes_bakery": {
+    "filled": 0,
+    "total": 108,
+    "sources": {}
+   },
+   "chocolates_sweets": {
+    "filled": 1,
+    "total": 105,
+    "sources": {
+     "bullets": 1
+    }
+   },
+   "hampers_combos": {
+    "filled": 0,
+    "total": 192,
+    "sources": {}
+   },
+   "grocery": {
+    "filled": 0,
+    "total": 1,
+    "sources": {}
+   }
+  },
+  "needs_refrigeration": {
+   "cakes_bakery": {
+    "filled": 3,
+    "total": 108,
+    "sources": {
+     "bullets": 3
+    }
+   },
+   "chocolates_sweets": {
+    "filled": 2,
+    "total": 105,
+    "sources": {
+     "bullets": 2
+    }
+   },
+   "hampers_combos": {
+    "filled": 0,
+    "total": 192,
+    "sources": {}
+   },
+   "grocery": {
+    "filled": 0,
+    "total": 1,
+    "sources": {}
+   }
+  },
+  "gender": {
+   "clothing": {
+    "filled": 99,
+    "total": 110,
+    "sources": {
+     "breadcrumb": 94,
+     "name": 3,
+     "listing": 1,
+     "description": 1
+    }
+   },
+   "beauty_fragrance": {
+    "filled": 101,
+    "total": 213,
+    "sources": {
+     "breadcrumb": 65,
+     "name": 32,
+     "bullets": 4
+    }
+   },
+   "fashion_accessories": {
+    "filled": 42,
+    "total": 106,
+    "sources": {
+     "breadcrumb": 23,
+     "name": 7,
+     "bullets": 6,
+     "description": 3,
+     "listing": 3
+    }
+   },
+   "jewellery_watches": {
+    "filled": 29,
+    "total": 106,
+    "sources": {
+     "breadcrumb": 17,
+     "description": 2,
+     "name": 5,
+     "listing": 4,
+     "bullets": 1
+    }
+   },
+   "health_wellness": {
+    "filled": 2,
+    "total": 2,
+    "sources": {
+     "bullets": 1,
+     "description": 1
+    }
+   }
+  },
+  "age_group": {
+   "clothing": {
+    "filled": 5,
+    "total": 110,
+    "sources": {
+     "breadcrumb": 5
+    }
+   }
+  },
+  "sizes": {
+   "clothing": {
+    "filled": 22,
+    "total": 110,
+    "sources": {
+     "specs": 18,
+     "name": 4
+    }
+   }
+  },
+  "colours": {
+   "clothing": {
+    "filled": 110,
+    "total": 110,
+    "sources": {
+     "name": 47,
+     "image": 19,
+     "bullets": 36,
+     "description": 8
+    }
+   },
+   "electronics": {
+    "filled": 99,
+    "total": 108,
+    "sources": {
+     "name": 7,
+     "image": 42,
+     "description": 22,
+     "bullets": 27,
+     "specs": 1
+    }
+   },
+   "flowers_plants": {
+    "filled": 113,
+    "total": 113,
+    "sources": {
+     "name": 60,
+     "description": 10,
+     "bullets": 30,
+     "listing": 8,
+     "image": 5
+    }
+   },
+   "personalized_gifts": {
+    "filled": 104,
+    "total": 106,
+    "sources": {
+     "image": 21,
+     "bullets": 48,
+     "name": 31,
+     "description": 4
+    }
+   },
+   "fashion_accessories": {
+    "filled": 106,
+    "total": 106,
+    "sources": {
+     "image": 27,
+     "name": 39,
+     "bullets": 38,
+     "description": 2
+    }
+   },
+   "home_lifestyle": {
+    "filled": 102,
+    "total": 110,
+    "sources": {
+     "image": 31,
+     "bullets": 39,
+     "description": 10,
+     "name": 18,
+     "specs": 4
+    }
+   },
+   "jewellery_watches": {
+    "filled": 106,
+    "total": 106,
+    "sources": {
+     "description": 1,
+     "name": 75,
+     "bullets": 21,
+     "image": 9
+    }
+   }
+  },
+  "material": {
+   "clothing": {
+    "filled": 76,
+    "total": 110,
+    "sources": {
+     "bullets": 28,
+     "name": 26,
+     "description": 13,
+     "specs": 9
+    }
+   },
+   "personalized_gifts": {
+    "filled": 60,
+    "total": 106,
+    "sources": {
+     "name": 32,
+     "bullets": 26,
+     "description": 2
+    }
+   },
+   "fashion_accessories": {
+    "filled": 53,
+    "total": 106,
+    "sources": {
+     "name": 10,
+     "bullets": 40,
+     "description": 3
+    }
+   },
+   "home_lifestyle": {
+    "filled": 75,
+    "total": 110,
+    "sources": {
+     "bullets": 43,
+     "name": 22,
+     "description": 4,
+     "specs": 6
+    }
+   },
+   "jewellery_watches": {
+    "filled": 93,
+    "total": 106,
+    "sources": {
+     "name": 61,
+     "description": 1,
+     "bullets": 31
+    }
+   }
+  },
+  "style": {
+   "clothing": {
+    "filled": 110,
+    "total": 110,
+    "sources": {
+     "image": 50,
+     "name": 60
+    }
+   }
+  },
+  "brand": {
+   "electronics": {
+    "filled": 108,
+    "total": 108,
+    "sources": {
+     "unknown": 108
+    }
+   }
+  },
+  "model": {
+   "electronics": {
+    "filled": 0,
+    "total": 108,
+    "sources": {}
+   }
+  },
+  "device_type": {
+   "electronics": {
+    "filled": 38,
+    "total": 108,
+    "sources": {
+     "name": 32,
+     "breadcrumb": 6
+    }
+   }
+  },
+  "warranty_months": {
+   "electronics": {
+    "filled": 22,
+    "total": 108,
+    "sources": {
+     "specs": 7,
+     "bullets": 9,
+     "description": 5,
+     "name": 1
+    }
+   }
+  },
+  "power_w": {
+   "electronics": {
+    "filled": 24,
+    "total": 108,
+    "sources": {
+     "bullets": 15,
+     "description": 1,
+     "specs": 2,
+     "name": 6
+    }
+   }
+  },
+  "capacity": {
+   "electronics": {
+    "filled": 39,
+    "total": 108,
+    "sources": {
+     "name": 21,
+     "specs": 4,
+     "bullets": 13,
+     "description": 1
+    }
+   }
+  },
+  "connectivity": {
+   "electronics": {
+    "filled": 54,
+    "total": 108,
+    "sources": {
+     "bullets": 22,
+     "name": 25,
+     "description": 5,
+     "specs": 2
+    }
+   }
+  },
+  "flower_types": {
+   "flowers_plants": {
+    "filled": 101,
+    "total": 113,
+    "sources": {
+     "name": 31,
+     "description": 7,
+     "bullets": 9,
+     "specs": 54
+    }
+   }
+  },
+  "arrangement": {
+   "flowers_plants": {
+    "filled": 81,
+    "total": 113,
+    "sources": {
+     "name": 70,
+     "breadcrumb": 11
+    }
+   }
+  },
+  "stem_count": {
+   "flowers_plants": {
+    "filled": 65,
+    "total": 113,
+    "sources": {
+     "name": 28,
+     "bullets": 27,
+     "description": 10
+    }
+   }
+  },
+  "volume_ml": {
+   "beauty_fragrance": {
+    "filled": 143,
+    "total": 213,
+    "sources": {
+     "name": 113,
+     "bullets": 13,
+     "specs": 16,
+     "description": 1
+    }
+   },
+   "health_wellness": {
+    "filled": 2,
+    "total": 2,
+    "sources": {
+     "bullets": 2
+    }
+   }
+  },
+  "skin_type": {
+   "beauty_fragrance": {
+    "filled": 0,
+    "total": 213,
+    "sources": {}
+   },
+   "health_wellness": {
+    "filled": 0,
+    "total": 2,
+    "sources": {}
+   }
+  },
+  "fragrance_family": {
+   "beauty_fragrance": {
+    "filled": 0,
+    "total": 213,
+    "sources": {}
+   }
+  },
+  "dimensions": {
+   "personalized_gifts": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "home_lifestyle": {
+    "filled": 3,
+    "total": 110,
+    "sources": {
+     "specs": 3
+    }
+   }
+  },
+  "personalization_type": {
+   "personalized_gifts": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "home_lifestyle": {
+    "filled": 0,
+    "total": 110,
+    "sources": {}
+   }
+  },
+  "value": {
+   "vouchers": {
+    "filled": 84,
+    "total": 84,
+    "sources": {
+     "specs": 84
+    }
+   }
+  },
+  "delivery_method": {
+   "vouchers": {
+    "filled": 27,
+    "total": 84,
+    "sources": {
+     "name": 27
+    }
+   }
+  },
+  "metal": {
+   "fashion_accessories": {
+    "filled": 18,
+    "total": 106,
+    "sources": {
+     "bullets": 14,
+     "name": 3,
+     "description": 1
+    }
+   },
+   "jewellery_watches": {
+    "filled": 92,
+    "total": 106,
+    "sources": {
+     "name": 59,
+     "description": 1,
+     "bullets": 32
+    }
+   }
+  },
+  "karat": {
+   "fashion_accessories": {
+    "filled": 0,
+    "total": 106,
+    "sources": {}
+   },
+   "jewellery_watches": {
+    "filled": 39,
+    "total": 106,
+    "sources": {
+     "bullets": 2,
+     "name": 37
+    }
+   }
+  },
+  "gemstone": {
+   "fashion_accessories": {
+    "filled": 5,
+    "total": 106,
+    "sources": {
+     "bullets": 3,
+     "name": 2
+    }
+   },
+   "jewellery_watches": {
+    "filled": 51,
+    "total": 106,
+    "sources": {
+     "bullets": 9,
+     "name": 42
+    }
+   }
+  },
+  "items": {
+   "fruit_veg": {
+    "filled": 0,
+    "total": 77,
+    "sources": {}
+   }
+  },
+  "organic": {
+   "fruit_veg": {
+    "filled": 23,
+    "total": 77,
+    "sources": {
+     "breadcrumb": 4,
+     "listing": 19
+    }
+   }
+  }
+ },
+ "unmapped_paths": {},
+ "llm_fallback_candidates": 702
+}

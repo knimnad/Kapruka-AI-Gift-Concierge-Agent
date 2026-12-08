@@ -1,0 +1,15 @@
+{
+  "built_at": "2026-12-08T23:10:09+00:00",
+  "text_model": "BAAI/bge-small-en-v1.5",
+  "text_dim": 384,
+  "image_model": "Qdrant/clip-ViT-B-32-vision",
+  "image_dim": 512,
+  "sparse_model": "Qdrant/bm25",
+  "counts": {
+    "kapruka_catalog": 1955,
+    "kapruka_faq": 404,
+    "cag_cache": 0
+  },
+  "images": 1955,
+  "catalog_sha256": "38047091f7a9b343cf807313891d83260df9d2f71e5ae09a3811d1e9dcb95c97"
+}

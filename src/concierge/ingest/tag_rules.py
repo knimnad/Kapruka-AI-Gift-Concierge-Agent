@@ -110,9 +110,18 @@ def _split_may_contain(text: str, c: _Compiled) -> tuple[str, list[str]]:
     return " ".join(rest), clauses
 
 
+def _strip(text: str, ignore_words: list[str] | None) -> str:
+    """Remove words that do not mean an allergen in this product (e.g. "shea butter" in a lotion)."""
+    return _cached_words(tuple(ignore_words)).sub(" ", text) if ignore_words and text else text
+
+
 def tag_allergens(sources: Sources, specs: dict[str, str], image_allergens: list[str], needs_allergens: bool,
-                  rules: TagRules | None = None) -> AllergenTags:
-    """Allergens and may-contain allergens from the text sources and the image read (design §5.7)."""
+                  rules: TagRules | None = None, ignore_words: list[str] | None = None) -> AllergenTags:
+    """Allergens and may-contain allergens from the text sources and the image read (design §5.7).
+
+    `ignore_words` are removed from the text first (beauty products: "cream", "shea butter" are not dairy).
+    An image allergen may be a phrase ("almond oil"): it counts for every allergen group whose words it contains.
+    """
     rules, c = _compiled(rules)
     if not needs_allergens:
         # nothing to check, so nothing is unverified (no food warning for a teddy bear)
@@ -122,6 +131,7 @@ def tag_allergens(sources: Sources, specs: dict[str, str], image_allergens: list
     may: list[str] = []
     source: str | None = None
     for src, text in sources:
+        text = _strip(text, ignore_words)
         if not text:
             continue
         rest, clauses = _split_may_contain(text, c)
@@ -135,10 +145,12 @@ def tag_allergens(sources: Sources, specs: dict[str, str], image_allergens: list
                 found.append(allergen)
                 source = source or ("image" if src == "image" else "rules")
     for raw in image_allergens or []:
-        allergen = normalise(raw, rules)
-        if allergen in rules.allergens and allergen not in found:
-            found.append(allergen)
-            source = source or "image"
+        canonical = normalise(raw, rules)
+        groups = [canonical] if canonical in rules.allergens else             [a for a, pat in c.allergens.items() if pat.search(_strip(raw, ignore_words))]
+        for allergen in groups:
+            if allergen not in found:
+                found.append(allergen)
+                source = source or "image"
 
     verified = ingredient_list(specs, rules) is not None
     may = [a for a in may if a not in found]
@@ -148,12 +160,14 @@ def tag_allergens(sources: Sources, specs: dict[str, str], image_allergens: list
                         source=source or ("rules" if verified else "default"))
 
 
-def ingredient_words(sources: Sources, rules: TagRules | None = None) -> list[str]:
+def ingredient_words(sources: Sources, rules: TagRules | None = None,
+                     ignore_words: list[str] | None = None) -> list[str]:
     """The allergen words and phrases actually written in the text ("whipping cream", "cashew"), outside
     "may contain" clauses and not cancelled by a negation in the same source."""
     _, c = _compiled(rules)
     out: list[str] = []
     for _, text in sources:
+        text = _strip(text, ignore_words)
         if not text:
             continue
         rest, _ = _split_may_contain(text, c)

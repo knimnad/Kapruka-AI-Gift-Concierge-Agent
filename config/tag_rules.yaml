@@ -4,10 +4,11 @@
 allergens:
   nuts: [nut, nuts, almond, almonds, cashew, cashews, walnut, walnuts, peanut, peanuts, pistachio, pistachios,
          hazelnut, hazelnuts, pecan, pecans, macadamia, praline, pralines, marzipan, nougat, nutella, groundnut,
-         groundnuts, nut oil, almond oil]
+         groundnuts, nut oil, almond oil, argan oil, ferrero, ferrero rocher, kinder bueno, toblerone, raffaello]
   gluten: [gluten, wheat, flour, cake flour, barley, rye, semolina, biscuit, biscuits, cookie, cookies, wafer, wafers, bread]
   dairy: [milk, dairy, butter, cream, buttercream, butter cream, whipping cream, whipped cream, cheese, yoghurt,
-          yogurt, curd, ghee, lactose, milk chocolate, condensed milk]
+          yogurt, curd, ghee, lactose, milk chocolate, condensed milk,
+          white chocolate, ganache, mousse, cremeux, crémeux]
   eggs: [egg, eggs, mayonnaise, meringue]
   soy: [soy, soya, soybean, soy lecithin, soya lecithin]
   sesame: [sesame, tahini, gingelly]
@@ -154,3 +155,16 @@ text_flags:
 # (and the flowers_plants family), so a "Lily" soft toy or an aloe lotion is not marked toxic to cats.
 plant_content_words: [flower, flowers, floral, bouquet, bouquets, plant, plants, potted, wreath, wreaths,
                       arrangement, arrangements, blooms, bloom, stems, orchid, orchids, anthurium, anthuriums]
+
+# Personal-care words: such a product gets allergen tags even outside the beauty families (a baby soap with
+# almond oil). Matched in the name and the breadcrumb.
+care_content_words: [soap, soaps, lotion, lotions, shampoo, conditioner, body oil, baby oil, hair oil, massage oil,
+                     balm, body wash, face wash, scrub, moisturiser, moisturizer, serum, toothpaste, baby powder,
+                     bath and hygiene, skin care, skincare, hair care]
+# In beauty / personal-care products (with no food in them) these words describe the product form, not dairy.
+beauty_ignore_words: [cream, creams, creme, butter, body butter, shea butter, cocoa butter, mango butter,
+                      whipped cream]
+# Site-wide sentences that are not about the product: removed from the description before tagging
+# (found by counting sentences repeated across many products, notebook 02).
+boilerplate_phrases:
+  - 'From roses to lilies, Kapruka Flowers arranges fresh bouquets[^.]*\.'

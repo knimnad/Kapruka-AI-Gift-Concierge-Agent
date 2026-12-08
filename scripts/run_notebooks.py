@@ -20,7 +20,7 @@ KERNEL = "kapruka"  # registered by `make kernel`: the project .venv, never the 
 
 def run(path: Path) -> bool:
     nb = nbformat.read(path, as_version=4)
-    ep = ExecutePreprocessor(timeout=600, kernel_name=KERNEL)
+    ep = ExecutePreprocessor(timeout=1800, kernel_name=KERNEL)
     start = time.perf_counter()
     try:
         ep.preprocess(nb, {"metadata": {"path": str(path.parent)}})

@@ -123,3 +123,25 @@ def test_gender_words():
 def test_colours_and_flower_types_use_canonical_names():
     assert colours([("name", "Golden and gray vase"), ("image", "red")]) == ["gold", "grey", "red"]
     assert flower_types([("name", "Lily and rose bouquet")]) == ["lilies", "roses"]
+
+
+def test_image_allergen_phrase_maps_to_its_group():
+    t = tag_allergens([("name", "Baby Soap")], {"Ingredients": "Neem"}, ["almond oil", "egg", "honey"], True)
+    assert "nuts" in t.allergens and "eggs" in t.allergens and t.source == "image"
+
+
+def test_hazelnut_brands_are_nuts():
+    for name in ("Ferrero Rocher 16 pieces", "Kinder Bueno bar", "Toblerone 100g"):
+        assert "nuts" in food(name).allergens, name
+
+
+def test_ignore_words_are_not_allergens():
+    t = tag_allergens([("name", "Shea butter hand cream")], {}, [], True, ignore_words=["cream", "shea butter"])
+    assert "dairy" not in t.allergens
+
+
+def test_cream_desserts_are_dairy():
+    # Manual check #9: the Key Ingredients line left these out, the bullets name them.
+    for text in ("Mocha-kissed white chocolate crémeux", "Rich chocolate mousse", "dark chocolate ganache",
+                 "white chocolate shavings"):
+        assert "dairy" in food(text).allergens, text

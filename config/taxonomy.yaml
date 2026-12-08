@@ -214,7 +214,7 @@ category_rules:
   - {prefix: "Baby", family: baby_mother, age_group: baby}
   - {prefix: "Baby > Maternity Products", family: baby_mother}
   - {prefix: "Baby > Health And Wellness For Moms", family: baby_mother}
-  - {prefix: "Books", family: books_stationery}
+  - {prefix: "Books", family: books_stationery, product_type: book}
   - {prefix: "Books > Children`s Book", family: books_stationery, age_group: kids}
   - {prefix: "Books > Preschool", family: books_stationery, age_group: kids}
   - {prefix: "Personalized Gifts", family: personalized_gifts}
@@ -321,7 +321,7 @@ product_types:
   cupcakes: [cupcake, cupcakes]
   loaf_cake: [loaf cake, loaf]
   sponge_cake: [sponge]
-  chocolate_box: [chocolate box, chocolates box, assorted chocolates, pralines]
+  chocolate_box: [chocolate box, chocolates box, box of chocolates, assorted chocolates, pralines]
   chocolate_bar: [chocolate bar, bar]
   bouquet: [bouquet, bunch]
   flower_basket: [flower basket]
@@ -351,7 +351,7 @@ product_types:
   blender: [blender]
   mug: [mug]
   soft_toy: [teddy, plush, soft toy]
-  doll: [doll]
+  doll: [doll, dolls, dollhouse, dollhouses]
   building_blocks: [lego, building blocks]
   book: [book, novel]
   greeting_card: [card, cards]

@@ -164,3 +164,48 @@ def test_toxic_to_pets_only_for_products_with_plants():
     assert combo["toxic_to_pets"] == ["cat"]
     bouquet = enrich_product(prod(["Flowers"], name="Stargazer Lilies"))
     assert bouquet["toxic_to_pets"] == ["cat"]
+
+
+def test_personal_care_product_gets_allergens():
+    e = enrich_product(prod(["Baby", "Bath And Hygiene"], name="Khomba Baby Venivel Soap 5 In 1",
+                            description="Blends neem, venivel and almond oil."))
+    assert "nuts" in e["allergens"] and "unknown" in e["allergens"]
+
+
+def test_beauty_cream_and_shea_butter_are_not_dairy():
+    e = enrich_product(prod(["Cosmetics", "Body Care"], name="Shea Butter Hand Cream 50ml"))
+    assert "dairy" not in e["allergens"] and e["allergens"] == ["unknown"]
+
+
+def test_listings_spread_over_the_store_do_not_make_food():
+    listings = [f"Personalized Gifts > Group {i}" for i in range(14)] + ["Personalized Gifts > Personalized Hampers"]
+    e = enrich_product(prod(["Personalized Gifts", "Personalized Stationery", "Notebooks"],
+                            name="Personalized Executive Leather Note Book", listings=listings))
+    assert e["allergens"] == [] and e["tag_source"]["allergens"] == "not_applicable"
+    combo = enrich_product(prod(["Flowers"], name="Rose Bouquet With Bear",
+                                listings=["Combogifts > clothing and chocolates"]))
+    assert "unknown" in combo["allergens"]
+
+
+def test_site_boilerplate_does_not_tag_lilies():
+    e = enrich_product(prod(["Flowers"], name="Rose Charm Bouquet",
+                            description="From roses to lilies, Kapruka Flowers arranges fresh bouquets with same-day "
+                                        "delivery in Colombo for orders placed by noon. Twelve pink roses."))
+    assert e["toxic_to_pets"] == []
+
+
+def test_books_and_dolls_get_a_type():
+    assert enrich_product(prod(["Books", "Non Fiction"], name="Get A Life"))["product_type"] == "book"
+    assert enrich_product(prod(["Toys", "Dolls And Dollhouses"], name="Sasha Magic Horse Princess"))[
+        "product_type"] == "doll"
+
+
+def test_allergen_coverage_counts_only_products_that_need_tags():
+    enriched = enrich_catalog([
+        prod(["Books"], name="Madol Doova", pid="b1"),
+        prod(["Cakes"], name="Chocolate Cake", pid="c1"),
+        prod(["Cakes"], name="Ribbon Cake", specs={"Key Ingredients": "Flour, Eggs"}, pid="c2"),
+    ])
+    per = coverage_report(enriched)["per_attribute"]["allergens"]
+    assert "books_stationery" not in per          # a book needs no allergen tags: not "100 % known"
+    assert per["cakes_bakery"]["filled"] == 1 and per["cakes_bakery"]["total"] == 2

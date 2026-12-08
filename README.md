@@ -41,7 +41,9 @@ Embeddings run locally with FastEmbed (`BAAI/bge-small-en-v1.5`, free). The mode
 | `make crawl-status` | how far the crawl is, in plain words (`make crawl-status ARGS=--watch` refreshes every minute) |
 | `make crawl-report` | rebuilds `data/crawl_report.json` from the saved crawl state |
 | `make crawl-sample` | quick end-to-end crawl of 30 products (never while a full crawl runs) |
-| `make ingest` / `eval` / `api` / `ui` | later phases |
+| `make ingest` | **Phase 2**: `catalog.json` → `catalog_enriched.json` (tags, allergens) → Qdrant (`qdrant_data/`); the index step is skipped when `data/index_manifest.json` already matches the catalog (`python -m concierge.ingest.indexer --force` rebuilds) |
+| `make seed` | resets the demo recipient profiles from `data/seed_profiles.json` and rebuilds the fact embedding cache |
+| `make eval` / `api` / `ui` | later phases |
 
 ## Project layout
 
@@ -51,7 +53,9 @@ src/concierge/config.py  settings loader (.env + settings.yaml)
 src/concierge/tracing.py LangFuse v4 wrappers with a silent no-op fallback
 src/concierge/llm/       chat(), chat_json(), embed(), prompt registry
 src/concierge/crawler/   Phase 1: discover, listings, products, images, vision reads, FAQ, report
-notebooks/               submission notebooks (00 = setup check, 01 = crawler)
+src/concierge/ingest/    Phase 2a/b: taxonomy, tag rules, enrichment, FAQ chunks, Qdrant indexer, alignment
+src/concierge/memory/    Phase 2b-d: Qdrant search, short-term sessions, recipient profiles, fact cache, Recall, Distill
+notebooks/               submission notebooks (00 setup, 01 crawler, 02 ingest + RAG, 03 memory)
 tests/                   pytest suite
 ```
 
@@ -60,8 +64,8 @@ tests/                   pytest suite
 | Phase | What | Status |
 |---|---|---|
 | 0 | Setup: config, LLM client, tracing, prompts | done |
-| 1 | Playwright crawler → `catalog.json` | in progress (full crawl running) |
-| 2 | 3-tier memory (short-term, Qdrant LT-RAG, recipient profiles) | |
+| 1 | Playwright crawler → `catalog.json` | done |
+| 2 | 3-tier memory (short-term, Qdrant LT-RAG, recipient profiles) | done |
 | 3 | Router + catalog / logistics / FAQ agents | |
 | 4 | Reflection loop | |
 | 5 | Evaluation + report | |
@@ -99,6 +103,21 @@ Politeness: 1–2 s between pages, a clear user agent, `robots.txt` followed (Ka
 | FAQ / policy pages | 20 |
 | Time | about 16 h in total, of which about 10 h were photo reads (about 16 s per photo on the RTX 3050) |
 
+## Phase 2: cognitive memory
+
+`make ingest` runs enrichment (`catalog.json` → `catalog_enriched.json`, free keyword rules from
+`config/tag_rules.yaml` and `config/taxonomy.yaml`, no LLM) and then the Qdrant indexer. `make seed` loads the
+demo recipient profiles. See `notebooks/02_ingest_and_rag.ipynb` and `notebooks/03_memory.ipynb`.
+
+| What | Result (2026-12-09) |
+|---|---|
+| Enriched products | 1,955 in 18 families, 0 unmapped categories |
+| Products that need allergen tags | 744 (food, beauty, personal care, combos with food); 53 have a real ingredient list, 691 are `unknown` and get the warning line |
+| Manual check (50 random products, seed 42) | 212 checks: 95 % correct where a value is set; 16 missing product types; `reports/enrichment_manual_check.csv` |
+| Qdrant `kapruka_catalog` | 1,955 points with `text` (bge-small, 384), `image` (CLIP ViT-B-32, 512) and `sparse` (BM25) vectors, fused with RRF |
+| Qdrant `kapruka_faq` | 404 heading-aware chunks from 20 FAQ / policy pages |
+| Profile ↔ catalog alignment | `sizes` (20 % coverage) and `language` (9 %) are critic-only; all other filter fields keep their filter role |
+
 ## Assumptions
 
 - **Scope:** 19 gift categories (cakes, flowers, chocolates, fruit baskets, combo gifts, gift sets, soft toys,
@@ -120,3 +139,18 @@ Politeness: 1–2 s between pages, a clear user agent, `robots.txt` followed (Ka
   fields: standard delivery days (1 for Colombo and Gampaha, 2 for nearby provinces, 3 for Northern, Eastern,
   North Central and Uva), a 2 PM cutoff where no same-day rule was found, and perishables allowed everywhere
   (Kapruka states islandwide cake delivery).
+- **Unknown ingredients do not block** (user decision, 2026-12-09). A food or beauty product whose page has no
+  ingredient list gets `allergens: ["unknown"]` and `ingredients_verified: false`. When the recipient has an
+  allergy, the answer may still show it, with the line *"I can't guarantee the ingredients of this one: the
+  Kapruka page does not list them. Please check here before ordering: <link>"*. Verified products are ranked
+  first. A named allergen always blocks; a severe (or unstated-severity) allergy and a household allergy on
+  shared food also block "may contain".
+- **"Key Ingredients" counts as a full ingredient list.** A product is `ingredients_verified: true` only when its
+  page has an ingredient line such as "Key Ingredients". The manual check found that this line is sometimes
+  short (a Hilton ribbon cake lists only "Cake Flour, Sugar", no eggs), so a verified product can still miss an
+  allergen. Allergen words in the bullets and description are always added on top of the list, and photo reads
+  can add more, but nothing can make an allergen go away.
+- **Price bands** (LKR, `config/taxonomy.yaml`): budget < 3,000 ≤ mid < 10,000 ≤ premium < 25,000 ≤ luxury.
+- **Qdrant runs in local mode** (`qdrant_data/`, one process at a time): close the notebook kernel or the API
+  before running `make ingest`, or set `QDRANT_MODE=url` and `QDRANT_URL` (Docker / Cloud) to share it. Local mode ignores
+  payload indexes (filters still work, by scanning); a server uses them.

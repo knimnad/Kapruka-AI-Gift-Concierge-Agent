@@ -7,6 +7,9 @@
 # single: true for single-value facts (an update overwrites); false for lists (a new value is added).
 # stale_key: key into settings.yaml profile.stale_after_days.
 # The final roles after the profile ↔ catalog alignment (Phase 2, Task 16) are recorded here too.
+# Coverage on the final catalog (1,955 products): gender 100%, age_group 100%, colours 98%, allergens 68%,
+# fragrant 77%, family/price 100%; sizes 20% and language 9% are downgraded. Safety fields keep filter even
+# when low (dietary 18%, ingredient_flags 12%, age_range 10%): a missing value there never means "safe".
 
 fields:
   # --- Relationship ---
@@ -29,12 +32,14 @@ fields:
   household_allergies: {group: safety, roles: [filter, safety], attribute: allergens}
 
   # --- Fit (catalog CRAG may relax) ---
-  sizes:             {group: fit, roles: [filter], attribute: sizes, single: true, stale_key: sizes_adult}
+  # Alignment 2026-12-09: sizes cover 20% of clothing + fashion_accessories (< 30%) -> critic-only.
+  sizes:             {group: fit, roles: [critic], attribute: sizes, single: true, stale_key: sizes_adult}
   favourite_colours: {group: fit, roles: [rank], attribute: colours}
   disliked_colours:  {group: fit, roles: [filter], attribute: colours}
   avoid_families:    {group: fit, roles: [filter], attribute: family}
   budget_lkr:        {group: fit, roles: [filter], attribute: price_lkr, single: true, stale_key: budget_lkr}
-  language:          {group: fit, roles: [filter], attribute: language, single: true}
+  # Alignment 2026-12-09: language covers 9% of books_stationery (< 30%) -> critic-only.
+  language:          {group: fit, roles: [critic], attribute: language, single: true}
   already_owns:      {group: fit, roles: [rank], attribute: product_type}
   household_size:    {group: fit, roles: [rank], attribute: serves, single: true}
 

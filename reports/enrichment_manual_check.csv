@@ -1,0 +1,213 @@
+id,attribute,value,correct,note
+ef_pc_moth0v2686pod00322,family,baby_mother,y,
+ef_pc_moth0v2686pod00322,product_type,stroller,y,
+ef_pc_moth0v2686pod00322,occasions,[],y,
+chocolates001227,family,chocolates_sweets,y,
+chocolates001227,product_type,chocolate_box,y,'box of chocolates' -> chocolate_box; fixed in Task 16 (was wrong before the manual check)
+chocolates001227,occasions,[],y,
+chocolates001227,allergens,"[""nuts"", ""unknown""]",y,
+chocolates001227,ingredients_verified,false,y,
+book001605,family,books_stationery,y,
+book001605,product_type,book,y,book; fixed in Task 16 (was wrong before the manual check)
+book001605,occasions,[],y,
+flowers00t2213,family,flowers_plants,y,
+flowers00t2213,product_type,bouquet,y,
+flowers00t2213,occasions,"[""anniversary"", ""birthday"", ""congratulations"", ""get_well"", ""love_and_romance""]",y,
+flowers00t2213,colours,"[""black"", ""white"", ""pink"", ""gold""]",y,
+flowers00t2213,toxic_to_pets,[],y,site boilerplate 'From roses to lilies' no longer marks it cat-toxic; fixed in Task 16 (was wrong before the manual check)
+ef_pc_book0v2909p00103,family,books_stationery,y,
+ef_pc_book0v2909p00103,product_type,book,y,book; fixed in Task 16 (was wrong before the manual check)
+ef_pc_book0v2909p00103,occasions,[],y,
+customgift00334,family,personalized_gifts,y,
+customgift00334,product_type,null,n,missing: no product_type rule matches
+customgift00334,occasions,[],y,
+customgift00334,colours,"[""grey"", ""gold""]",y,
+customgift00165,family,personalized_gifts,y,
+customgift00165,product_type,null,n,missing: no product_type rule matches
+customgift00165,occasions,[],y,
+customgift00165,colours,"[""black"", ""gold""]",y,
+chocolatescf015,family,chocolates_sweets,y,
+chocolatescf015,product_type,chocolates,n,"watalapan is a pudding, typed chocolates (minor)"
+chocolatescf015,occasions,[],y,
+chocolatescf015,allergens,"[""nuts"", ""unknown""]",y,
+chocolatescf015,ingredients_verified,false,y,
+flowers00t2180,family,flowers_plants,y,
+flowers00t2180,product_type,bouquet,y,
+flowers00t2180,occasions,"[""birthday"", ""congratulations"", ""get_well"", ""love_and_romance"", ""thank_you""]",y,
+flowers00t2180,colours,"[""red"", ""gold"", ""beige""]",y,
+cakeshg00214,family,cakes_bakery,y,
+cakeshg00214,product_type,cake,y,
+cakeshg00214,occasions,"[""christmas""]",y,
+cakeshg00214,allergens,"[""gluten"", ""eggs"", ""nuts"", ""dairy""]",y,white chocolate cremeux / mousse -> dairy; fixed in Task 16 (was wrong before the manual check)
+cakeshg00214,ingredients_verified,true,n,"Key Ingredients lists only flour, egg, sugar; the bullets name more"
+ef_pc_perf0v5310p00085,family,beauty_fragrance,y,
+ef_pc_perf0v5310p00085,product_type,perfume,y,
+ef_pc_perf0v5310p00085,occasions,[],y,
+ef_pc_perf0v5310p00085,allergens,"[""unknown""]",y,
+ef_pc_perf0v5310p00085,ingredients_verified,false,y,
+flowers00t2207,family,flowers_plants,y,
+flowers00t2207,product_type,null,n,missing: no product_type rule matches (rose + Ferrero box)
+flowers00t2207,occasions,"[""anniversary"", ""birthday"", ""congratulations"", ""love_and_romance"", ""thank_you""]",y,
+flowers00t2207,allergens,"[""nuts"", ""unknown""]",y,Ferrero Rocher -> nuts; fixed in Task 16 (was wrong before the manual check)
+flowers00t2207,ingredients_verified,false,y,
+flowers00t2207,colours,"[""red"", ""black"", ""gold""]",y,
+perfume00856,family,beauty_fragrance,y,
+perfume00856,product_type,perfume,y,
+perfume00856,occasions,[],y,
+perfume00856,allergens,"[""unknown""]",y,
+perfume00856,ingredients_verified,false,y,
+ef_pc_home0v2057pod00078p,family,home_lifestyle,y,
+ef_pc_home0v2057pod00078p,product_type,null,n,missing: no product_type rule matches
+ef_pc_home0v2057pod00078p,occasions,[],y,
+ef_pc_home0v2057pod00078p,colours,"[""silver"", ""black""]",y,
+cakegmc00178,family,cakes_bakery,y,
+cakegmc00178,product_type,cake,y,
+cakegmc00178,occasions,"[""christmas""]",y,
+cakegmc00178,allergens,"[""unknown""]",y,
+cakegmc00178,ingredients_verified,false,y,
+ef_pc_jewe0v4154p00114,family,jewellery_watches,y,
+ef_pc_jewe0v4154p00114,product_type,bracelet,y,
+ef_pc_jewe0v4154p00114,occasions,[],y,
+ef_pc_jewe0v4154p00114,colours,"[""blue"", ""purple"", ""multicolour"", ""silver"", ""gold""]",y,
+ef_pc_fashion0v193pod00192,family,fashion_accessories,y,
+ef_pc_fashion0v193pod00192,product_type,shoes,y,
+ef_pc_fashion0v193pod00192,occasions,[],y,
+ef_pc_fashion0v193pod00192,colours,"[""beige"", ""rose gold""]",y,
+book001893,family,books_stationery,y,
+book001893,product_type,book,y,book; fixed in Task 16 (was wrong before the manual check)
+book001893,occasions,[],y,
+book001776,family,books_stationery,y,
+book001776,product_type,book,y,book; fixed in Task 16 (was wrong before the manual check)
+book001776,occasions,[],y,
+cakehtn00279,family,cakes_bakery,y,
+cakehtn00279,product_type,ribbon_cake,y,
+cakehtn00279,occasions,[],y,
+cakehtn00279,allergens,"[""gluten"", ""dairy""]",n,"Key Ingredients 'Cake Flour, Sugar' is incomplete: a ribbon cake has eggs"
+cakehtn00279,ingredients_verified,true,n,verified from an incomplete Key Ingredients line
+customgift00116,family,personalized_gifts,y,
+customgift00116,product_type,null,n,missing: no product_type rule matches
+customgift00116,occasions,[],y,
+customgift00116,colours,"[""gold"", ""silver"", ""blue""]",y,
+customgift00261,family,personalized_gifts,y,
+customgift00261,product_type,gift_set,y,
+customgift00261,occasions,[],y,
+customgift00261,colours,"[""black"", ""grey""]",y,
+ef_pc_gift0v18pod00004p,family,hampers_combos,n,non-food gift set (belt + deodorant) sits in a hampers listing
+ef_pc_gift0v18pod00004p,product_type,gift_set,y,
+ef_pc_gift0v18pod00004p,occasions,"[""anniversary"", ""graduation""]",y,
+ef_pc_gift0v18pod00004p,allergens,"[""nuts"", ""unknown""]",n,"nuts only from the photo read; likely a false photo reading (photo can add, never remove)"
+ef_pc_gift0v18pod00004p,ingredients_verified,false,y,
+ef_pc_kids0v2686pod00037,family,toys_kids,y,
+ef_pc_kids0v2686pod00037,product_type,null,n,missing: no product_type rule matches
+ef_pc_kids0v2686pod00037,occasions,[],y,
+book00167,family,books_stationery,y,
+book00167,product_type,book,y,book; fixed in Task 16 (was wrong before the manual check)
+book00167,occasions,[],y,
+ef_pc_home0v2686pod00295,family,home_lifestyle,y,
+ef_pc_home0v2686pod00295,product_type,null,n,missing: no product_type rule matches
+ef_pc_home0v2686pod00295,occasions,[],y,
+ef_pc_home0v2686pod00295,colours,"[""pink"", ""white"", ""silver""]",y,
+cosmetics001619,family,beauty_fragrance,y,
+cosmetics001619,product_type,skincare,y,
+cosmetics001619,occasions,[],y,
+cosmetics001619,allergens,"[""unknown""]",y,'cream' in a lotion is not dairy; fixed in Task 16 (was wrong before the manual check)
+cosmetics001619,ingredients_verified,false,y,
+fashion002516,family,fashion_accessories,y,
+fashion002516,product_type,null,n,missing: no product_type rule matches
+fashion002516,occasions,[],y,
+fashion002516,colours,"[""pink"", ""white"", ""black"", ""red"", ""yellow""]",y,
+ef_pc_moth0v571p00028,family,baby_mother,y,
+ef_pc_moth0v571p00028,product_type,gift_set,y,
+ef_pc_moth0v571p00028,occasions,[],y,
+elec00a6143,family,electronics,y,
+elec00a6143,product_type,smart_watch,y,
+elec00a6143,occasions,[],y,
+elec00a6143,colours,"[""black""]",y,
+ef_pc_fashion0v193pod00147,family,fashion_accessories,y,
+ef_pc_fashion0v193pod00147,product_type,shoes,y,
+ef_pc_fashion0v193pod00147,occasions,[],y,
+ef_pc_fashion0v193pod00147,colours,"[""pink"", ""white""]",y,
+customgift00125,family,personalized_gifts,y,
+customgift00125,product_type,null,n,missing: no product_type rule matches
+customgift00125,occasions,[],y,
+customgift00125,allergens,"[""dairy"", ""nuts"", ""unknown""]",y,
+customgift00125,ingredients_verified,false,y,
+customgift00125,colours,"[""red"", ""white"", ""grey""]",y,
+ef_pc_fashion0v4625p00049,family,fashion_accessories,y,
+ef_pc_fashion0v4625p00049,product_type,null,n,missing: no product_type rule matches
+ef_pc_fashion0v4625p00049,occasions,[],y,
+ef_pc_fashion0v4625p00049,colours,"[""purple"", ""white""]",y,
+ef_pc_jewe0v4154p00061,family,jewellery_watches,y,
+ef_pc_jewe0v4154p00061,product_type,bracelet,y,
+ef_pc_jewe0v4154p00061,occasions,[],y,
+ef_pc_jewe0v4154p00061,colours,"[""green"", ""blue"", ""black"", ""white""]",y,
+ef_pc_choc0v2505pod00014,family,chocolates_sweets,y,
+ef_pc_choc0v2505pod00014,product_type,biscuits,n,Hershey's Kisses typed biscuits because of 'cookies' (minor)
+ef_pc_choc0v2505pod00014,occasions,[],y,
+ef_pc_choc0v2505pod00014,allergens,"[""gluten"", ""dairy"", ""soy"", ""eggs"", ""unknown""]",y,
+ef_pc_choc0v2505pod00014,ingredients_verified,false,y,
+giftv00z252,family,vouchers,y,
+giftv00z252,product_type,voucher,y,
+giftv00z252,occasions,[],y,
+kidstoy0z1617,family,toys_kids,y,
+kidstoy0z1617,product_type,doll,y,doll; fixed in Task 16 (was wrong before the manual check)
+kidstoy0z1617,occasions,[],y,
+babypack001088,family,baby_mother,y,
+babypack001088,product_type,null,n,missing: no product_type rule matches
+babypack001088,occasions,[],y,
+babypack001088,allergens,"[""nuts"", ""unknown""]",y,almond oil (photo + text) -> nuts on a baby soap; fixed in Task 16 (was wrong before the manual check)
+babypack001088,ingredients_verified,false,y,
+fruits00204,family,fruit_veg,y,
+fruits00204,product_type,fruit_basket,y,
+fruits00204,occasions,[],y,
+fruits00204,allergens,"[""nuts"", ""unknown""]",y,"nuts only from the photo read: cautious, kept by rule"
+fruits00204,ingredients_verified,false,y,
+giftv00z244,family,vouchers,y,
+giftv00z244,product_type,voucher,y,
+giftv00z244,occasions,[],y,
+combockfl54,family,hampers_combos,y,
+combockfl54,product_type,combo,y,
+combockfl54,occasions,[],y,
+combockfl54,allergens,"[""nuts"", ""unknown""]",y,"nuts only from the photo read: cautious, kept by rule"
+combockfl54,ingredients_verified,false,y,
+elec00a6095,family,electronics,y,
+elec00a6095,product_type,null,n,missing: no product_type rule matches
+elec00a6095,occasions,[],y,
+elec00a6095,colours,"[""black""]",y,
+ef_pc_fashion0v193pod00196,family,fashion_accessories,y,
+ef_pc_fashion0v193pod00196,product_type,shoes,y,
+ef_pc_fashion0v193pod00196,occasions,[],y,
+ef_pc_fashion0v193pod00196,colours,"[""gold"", ""beige"", ""brown""]",y,
+ef_pc_clot0v4796p00040,family,clothing,y,
+ef_pc_clot0v4796p00040,product_type,null,n,missing: no product_type rule matches
+ef_pc_clot0v4796p00040,occasions,[],y,
+ef_pc_clot0v4796p00040,colours,"[""gold"", ""cream"", ""maroon"", ""white"", ""red"", ""orange"", ""green""]",y,
+combockfl1991,family,hampers_combos,y,
+combockfl1991,product_type,combo,y,
+combockfl1991,occasions,[],n,description names Teacher's Day; occasions only come from listings (minor)
+combockfl1991,allergens,"[""nuts"", ""unknown""]",y,"nuts only from the photo read: cautious, kept by rule"
+combockfl1991,ingredients_verified,false,y,
+combockfl1991,toxic_to_pets,"[""cat"", ""dog""]",y,chrysanthemums are toxic to cats and dogs
+cosmetics00562,family,beauty_fragrance,y,
+cosmetics00562,product_type,null,n,missing: no product_type rule matches
+cosmetics00562,occasions,[],y,
+cosmetics00562,allergens,"[""nuts"", ""unknown""]",y,
+cosmetics00562,ingredients_verified,false,y,
+fruits00249,family,fruit_veg,y,
+fruits00249,product_type,fruit_basket,y,
+fruits00249,occasions,[],y,
+fruits00249,allergens,"[""nuts"", ""unknown""]",y,
+fruits00249,ingredients_verified,false,y,
+ef_pc_clot0v4142pod00026,family,clothing,y,
+ef_pc_clot0v4142pod00026,product_type,null,n,missing: no product_type rule matches
+ef_pc_clot0v4142pod00026,occasions,[],y,
+ef_pc_clot0v4142pod00026,colours,"[""maroon"", ""white"", ""black""]",y,
+cakehtn00263,family,cakes_bakery,y,
+cakehtn00263,product_type,love_cake,y,
+cakehtn00263,occasions,"[""christmas""]",y,
+cakehtn00263,allergens,"[""gluten"", ""dairy"", ""eggs"", ""nuts""]",y,
+cakehtn00263,ingredients_verified,true,y,
+ef_pc_elec0v18pod00306p,family,electronics,y,
+ef_pc_elec0v18pod00306p,product_type,null,n,missing: no product_type rule matches
+ef_pc_elec0v18pod00306p,occasions,[],y,
+ef_pc_elec0v18pod00306p,colours,"[""black"", ""purple"", ""orange"", ""blue"", ""pink""]",n,colours come from the picture on the TV screen (minor)

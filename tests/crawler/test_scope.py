@@ -26,9 +26,19 @@ def test_scope_rejects_overlap(tmp_path):
         load_scope(bad)
 
 
+def test_scope_rejects_feed_pattern_for_missing_l1(tmp_path):
+    data = yaml.safe_load(SCOPE_YAML.read_text(encoding="utf-8"))
+    data["include_l1"] = ["cakes"]
+    bad = tmp_path / "scope.yaml"
+    bad.write_text(yaml.safe_dump(data), encoding="utf-8")
+    with pytest.raises(ValueError, match="liquor"):
+        load_scope(bad)
+
+
 def test_scope_normalizes_l1_names(tmp_path):
     data = yaml.safe_load(SCOPE_YAML.read_text(encoding="utf-8"))
     data["include_l1"] = ["Home Lifestyle", "cakes"]
+    data["feed_l1_patterns"] = {}
     p = tmp_path / "scope.yaml"
     p.write_text(yaml.safe_dump(data), encoding="utf-8")
     assert load_scope(p).include_l1 == ["home_lifestyle", "cakes"]

@@ -48,6 +48,11 @@ skip_l1:
   - pharmacy
   - realestate
 
+# Listing pages of these L1s hide products behind an "are you over 18?" pop-up. The bot never
+# clicks it: their products come from the product-feed sitemap (product ids containing the text).
+feed_l1_patterns:
+  liquor: liqu
+
 # Size of the catalog
 leaf_cap: 40                # products per leaf category (a listing page shows at most 30)
 max_products_per_l1: 100

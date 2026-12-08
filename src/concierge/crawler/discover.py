@@ -83,6 +83,12 @@ def _slugs(url: str) -> list[str] | None:
     return [normalize_l1(raw[0])] + [s.lower() for s in raw[1:]]
 
 
+def category_id(url: str) -> str | None:
+    """A category URL → its tree id ('…/lk/online/cakes/price/kapruka_cakes' → 'cakes/kapruka_cakes')."""
+    slugs = _slugs(url.strip().split("#", 1)[0].rstrip("/"))
+    return "/".join(slugs) if slugs else None
+
+
 def _category_url(base: str, slugs: list[str]) -> str:
     path = f"/lk/online/{slugs[0]}"
     if len(slugs) > 1:

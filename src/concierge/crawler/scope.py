@@ -45,17 +45,28 @@ class CrawlScope(_Frozen):
     image_min_px: int
     raw_snapshots_per_group: int
     vision: VisionScope
+    # L1s whose listing pages hide products (liquor: "are you over 18?" pop-up, which the bot
+    # never clicks). Their products come from the product-feed sitemap: ids containing the text.
+    feed_l1_patterns: dict[str, str] = {}
 
     @field_validator("include_l1", "skip_l1")
     @classmethod
     def _normalize(cls, v: list[str]) -> list[str]:
         return [normalize_l1(s) for s in v]
 
+    @field_validator("feed_l1_patterns")
+    @classmethod
+    def _normalize_keys(cls, v: dict[str, str]) -> dict[str, str]:
+        return {normalize_l1(k): p.lower() for k, p in v.items()}
+
     @model_validator(mode="after")
     def _no_overlap(self) -> "CrawlScope":
         both = sorted(set(self.include_l1) & set(self.skip_l1))
         if both:
             raise ValueError(f"categories both included and skipped: {', '.join(both)}")
+        extra = sorted(set(self.feed_l1_patterns) - set(self.include_l1))
+        if extra:
+            raise ValueError(f"feed_l1_patterns for categories not included: {', '.join(extra)}")
         return self
 
 

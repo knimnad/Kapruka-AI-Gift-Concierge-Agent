@@ -95,7 +95,46 @@ def status() -> str:
     if (ROOT / "data" / "catalog.json").exists():
         out.append("catalog.json: READY")
     out.append(f"Errors in the log: {errors}")
+    out += _recent(stage)
     return "\n".join(out)
+
+
+def _last_records(name: str, n: int = 5) -> list[dict]:
+    p = STATE / name
+    if not p.exists():
+        return []
+    with p.open("rb") as f:
+        f.seek(0, 2)
+        f.seek(max(0, f.tell() - 200_000))
+        lines = f.read().decode("utf-8", errors="ignore").splitlines()[1:]
+    out = []
+    for line in lines[-n:]:
+        try:
+            out.append(json.loads(line))
+        except json.JSONDecodeError:
+            pass
+    return out
+
+
+def _recent(stage: str | None) -> list[str]:
+    """The last 5 things the crawler did in the current stage."""
+    rows: list[str] = []
+    if stage == "listings":
+        for r in _last_records("listings.jsonl"):
+            what = f"ERROR {r['error']}" if r.get("error") else f"{len(r.get('cards') or [])} products"
+            rows.append(f"  list page  {r.get('listing_name', r.get('listing_id'))}: {what}")
+    elif stage == "products":
+        for r in _last_records("products.jsonl"):
+            if r.get("error"):
+                rows.append(f"  product    {r.get('url')}: ERROR {r['error']}")
+            else:
+                price = f"Rs {r['price_lkr']:,.0f}" if r.get("price_lkr") else "no price"
+                path = " > ".join(r.get("category_path") or [])
+                rows.append(f"  product    {r.get('name')} | {price} | {r.get('availability')} | {path}")
+    elif stage == "images":
+        for r in _last_records("images.jsonl"):
+            rows.append(f"  pictures   {r['id']}: {r['image_status']} ({len(r.get('image_paths') or [])} saved)")
+    return (["Last things done:"] + rows) if rows else []
 
 
 def main() -> int:

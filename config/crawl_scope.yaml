@@ -26,8 +26,6 @@ include_l1:
   - jewellery
   - personalized_gifts
   - baby
-  - food
-  - liquor              # age-restricted: tests the safety rules
   - clothing
   - fashion
   - electronics
@@ -39,7 +37,10 @@ include_l1:
 # Other L1s not chosen (occasion pages, groceries, ...) are simply left out:
 #   ayurvedic, bicycles, curd, greetingcards, grocery, party, pet, pirikara, childrens,
 #   schoolpride, sports, vegetables, household, ornaments, promotions, occasion pages
-#   (birthday, christmas, valentine, ...). Their products still get listing names
+#   (birthday, christmas, valentine, ...).
+#   User decision (2026-12-08): food and liquor are left out. Kapruka's food page has no products
+#   and no sub-categories; Kapruka's product feed lists no liquor products, and liquor pages need
+#   the "over 18" click the bot never makes. Their products still get listing names
 #   when they also appear in a crawled category.
 skip_l1:
   - services
@@ -50,8 +51,7 @@ skip_l1:
 
 # Listing pages of these L1s hide products behind an "are you over 18?" pop-up. The bot never
 # clicks it: their products come from the product-feed sitemap (product ids containing the text).
-feed_l1_patterns:
-  liquor: liqu
+feed_l1_patterns: {}   # none today (liquor would be `liquor: liqu`, but the feed has no liquor ids)
 
 # Size of the catalog
 leaf_cap: 40                # products per leaf category (a listing page shows at most 30)

@@ -89,12 +89,14 @@ Politeness: 1–2 s between pages, a clear user agent, `robots.txt` followed (Ka
 
 ## Assumptions
 
-- **Scope:** 21 gift categories (cakes, flowers, chocolates, fruit baskets, combo gifts, gift sets, soft toys,
-  toys, perfumes, cosmetics, jewellery, personalized gifts, baby, food, liquor, clothing, fashion, electronics,
+- **Scope:** 19 gift categories (cakes, flowers, chocolates, fruit baskets, combo gifts, gift sets, soft toys,
+  toys, perfumes, cosmetics, jewellery, personalized gifts, baby, clothing, fashion, electronics,
   books, home & lifestyle, gift vouchers). Caps: 40 products per leaf category, 150 per top category,
   2,000 in total (sized for an 8-hour crawl: about 10 s per listing page and 9 s per product).
-- **Liquor** listing pages ask "are you over 18?". The crawler never clicks it; liquor products come from
-  Kapruka's product-feed sitemap instead (public product pages, marked `age_restricted`).
+- **Food and liquor are not in the catalog** (user decision, 2026-12-08). Kapruka's food page has no products
+  and no sub-categories; cakes, chocolates and fruit baskets cover food gifts. Liquor pages ask "are you over
+  18?", which the crawler never clicks, and Kapruka's product feed lists no liquor products. The agent's
+  age-restricted rule still exists; with no liquor in the catalog, a whisky request gets an honest "not available".
 - **Images** belong to Kapruka: they are kept locally only (`data/images/`, not in git); the UI shows the
   original `image_url`.
 - **Vision model:** `qwen2.5vl:3b` through Ollama (free, local). On an RTX 3050 (4 GB) it runs about 9 s per

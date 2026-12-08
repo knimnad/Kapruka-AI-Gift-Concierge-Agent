@@ -226,4 +226,4 @@ def test_select_feed_l1_uses_feed_urls(scope):
 
 
 def test_scope_feed_patterns_loaded(scope):
-    assert scope.feed_l1_patterns == {"liquor": "liqu"}
+    assert scope.feed_l1_patterns == {}  # user decision 2026-12-08: no liquor (the feed has no liquor ids)

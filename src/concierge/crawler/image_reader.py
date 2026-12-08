@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable
 
 import httpx
+import openai
 from loguru import logger
 from pydantic import BaseModel, ConfigDict, ValidationError, field_validator
 
@@ -93,15 +94,20 @@ class EmptyAnswer(RuntimeError):
 
 
 HttpGet = Callable[[str, float], httpx.Response]
+HttpPost = Callable[[str, dict[str, Any], float], httpx.Response]
 
 
 def _http_get(url: str, timeout: float) -> httpx.Response:
     return httpx.get(url, timeout=timeout)
 
 
+def _http_post(url: str, payload: dict[str, Any], timeout: float) -> httpx.Response:
+    return httpx.post(url, json=payload, timeout=timeout)
+
+
 class VisionReader:
     def __init__(self, settings: Settings, sdk_client: Any = None, *, http_get: HttpGet = _http_get,
-                 timeout_s: float = 120.0):
+                 http_post: HttpPost = _http_post, timeout_s: float = 120.0):
         env = settings.env
         self.provider = env.vision_provider
         self.model = env.vision_model
@@ -109,11 +115,13 @@ class VisionReader:
         self._gemini_key = env.gemini_api_key.get_secret_value() if env.gemini_api_key else None
         self._sdk = sdk_client
         self._http_get = http_get
+        self._http_post = http_post
         self.timeout_s = timeout_s
-        # live 2026-12-08: Ollama's JSON grammar can break ("Unexpected empty grammar stack") and then
-        # answer every request with empty text and HTTP 200. After one empty answer JSON mode stays off;
-        # the prompt still asks for JSON and extract_json reads it from plain text.
-        self.json_mode = True
+        # live 2026-12-08: Ollama's JSON grammar broke ("Unexpected empty grammar stack") and left the model
+        # runner broken: every later answer was empty (HTTP 200) or looped (HTTP 500), in any mode, until
+        # the model was unloaded. So Ollama reads in plain mode (the prompt asks for JSON and extract_json
+        # finds it); other providers use JSON mode and switch it off after one empty answer.
+        self.json_mode = self.provider != "ollama"
 
     # ---------- availability ----------
 
@@ -146,10 +154,25 @@ class VisionReader:
                                    max_retries=0)
         return self._sdk
 
+    def _reload(self) -> None:
+        """Unload the Ollama model; the next request starts a fresh runner."""
+        self._http_post(f"{self.host}/api/generate", {"model": self.model, "keep_alive": 0}, 30.0)
+
     def read(self, jpeg: bytes) -> ImageRead | None:
         """One photo → ImageRead. Invalid JSON is retried once with the error; then None.
-        An empty answer is retried once without JSON mode; a second empty answer raises EmptyAnswer.
-        Transport errors (timeout, server gone) are raised to the caller."""
+        An empty answer or a server error from Ollama reloads the model and tries the photo once more;
+        if that fails too, the error goes to the caller (the photo stays pending)."""
+        try:
+            return self._read(jpeg)
+        except (EmptyAnswer, openai.InternalServerError) as err:
+            if self.provider != "ollama":
+                raise
+            logger.warning("bad answer from Ollama ({}): reloading the model and trying again", err)
+            self._reload()
+            return self._read(jpeg)
+
+    def _read(self, jpeg: bytes) -> ImageRead | None:
+        """One attempt on a photo (with the one invalid-JSON retry). Transport errors are raised."""
 
         @tracing.observe(name="image_read", as_type="generation")
         def _generation(size: int) -> ImageRead | None:

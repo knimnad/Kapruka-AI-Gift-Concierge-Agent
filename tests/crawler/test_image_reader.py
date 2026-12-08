@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 
 import httpx
+import openai
 import pytest
 
 from concierge.config import get_settings
@@ -152,21 +153,52 @@ def test_vision_disabled(tmp_path, scope):
     assert stats.pending == 2 and sdk.calls == 0
 
 
-def test_empty_answer_retried_without_json_mode():
-    # live 2026-12-08: Ollama's JSON grammar broke ("Unexpected empty grammar stack") and every
-    # later answer came back empty with HTTP 200; without JSON mode the same image read fine
+def server_error() -> openai.InternalServerError:
+    req = httpx.Request("POST", "http://localhost:11434/v1/chat/completions")
+    resp = httpx.Response(500, request=req, json={"error": "prediction aborted, token repeat limit reached"})
+    return openai.InternalServerError("Error code: 500", response=resp, body=None)
+
+
+class Posts(list):
+    def __call__(self, url: str, payload: dict, timeout: float) -> httpx.Response:
+        self.append((url, payload))
+        return httpx.Response(200, json={"done_reason": "unload"}, request=httpx.Request("POST", url))
+
+
+def test_ollama_reads_without_json_mode():
+    # live 2026-12-08: Ollama's JSON grammar broke ("Unexpected empty grammar stack") and left the model
+    # runner broken for every later request; plain answers hold the same JSON
+    r, sdk = reader([GOOD])
+    assert r.read(b"x") is not None and "response_format" not in sdk.last_kwargs
+
+
+def test_empty_answer_in_json_mode_switches_it_off():
     r, sdk = reader(["", GOOD, GOOD])
+    r.json_mode = True  # e.g. Gemini
     assert r.read(b"x").caption.startswith("round chocolate")
     assert sdk.calls == 2 and "response_format" not in sdk.last_kwargs
     r.read(b"y")  # JSON mode stays off for the rest of the run
     assert sdk.calls == 3 and "response_format" not in sdk.last_kwargs
 
 
-def test_empty_answer_without_json_mode_is_an_error(tmp_path, scope):
-    r, sdk = reader([""] * 4)
+def test_broken_server_is_reloaded_once_then_retried():
+    posts = Posts()
+    r, sdk = reader([server_error(), GOOD])
+    r._http_post = posts
+    assert r.read(b"x").caption.startswith("round chocolate") and sdk.calls == 2
+    assert posts == [("http://localhost:11434/api/generate", {"model": "qwen2.5vl:3b", "keep_alive": 0})]
+
+    posts2 = Posts()
+    r2, _ = reader(["", ""])
+    r2._http_post = posts2
     with pytest.raises(EmptyAnswer):
-        r.read(b"x")
+        r2.read(b"x")
+    assert len(posts2) == 1  # one reload per image, then the error goes to the caller
+
+
+def test_failing_reads_are_pending_not_cached(tmp_path, scope):
     cache = ImageReadCache(tmp_path / "reads.json")
-    r2, _ = reader([""] * 10)
-    stats = read_images(r2, img_records(tmp_path, 5), cache, scope)
-    assert stats.pending == 5 and stats.invalid == 0 and cache.all() == {}  # nothing cached: retried next run
+    r, sdk = reader([""] * 10)
+    r._http_post = Posts()
+    stats = read_images(r, img_records(tmp_path, 5), cache, scope)
+    assert stats.pending == 5 and stats.invalid == 0 and cache.all() == {}  # tried again next run

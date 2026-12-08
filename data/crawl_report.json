@@ -1,0 +1,446 @@
+{
+  "built_at": "2026-12-08T22:51:13+00:00",
+  "scope": {
+    "include_l1": [
+      "cakes",
+      "flowers",
+      "chocolates",
+      "fruitbaskets",
+      "combogifts",
+      "giftset",
+      "softtoy",
+      "toys",
+      "perfumes",
+      "cosmetics",
+      "jewellery",
+      "personalized_gifts",
+      "baby",
+      "clothing",
+      "fashion",
+      "electronics",
+      "books",
+      "home_lifestyle",
+      "giftvouchers"
+    ],
+    "leaf_cap": 40,
+    "max_products_per_l1": 150,
+    "max_products_total": 2000
+  },
+  "category_tree": {
+    "nodes": 1712,
+    "by_level": {
+      "1": 65,
+      "2": 484,
+      "3": 1163
+    },
+    "in_scope_nodes": 1048
+  },
+  "pages": {
+    "listings": {
+      "attempted": 1049,
+      "succeeded": 1049,
+      "failed": 0,
+      "success_rate": 100.0
+    },
+    "products": {
+      "attempted": 2000,
+      "succeeded": 1975,
+      "failed": 25,
+      "success_rate": 98.8
+    },
+    "images": {
+      "attempted": 1968,
+      "succeeded": 1968,
+      "failed": 0,
+      "success_rate": 100.0
+    },
+    "faq": {
+      "succeeded": 20
+    }
+  },
+  "catalog_products": 1955,
+  "products_per_l1": {
+    "cakes": 108,
+    "flowers": 104,
+    "chocolates": 108,
+    "fruitbaskets": 66,
+    "combogifts": 127,
+    "giftset": 102,
+    "softtoy": 105,
+    "toys": 105,
+    "perfumes": 107,
+    "cosmetics": 108,
+    "jewellery": 106,
+    "personalized_gifts": 106,
+    "baby": 108,
+    "clothing": 103,
+    "fashion": 102,
+    "electronics": 105,
+    "books": 97,
+    "home_lifestyle": 105,
+    "giftvouchers": 83
+  },
+  "image_status": {
+    "ok": 1968
+  },
+  "field_completeness": {
+    "overall": {
+      "category_path": 100.0,
+      "specs": 21.1,
+      "brand": 100.0,
+      "price_lkr": 100.0,
+      "description": 99.7,
+      "qa": 67.9,
+      "rating": 100.0,
+      "image_paths": 100.0,
+      "image_read": 93.0
+    },
+    "per_l1": {
+      "cakes": {
+        "category_path": 100.0,
+        "specs": 94.4,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 100.0,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 94.4
+      },
+      "flowers": {
+        "category_path": 100.0,
+        "specs": 51.0,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 76.9,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 98.1
+      },
+      "chocolates": {
+        "category_path": 100.0,
+        "specs": 0.0,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 78.7,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 88.0
+      },
+      "fruitbaskets": {
+        "category_path": 100.0,
+        "specs": 1.5,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 72.7,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 84.8
+      },
+      "combogifts": {
+        "category_path": 100.0,
+        "specs": 1.6,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 52.0,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 86.6
+      },
+      "giftset": {
+        "category_path": 100.0,
+        "specs": 27.5,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 60.8,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 78.4
+      },
+      "softtoy": {
+        "category_path": 100.0,
+        "specs": 1.0,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 52.4,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 98.1
+      },
+      "toys": {
+        "category_path": 100.0,
+        "specs": 11.4,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 69.5,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 82.9
+      },
+      "perfumes": {
+        "category_path": 100.0,
+        "specs": 58.9,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 60.7,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 100.0
+      },
+      "cosmetics": {
+        "category_path": 100.0,
+        "specs": 19.4,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 71.3,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 95.4
+      },
+      "jewellery": {
+        "category_path": 100.0,
+        "specs": 9.4,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 61.3,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 98.1
+      },
+      "personalized_gifts": {
+        "category_path": 100.0,
+        "specs": 0.0,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 45.3,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 95.3
+      },
+      "baby": {
+        "category_path": 100.0,
+        "specs": 0.0,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 94.4,
+        "qa": 73.1,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 88.9
+      },
+      "clothing": {
+        "category_path": 100.0,
+        "specs": 46.6,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 58.3,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 100.0
+      },
+      "fashion": {
+        "category_path": 100.0,
+        "specs": 14.7,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 65.7,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 94.1
+      },
+      "electronics": {
+        "category_path": 100.0,
+        "specs": 20.0,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 74.3,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 96.2
+      },
+      "books": {
+        "category_path": 100.0,
+        "specs": 12.4,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 55.7,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 93.8
+      },
+      "home_lifestyle": {
+        "category_path": 100.0,
+        "specs": 21.0,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 72.4,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 95.2
+      },
+      "giftvouchers": {
+        "category_path": 100.0,
+        "specs": 1.2,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 98.8,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 97.6
+      }
+    }
+  },
+  "image_read": {
+    "model": "qwen2.5vl:3b",
+    "read": 1821,
+    "invalid": 132,
+    "pending": 5,
+    "avg_seconds": 15.95
+  },
+  "errors": {
+    "count_by_type": {
+      "no product data on page": 14,
+      "404": 11
+    },
+    "first": [
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/sweetheart-strawberry-delight-/kid/combochfa6",
+        "error": "no product data on page"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/charcoal-grey-slim-fit-jeans/kid/ef_pc_clot0v5010pod02889fdp",
+        "error": "404 HTTP 404"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/charcoal-grey-check-3-piece-sl/kid/ef_pc_clot0v5010pod02885fdp",
+        "error": "404 HTTP 404"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/rs-500-etisalat-prepaid-phone-/kid/giftvoucher00z118",
+        "error": "no product data on page"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/graduation-gift-box-next-chapt/kid/ef_pc_gift0v5188pod00012",
+        "error": "404 HTTP 404"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/rasa-guna-sapiri-kaju/kid/ef_pc_book0v5360pod00818fdp",
+        "error": "404 HTTP 404"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/asterix-and-the-black-gold/kid/chldbook00123",
+        "error": "no product data on page"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/see-top-selling-gift-vouchers/kid/catsym00259",
+        "error": "no product data on page"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/see-top-selling-chocolate/kid/catsym00294",
+        "error": "no product data on page"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/sarasavi-school-atlas/kid/ef_pc_book0v5360pod00068fdp",
+        "error": "404 HTTP 404"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/thinking-better-the-art-of-the/kid/book001798",
+        "error": "no product data on page"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/kammeli-mole-by-chandana-soori/kid/book001627",
+        "error": "no product data on page"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/see-top-selling-fashion-items/kid/catsym00238",
+        "error": "no product data on page"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/noeline-s-gift-vouchers/kid/giftv00z270",
+        "error": "no product data on page"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/see-top-selling-books/kid/catsym00245",
+        "error": "no product data on page"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/elite-army-adventure-play-set/kid/kidstoy0z1632",
+        "error": "no product data on page"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/chanderi-silk-leaf-work-shalwa/kid/ef_pc_clot0v5010pod02884fdp",
+        "error": "404 HTTP 404"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/see-top-selling-men-s-fashion-/kid/catsym00303",
+        "error": "no product data on page"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/cherry-orchard/kid/ef_pc_book0v5360pod00155fdp",
+        "error": "404 HTTP 404"
+      },
+      {
+        "kind": "product",
+        "where": "https://www.kapruka.com/lk/buyonline/cherry-platinum-square-12-pcs-/kid/household001524",
+        "error": "no product data on page"
+      }
+    ]
+  },
+  "total_seconds": 57012.0,
+  "stage_minutes": {
+    "discover": 2.4,
+    "faq": 2.0,
+    "listings": 78.6,
+    "products": 186.2,
+    "images": 97.0,
+    "catalog": 0.0,
+    "vision": 584.0,
+    "report": 0.0
+  },
+  "robots": {
+    "content_signal": {
+      "search": "yes",
+      "ai-input": "yes",
+      "ai-train": "no"
+    },
+    "sitemaps": [
+      "https://www.kapruka.com/sitemap.xml"
+    ]
+  }
+}

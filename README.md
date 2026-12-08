@@ -87,6 +87,18 @@ Politeness: 1–2 s between pages, a clear user agent, `robots.txt` followed (Ka
 `ai-input`, forbids `ai-train`), retries with back-off (30/60/90 s after a "429 Too Many Requests").
 **Never run two crawls at the same time**: Kapruka answers 429.
 
+**Results of the full crawl (2026-12-08/09)** — see `data/crawl_report.json` and `notebooks/01_crawler.ipynb`:
+
+| What | Result |
+|---|---|
+| Category tree | 1,712 nodes (65 / 484 / 1,163 at levels 1 / 2 / 3), 1,048 in scope |
+| Listing pages | 1,049 of 1,049 (100 %) |
+| Product pages | 1,975 of 2,000 (98.8 %) → **1,955 products** in `data/catalog.json` (all with an LKR price) |
+| Photos | 1,968 of 1,968 downloaded (local only) |
+| Photo reads (`qwen2.5vl:3b`) | 1,818 products (93 %) have a structured read; 132 reads were invalid JSON, 5 pending |
+| FAQ / policy pages | 20 |
+| Time | about 16 h in total, of which about 10 h were photo reads (about 16 s per photo on the RTX 3050) |
+
 ## Assumptions
 
 - **Scope:** 19 gift categories (cakes, flowers, chocolates, fruit baskets, combo gifts, gift sets, soft toys,

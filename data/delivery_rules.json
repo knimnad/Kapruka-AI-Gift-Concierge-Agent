@@ -1,0 +1,645 @@
+{
+  "districts": [
+    {
+      "district": "Colombo",
+      "province": "Western",
+      "deliverable": true,
+      "same_day_available": true,
+      "standard_delivery_days": 1,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 11,
+      "notes": "For example, a customer living in Australia can schedule a cake and flower delivery to arrive at the start of the day for a parents birthday in Colombo, complete with a personalised message on the card. Kapruka provides same day delivery for selected items in Colombo and nearby areas.",
+      "source": "https://www.kapruka.com/shop/home-faq/",
+      "assumed": [
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Gampaha",
+      "province": "Western",
+      "deliverable": true,
+      "same_day_available": true,
+      "standard_delivery_days": 1,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 11,
+      "notes": "Kapruka's rider network covers Colombo, Gampaha, Kandy, and other main towns, making same-day fulfilment a practical option for buyers across the western province and beyond.",
+      "source": "https://www.kapruka.com/online/samedaydelivery",
+      "assumed": [
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Kalutara",
+      "province": "Western",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 2,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Islandwide delivery (general rule): A professional islandwide delivery fleet",
+      "source": "assumption",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Kandy",
+      "province": "Central",
+      "deliverable": true,
+      "same_day_available": true,
+      "standard_delivery_days": 2,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 11,
+      "notes": "Kapruka offers reliable same day fruit basket delivery across Colombo, Kandy, and other major cities in Sri Lanka. Key cities with regular delivery include Kandy, Galle, Negombo, Jaffna, Trincomalee, Batticaloa, Anuradhapura, Kurunegala, Matara, and Ratnapura.",
+      "source": "https://www.kapruka.com/shop/fruits-faq/",
+      "assumed": [
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Matale",
+      "province": "Central",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 2,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Islandwide delivery (general rule): A professional islandwide delivery fleet",
+      "source": "assumption",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Nuwara Eliya",
+      "province": "Central",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 2,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Islandwide delivery (general rule): A professional islandwide delivery fleet",
+      "source": "assumption",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Galle",
+      "province": "Southern",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 2,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Key cities with regular delivery include Kandy, Galle, Negombo, Jaffna, Trincomalee, Batticaloa, Anuradhapura, Kurunegala, Matara, and Ratnapura.",
+      "source": "https://www.kapruka.com/shop/cake-faqs/",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Matara",
+      "province": "Southern",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 2,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Key cities with regular delivery include Kandy, Galle, Negombo, Jaffna, Trincomalee, Batticaloa, Anuradhapura, Kurunegala, Matara, and Ratnapura.",
+      "source": "https://www.kapruka.com/shop/cake-faqs/",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Hambantota",
+      "province": "Southern",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 2,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Islandwide delivery (general rule): A professional islandwide delivery fleet",
+      "source": "assumption",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Jaffna",
+      "province": "Northern",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 3,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Key cities with regular delivery include Kandy, Galle, Negombo, Jaffna, Trincomalee, Batticaloa, Anuradhapura, Kurunegala, Matara, and Ratnapura.",
+      "source": "https://www.kapruka.com/shop/cake-faqs/",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Kilinochchi",
+      "province": "Northern",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 3,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Islandwide delivery (general rule): A professional islandwide delivery fleet",
+      "source": "assumption",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Mannar",
+      "province": "Northern",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 3,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Islandwide delivery (general rule): A professional islandwide delivery fleet",
+      "source": "assumption",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Vavuniya",
+      "province": "Northern",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 3,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Islandwide delivery (general rule): A professional islandwide delivery fleet",
+      "source": "assumption",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Mullaitivu",
+      "province": "Northern",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 3,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Islandwide delivery (general rule): A professional islandwide delivery fleet",
+      "source": "assumption",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Batticaloa",
+      "province": "Eastern",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 3,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Key cities with regular delivery include Kandy, Galle, Negombo, Jaffna, Trincomalee, Batticaloa, Anuradhapura, Kurunegala, Matara, and Ratnapura.",
+      "source": "https://www.kapruka.com/shop/cake-faqs/",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Ampara",
+      "province": "Eastern",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 3,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Islandwide delivery (general rule): A professional islandwide delivery fleet",
+      "source": "assumption",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Trincomalee",
+      "province": "Eastern",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 3,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Key cities with regular delivery include Kandy, Galle, Negombo, Jaffna, Trincomalee, Batticaloa, Anuradhapura, Kurunegala, Matara, and Ratnapura.",
+      "source": "https://www.kapruka.com/shop/cake-faqs/",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Kurunegala",
+      "province": "North Western",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 2,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Key cities with regular delivery include Kandy, Galle, Negombo, Jaffna, Trincomalee, Batticaloa, Anuradhapura, Kurunegala, Matara, and Ratnapura.",
+      "source": "https://www.kapruka.com/shop/cake-faqs/",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Puttalam",
+      "province": "North Western",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 2,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Islandwide delivery (general rule): A professional islandwide delivery fleet",
+      "source": "assumption",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Anuradhapura",
+      "province": "North Central",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 3,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Key cities with regular delivery include Kandy, Galle, Negombo, Jaffna, Trincomalee, Batticaloa, Anuradhapura, Kurunegala, Matara, and Ratnapura.",
+      "source": "https://www.kapruka.com/shop/cake-faqs/",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Polonnaruwa",
+      "province": "North Central",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 3,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Islandwide delivery (general rule): A professional islandwide delivery fleet",
+      "source": "assumption",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Badulla",
+      "province": "Uva",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 3,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Islandwide delivery (general rule): A professional islandwide delivery fleet",
+      "source": "assumption",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Monaragala",
+      "province": "Uva",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 3,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Islandwide delivery (general rule): A professional islandwide delivery fleet",
+      "source": "assumption",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Ratnapura",
+      "province": "Sabaragamuwa",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 2,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Key cities with regular delivery include Kandy, Galle, Negombo, Jaffna, Trincomalee, Batticaloa, Anuradhapura, Kurunegala, Matara, and Ratnapura.",
+      "source": "https://www.kapruka.com/shop/cake-faqs/",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    },
+    {
+      "district": "Kegalle",
+      "province": "Sabaragamuwa",
+      "deliverable": true,
+      "same_day_available": false,
+      "standard_delivery_days": 2,
+      "perishables_allowed": true,
+      "order_cutoff_hour": 14,
+      "notes": "Islandwide delivery (general rule): A professional islandwide delivery fleet",
+      "source": "assumption",
+      "assumed": [
+        "same_day_available",
+        "order_cutoff_hour",
+        "standard_delivery_days"
+      ]
+    }
+  ],
+  "general": [
+    {
+      "rule": "A professional islandwide delivery fleet",
+      "source": "https://www.kapruka.com/shop/home-faq/"
+    },
+    {
+      "rule": "Kapruka provides same day delivery for selected items in Colombo and nearby areas.",
+      "source": "https://www.kapruka.com/shop/home-faq/"
+    },
+    {
+      "rule": "Kapruka offers islandwide delivery on clothing orders for reasonable single rate.",
+      "source": "https://www.kapruka.com/shop/clothing-faq/"
+    },
+    {
+      "rule": "TLDR: Kapruka Electronics offers genuine branded electronics with islandwide delivery, secure payments, warranty backed listings, easy returns for eligible items and options such as same day delivery on selected products and EMI plans on selected orders.",
+      "source": "https://www.kapruka.com/shop/electronicsfaq/"
+    },
+    {
+      "rule": "Kapruka Electronics meets these standards and delivers across Sri Lanka.",
+      "source": "https://www.kapruka.com/shop/electronicsfaq/"
+    },
+    {
+      "rule": "Islandwide delivery ensures buyers outside major cities can still access quality laptops.",
+      "source": "https://www.kapruka.com/shop/electronicsfaq/"
+    },
+    {
+      "rule": "Customers can browse by brand, price or category and have gadgets delivered to their doorstep anywhere in Sri Lanka, with selected items offering faster delivery options in Colombo.",
+      "source": "https://www.kapruka.com/shop/electronicsfaq/"
+    },
+    {
+      "rule": "Kapruka Electronics offers smartphones from brands such as Apple, Samsung and Huawei with clear specifications, pricing and delivery timelines, along with islandwide delivery.",
+      "source": "https://www.kapruka.com/shop/electronicsfaq/"
+    },
+    {
+      "rule": "Customers can choose by brand, size and feature set and have TVs delivered across Sri Lanka.",
+      "source": "https://www.kapruka.com/shop/electronicsfaq/"
+    },
+    {
+      "rule": "Tablets such as iPads and SamsungGalaxy Tabs are available on Kapruka Electronics with islandwide delivery.",
+      "source": "https://www.kapruka.com/shop/electronicsfaq/"
+    },
+    {
+      "rule": "Kapruka Electronics offers same day delivery for selected iPhone models in Colombo and nearby locations when stock and cut off times allow.",
+      "source": "https://www.kapruka.com/shop/electronicsfaq/"
+    },
+    {
+      "rule": "Kapruka lets you order fresh produce, pantry staples, cleaning products, baby items and frozen food in one cart with islandwide delivery, secure payments, clear delivery estimates and support for gifts and repeat orders.",
+      "source": "https://www.kapruka.com/shop/kapruka-grocery-faqs/"
+    },
+    {
+      "rule": "Do you deliver groceries across Sri Lanka",
+      "source": "https://www.kapruka.com/shop/kapruka-grocery-faqs/"
+    },
+    {
+      "rule": "Kapruka delivers groceries to addresses across Sri Lanka.",
+      "source": "https://www.kapruka.com/shop/kapruka-grocery-faqs/"
+    },
+    {
+      "rule": "Same day grocery delivery is available on selected items in Colombo and nearby suburbs based on order time, stock and available delivery slots.",
+      "source": "https://www.kapruka.com/shop/kapruka-grocery-faqs/"
+    },
+    {
+      "rule": "If your address falls within a supported Colombo area and you place the order before the daily cut off, you will see a same day estimate and can choose it if slots are still open.",
+      "source": "https://www.kapruka.com/shop/kapruka-grocery-faqs/"
+    },
+    {
+      "rule": "Same day service is common within Colombo and selected nearby suburbs.",
+      "source": "https://www.kapruka.com/shop/foods-faq/"
+    },
+    {
+      "rule": "Every fruit basket is hand arranged, wrapped beautifully, and delivered through Kapruka’s trusted islandwide delivery network.",
+      "source": "https://www.kapruka.com/shop/fruits-faq/"
+    },
+    {
+      "rule": "Learn how to create the perfect fruit hamper for every occasion, delivered fresh to your doorstep or to loved ones across Sri Lanka.",
+      "source": "https://www.kapruka.com/shop/fruits-faq/"
+    },
+    {
+      "rule": "Kapruka offers reliable same day fruit basket delivery across Colombo, Kandy, and other major cities in Sri Lanka.",
+      "source": "https://www.kapruka.com/shop/fruits-faq/"
+    },
+    {
+      "rule": "Kapruka operates a dedicated islandwide logistics network designed for express fruit delivery in Colombo and regional hubs.",
+      "source": "https://www.kapruka.com/shop/fruits-faq/"
+    },
+    {
+      "rule": "Yes, Kapruka regularly delivers fruit baskets to hospitals, offices, and hotels across Sri Lanka.",
+      "source": "https://www.kapruka.com/shop/fruits-faq/"
+    },
+    {
+      "rule": "Each product page shows clear details such as size, material, warranty and delivery timeline so you can compare options and place safe online orders with islandwide delivery.",
+      "source": "https://www.kapruka.com/shop/homelifestyle_faq/"
+    },
+    {
+      "rule": "Warranty period and islandwide delivery timeline are shown on each listing",
+      "source": "https://www.kapruka.com/shop/homelifestyle_faq/"
+    },
+    {
+      "rule": "Items that qualify for same day or next day service in major cities such as Colombo are clearly marked",
+      "source": "https://www.kapruka.com/shop/homelifestyle_faq/"
+    },
+    {
+      "rule": "Readers can browse categories, filter by price and language and enjoy safe packaging and islandwide delivery.",
+      "source": "https://www.kapruka.com/shop/kapruka-books-faq/"
+    },
+    {
+      "rule": "TLDR: Kapruka provides fast islandwide book delivery, secure packaging, safe payments, verified textbooks, trusted reviews, gift wrapping and options for bulk orders, international gifting and pre orders.",
+      "source": "https://www.kapruka.com/shop/kapruka-books-faq/"
+    },
+    {
+      "rule": "Kapruka provides fast book delivery across Sri Lanka.",
+      "source": "https://www.kapruka.com/shop/kapruka-books-faq/"
+    },
+    {
+      "rule": "Selected book titles on Kapruka qualify for same day delivery in Colombo and selected nearby areas.",
+      "source": "https://www.kapruka.com/shop/kapruka-books-faq/"
+    },
+    {
+      "rule": "Product pages highlight metal purity, stone details, certification, warranty periods and delivery coverage so you can compare options, order safely online and send gifts anywhere in Sri Lanka.",
+      "source": "https://www.kapruka.com/shop/watches_jewelry-faq/"
+    },
+    {
+      "rule": "Do you deliver jewelry across Sri Lanka?",
+      "source": "https://www.kapruka.com/shop/watches_jewelry-faq/"
+    },
+    {
+      "rule": "Kapruka supports delivery to many locations across Sri Lanka.",
+      "source": "https://www.kapruka.com/shop/watches_jewelry-faq/"
+    },
+    {
+      "rule": "This comprehensive guide covers international brands, skincare routines, luxury fragrances, mens grooming, clean beauty and sun protection, all available through Kapruka Cosmetics with secure payment and islandwide delivery.",
+      "source": "https://www.kapruka.com/shop/cosmetics-faq/"
+    },
+    {
+      "rule": "Quick answer: Kapruka Cosmetics offers authentic international and local beauty brands with detailed product information, secure online payment options, same day delivery in Colombo, express shipping across Sri Lanka and curated giftsets for every occasion.",
+      "source": "https://www.kapruka.com/shop/cosmetics-faq/"
+    },
+    {
+      "rule": "Products come from verified distributors and brand partners, each item includes clear images with ingredient lists and detailed usage instructions, and orders are delivered across Sri Lanka with protective packaging to maintain product integrity during transit.",
+      "source": "https://www.kapruka.com/shop/cosmetics-faq/"
+    },
+    {
+      "rule": "All promotional offers are combined with secure online payment processing and reliable islandwide delivery so you can shop confidently from anywhere in Sri Lanka.",
+      "source": "https://www.kapruka.com/shop/cosmetics-faq/"
+    },
+    {
+      "rule": "The fragrance catalog features classic daily wear scents suitable for office and casual settings as well as sophisticated evening and special event fragrances, thoughtfully curated gift sets containing miniature discovery bottles or complementary body care products, and careful specialized packaging using protective materials to safeguard delicate glass bottles during delivery across Sri Lanka.",
+      "source": "https://www.kapruka.com/shop/cosmetics-faq/"
+    },
+    {
+      "rule": "Quick Summary: Kapruka offers islandwide cake delivery across Sri Lanka with same day service in Colombo, custom photo cakes, midnight delivery options, and international ordering from countries like UK, Canada, UAE, and Australia.",
+      "source": "https://www.kapruka.com/shop/cake-faqs/"
+    },
+    {
+      "rule": "Kapruka provides comprehensive online cake delivery services throughout Sri Lanka.",
+      "source": "https://www.kapruka.com/shop/cake-faqs/"
+    },
+    {
+      "rule": "Do you offer same day cake delivery in Colombo?",
+      "source": "https://www.kapruka.com/shop/cake-faqs/"
+    },
+    {
+      "rule": "Same day delivery service is available for selected cake types within Colombo and surrounding suburbs including Nugegoda, Dehiwala, Mount Lavinia, Battaramulla, Rajagiriya, Kotte, and Maharagama.",
+      "source": "https://www.kapruka.com/shop/cake-faqs/"
+    },
+    {
+      "rule": "To qualify for same day delivery, orders must be placed before the daily cutoff time, which varies by bakery but typically falls between 11 AM and 2 PM on weekdays.",
+      "source": "https://www.kapruka.com/shop/cake-faqs/"
+    },
+    {
+      "rule": "Kapruka provides islandwide cake delivery covering major cities, towns, and rural areas throughout Sri Lanka.",
+      "source": "https://www.kapruka.com/shop/cake-faqs/"
+    },
+    {
+      "rule": "Limited same day custom cake options are available in Colombo through partner bakeries with rapid production capabilities.",
+      "source": "https://www.kapruka.com/shop/cake-faqs/"
+    },
+    {
+      "rule": "You can order premium fresh flower bouquets, floral baskets, and gift arrangements from Kapruka with islandwide delivery.",
+      "source": "https://www.kapruka.com/shop/flowers-faq/"
+    },
+    {
+      "rule": "Do you offer same-day flower delivery in Colombo?",
+      "source": "https://www.kapruka.com/shop/flowers-faq/"
+    },
+    {
+      "rule": "Yes, same-day delivery is available for selected flower orders in Colombo and surrounding areas.",
+      "source": "https://www.kapruka.com/shop/flowers-faq/"
+    },
+    {
+      "rule": "Kapruka delivers to a variety of locations across Sri Lanka including hospitals, universities, schools, and workplaces.",
+      "source": "https://www.kapruka.com/shop/flowers-faq/"
+    },
+    {
+      "rule": "Yes, Kapruka delivery network covers rural and urban areas across Sri Lanka.",
+      "source": "https://www.kapruka.com/shop/flowers-faq/"
+    },
+    {
+      "rule": "Kapruka provides same day delivery for selected chocolates within Colombo and nearby zones.",
+      "source": "https://www.kapruka.com/shop/chocolates-faq/"
+    },
+    {
+      "rule": "If the item qualifies and the order is placed before the daily cut off time, Kapruka will prepare and deliver the chocolate gift on the same day through its fast islandwide network.",
+      "source": "https://www.kapruka.com/shop/chocolates-faq/"
+    },
+    {
+      "rule": "Kapruka delivers chocolates to major cities as well as many rural and remote areas across Sri Lanka.",
+      "source": "https://www.kapruka.com/shop/chocolates-faq/"
+    },
+    {
+      "rule": "From photo mugs and printed t-shirts to engraved keepsakes and curated hampers, Kapruka makes it easy to deliver memorable gifts with same-day or next-day delivery islandwide.",
+      "source": "https://www.kapruka.com/shop/personalized_gifts-faq/"
+    },
+    {
+      "rule": "You can find custom mugs, t-shirts, jewelry, framed photos, and other personalized items on Kapruka, many of which are eligible for same-day or next-day delivery across Sri Lanka.",
+      "source": "https://www.kapruka.com/shop/personalized_gifts-faq/"
+    },
+    {
+      "rule": "Whether you’re surprising someone with a name-printed mug or a photo t-shirt, Kapruka allows you to design and order these items online with express delivery — often same-day in Colombo or next-day nationwide.",
+      "source": "https://www.kapruka.com/shop/personalized_gifts-faq/"
+    },
+    {
+      "rule": "Delivery options include express shipping for Colombo and scheduled service islandwide.",
+      "source": "https://www.kapruka.com/shop/personalized_gifts-faq/"
+    },
+    {
+      "rule": "Handcrafted gift options — like engraved wooden plaques, personalized keychains, and custom jewelry — are available through Kapruka, combining artisanal quality with rapid delivery across Sri Lanka.",
+      "source": "https://www.kapruka.com/shop/personalized_gifts-faq/"
+    },
+    {
+      "rule": "Cakes, flowers, hampers, and more — delivered the same day, island-wide.",
+      "source": "https://www.kapruka.com/online/samedaydelivery"
+    },
+    {
+      "rule": "Is Same Day Delivery available island-wide?",
+      "source": "https://www.kapruka.com/online/samedaydelivery"
+    },
+    {
+      "rule": "The Same Day Delivery section on Kapruka lists products that can be dispatched and delivered within Colombo and select cities on the day of ordering, provided orders are placed before the cut-off time.",
+      "source": "https://www.kapruka.com/online/samedaydelivery"
+    },
+    {
+      "rule": "Kapruka's rider network covers Colombo, Gampaha, Kandy, and other main towns, making same-day fulfilment a practical option for buyers across the western province and beyond.",
+      "source": "https://www.kapruka.com/online/samedaydelivery"
+    }
+  ],
+  "built_at": "2026-12-08T05:53:45+00:00"
+}

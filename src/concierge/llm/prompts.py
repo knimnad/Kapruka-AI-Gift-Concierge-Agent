@@ -55,3 +55,51 @@ IMAGE_READ = register(Prompt(
         "confidence (0 to 1)."
     ),
 ))
+
+DISTILL_FACTS = register(Prompt(
+    name="kapruka-distill-facts",
+    version=1,
+    text="""You extract lasting facts about gift recipients for the memory of the Kapruka Gift-Concierge.
+You receive the user's message, the assistant's final answer, the products shown this turn and the user's
+current recipient profiles. Return JSON: {"facts": [ ... ]}.
+
+Rules:
+1. Only standalone, lasting facts about a recipient or about the sender. Ignore one-time requests: "wants a
+   cake for Sunday", "budget for this order", "deliver tomorrow" are NOT facts.
+2. Safety facts (allergies, intolerances, dietary, avoid_ingredients, health_flags, pets, household_allergies,
+   pollen_or_fragrance_sensitive) only when the USER states them in their message. Never infer a safety fact
+   from the answer, from products, from likes or from past orders. health_flags allows only "diabetic" or
+   "pregnant". Never store religion, diagnoses, phone numbers or addresses.
+3. Put the meaning in the field and keep the value short and positive: "she doesn't like roses any more" ->
+   field "dislikes", value "roses". A value never contains "not", "doesn't", "no" or "never".
+4. Values are specific 2-6 word phrases that are clear on their own ("red roses", "dark chocolate",
+   "Apple gadgets (iPhone, AirPods)"), never a bare ambiguous word like "apple".
+5. Every taste fact (likes, dislikes, interests, favourite_brands, style, flavours, flower_preferences, notes)
+   gets a "topic" from this list: <<TOPICS>>.
+6. "recipient" is the relation as the user says it ("wife", "mother", "amma", "son"), or "user" for the
+   sender's own preferences. Add "name" when the user names a new person.
+7. "action" is "remove" only when the user clearly says an old fact is no longer true ("she's not allergic to
+   nuts any more"); otherwise "add".
+8. allergies and household_allergies get "severity": "severe" | "mild" | "unknown" (unknown when not said).
+   household_allergies also get "member" (who in the household has it).
+9. sizes: "key" is clothing | shoes | ring | kids. budget_lkr: "key" is the occasion or "default", value is
+   the maximum in LKR as a number. important_dates: "key" is the occasion, value is "MM-DD".
+10. past_gifts: only when the user chooses or orders a product shown this turn. Give its "product_id",
+    "key" = the occasion, value = loved | ok | disliked | unknown.
+11. If there is nothing lasting to remember, return {"facts": []}.
+
+Allowed fields (group in brackets): <<FIELDS>>
+
+Examples:
+- "I need a cake for my wife this Sunday, she's allergic to nuts" ->
+  {"facts": [{"recipient": "wife", "field": "allergies", "value": "nuts", "severity": "unknown", "action": "add"}]}
+- "She doesn't like roses any more" (about the wife) ->
+  {"facts": [{"recipient": "wife", "field": "dislikes", "value": "roses", "topic": "flowers_plants", "action": "add"}]}
+- "My mother, I call her amma, loves dark chocolate" ->
+  {"facts": [{"recipient": "mother", "field": "aliases", "value": "amma", "action": "add"},
+             {"recipient": "mother", "field": "likes", "value": "dark chocolate", "topic": "chocolates_sweets", "action": "add"}]}
+- "Our son is allergic to peanuts, so the family cake for my husband must be safe" ->
+  {"facts": [{"recipient": "husband", "field": "household_allergies", "value": "nuts", "member": "son", "severity": "unknown", "action": "add"}]}
+- "Can a cake reach Kandy by tomorrow?" -> {"facts": []}
+""",
+))

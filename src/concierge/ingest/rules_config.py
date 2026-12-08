@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, model_validator
@@ -138,3 +139,55 @@ def normalise(value: str, rules: TagRules | None = None) -> str:
     clean = " ".join(value.strip().lower().split())
     items = tuple((k, tuple(v)) for k, v in rules.synonyms.items())
     return _synonym_index(items).get(clean, clean)
+
+
+# ---------- profile_mapping.yaml ----------
+
+Role = Literal["filter", "safety", "rank", "wording", "recall_lookup", "delivery", "critic"]
+
+
+class FieldSpec(_Strict):
+    group: str
+    roles: list[Role]
+    attribute: str | None = None
+    stale_key: str | None = None
+    single: bool = False
+
+
+class ProfileMapping(_Strict):
+    fields: dict[str, FieldSpec]
+    sender_fields: dict[str, FieldSpec] = {}
+    extra_topics: list[str] = []
+    related_topics: dict[str, list[str]] = {}
+    opposite_pairs: list[tuple[str, str]] = []
+    shared_food_families: list[str] = []
+    # derived (not in the YAML)
+    topics: list[str] = []
+    taste_fields: list[str] = []
+    safety_fields: list[str] = []
+
+    def by_group(self, group: str) -> list[str]:
+        return [name for name, spec in self.fields.items() if spec.group == group]
+
+
+def load_profile_mapping(path: Path = CONFIG_DIR / "profile_mapping.yaml",
+                         taxonomy: TaxonomyConfig | None = None) -> ProfileMapping:
+    data = _read_yaml(path)
+    for derived in ("topics", "taste_fields", "safety_fields"):
+        if derived in data:
+            raise ValueError(f"{derived} is derived; do not set it in {path.name}")
+    m = ProfileMapping.model_validate(data)
+    families = list((taxonomy or get_taxonomy()).families)
+    m.topics = families + [t for t in m.extra_topics if t not in families]
+    m.taste_fields = m.by_group("taste")
+    m.safety_fields = m.by_group("safety")
+    unknown = ({k for k in m.related_topics} | {t for v in m.related_topics.values() for t in v}) - set(m.topics)
+    unknown |= set(m.shared_food_families) - set(families)
+    if unknown:
+        raise ValueError(f"profile_mapping.yaml uses unknown topics/families: {sorted(unknown)}")
+    return m
+
+
+@lru_cache(maxsize=1)
+def get_profile_mapping() -> ProfileMapping:
+    return load_profile_mapping()

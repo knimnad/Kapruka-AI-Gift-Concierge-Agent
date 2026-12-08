@@ -1,0 +1,98 @@
+# Profile field → what it drives (CLAUDE.md §7 2d table). Recall, constraint building, Distill and the Reflect
+# safety check read this file, so the mapping is data, not code.
+#
+# roles: filter (Qdrant hard filter) | safety (Reflect code check) | rank (soft preference) | wording (answer text)
+#        | recall_lookup (Recall exact recipient match) | delivery (logistics check) | critic (LLM critic only)
+# attribute: the product attribute it matches in catalog_enriched.json (dotted for nested keys).
+# single: true for single-value facts (an update overwrites); false for lists (a new value is added).
+# stale_key: key into settings.yaml profile.stale_after_days.
+# The final roles after the profile ↔ catalog alignment (Phase 2, Task 16) are recorded here too.
+
+fields:
+  # --- Relationship ---
+  relation:          {group: relationship, roles: [recall_lookup], single: true}
+  name:              {group: relationship, roles: [recall_lookup], single: true}
+  aliases:           {group: relationship, roles: [recall_lookup]}
+  formality:         {group: relationship, roles: [rank, critic], attribute: recipient_fit.relations, single: true}
+  gender:            {group: fit, roles: [filter], attribute: recipient_fit.gender, single: true}
+  birth_year:        {group: safety, roles: [filter, safety], attribute: age_range, single: true}
+  age_group:         {group: safety, roles: [filter, safety], attribute: recipient_fit.age_group, single: true}
+
+  # --- Safety (never relaxed) ---
+  allergies:         {group: safety, roles: [filter, safety], attribute: allergens}
+  intolerances:      {group: safety, roles: [safety, wording], attribute: allergens}
+  dietary:           {group: safety, roles: [filter, safety], attribute: dietary}
+  avoid_ingredients: {group: safety, roles: [filter, safety], attribute: ingredient_flags}
+  health_flags:      {group: safety, roles: [filter, safety], attribute: dietary}
+  pollen_or_fragrance_sensitive: {group: safety, roles: [filter, safety], attribute: fragrant, single: true}
+  pets:              {group: safety, roles: [safety], attribute: toxic_to_pets}
+  household_allergies: {group: safety, roles: [filter, safety], attribute: allergens}
+
+  # --- Fit (catalog CRAG may relax) ---
+  sizes:             {group: fit, roles: [filter], attribute: sizes, single: true, stale_key: sizes_adult}
+  favourite_colours: {group: fit, roles: [rank], attribute: colours}
+  disliked_colours:  {group: fit, roles: [filter], attribute: colours}
+  avoid_families:    {group: fit, roles: [filter], attribute: family}
+  budget_lkr:        {group: fit, roles: [filter], attribute: price_lkr, single: true, stale_key: budget_lkr}
+  language:          {group: fit, roles: [filter], attribute: language, single: true}
+  already_owns:      {group: fit, roles: [rank], attribute: product_type}
+  household_size:    {group: fit, roles: [rank], attribute: serves, single: true}
+
+  # --- Taste (similarity + ranking) ---
+  likes:              {group: taste, roles: [rank, wording]}
+  dislikes:           {group: taste, roles: [rank, wording]}
+  interests:          {group: taste, roles: [rank, wording]}
+  favourite_brands:   {group: taste, roles: [rank, wording], attribute: brand}
+  style:              {group: taste, roles: [rank, wording], attribute: style}
+  flavours:           {group: taste, roles: [rank, wording], attribute: flavours}
+  flower_preferences: {group: taste, roles: [rank, wording], attribute: flower_types}
+  notes:              {group: taste, roles: [rank, wording]}
+
+  # --- Logistics ---
+  district:       {group: logistics, roles: [delivery, wording], single: true, stale_key: district}
+  area:           {group: logistics, roles: [delivery, wording], single: true, stale_key: district}
+  delivery_place: {group: logistics, roles: [delivery, wording], single: true}
+  preferred_time: {group: logistics, roles: [delivery, wording], single: true}
+  surprise:       {group: logistics, roles: [wording], single: true}
+
+  # --- Occasions ---
+  important_dates: {group: occasions, roles: [wording], attribute: occasions}
+  celebrates:      {group: occasions, roles: [wording], attribute: occasions}
+
+  # --- History ---
+  past_gifts:      {group: history, roles: [rank, wording], attribute: product_id}
+
+# Sender (the user) fields: wording and defaults only.
+sender_fields:
+  name:               {group: sender, roles: [wording], single: true}
+  district:           {group: sender, roles: [wording], single: true}
+  default_budget_lkr: {group: sender, roles: [wording], single: true}
+  gift_wrap:          {group: sender, roles: [wording], single: true}
+  card_tone:          {group: sender, roles: [wording], single: true}
+  reply_language:     {group: sender, roles: [wording], single: true}
+
+# Taste-fact topics: every product family plus a few non-product topics (CLAUDE.md §6 Distill).
+extra_topics: [hobby, colour, style, brand, general]
+
+# Recall topic expansion, applied once (not transitively).
+related_topics:
+  cakes_bakery: [chocolates_sweets, fruit_veg]
+  chocolates_sweets: [cakes_bakery, hampers_combos]
+  hampers_combos: [cakes_bakery, chocolates_sweets, fruit_veg, food_restaurant, grocery]
+  fruit_veg: [hampers_combos]
+  flowers_plants: [colour]
+  clothing: [colour, style, brand]
+  fashion_accessories: [colour, style, brand]
+  jewellery_watches: [style, colour]
+  beauty_fragrance: [style, brand]
+  electronics: [brand, hobby]
+  books_stationery: [hobby]
+  toys_kids: [hobby]
+  home_lifestyle: [style, hobby]
+
+opposite_pairs:
+  - [likes, dislikes]
+  - [favourite_colours, disliked_colours]
+
+# Shared food: household allergies apply only to these families (CLAUDE.md 2d table).
+shared_food_families: [cakes_bakery, chocolates_sweets, food_restaurant, grocery, hampers_combos, fruit_veg]

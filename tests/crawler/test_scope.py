@@ -9,7 +9,7 @@ SCOPE_YAML = PROJECT_ROOT / "config" / "crawl_scope.yaml"
 
 def test_scope_loads_user_choice():
     s = load_scope()
-    assert s.leaf_cap == 40 and s.max_products_per_l1 == 100 and s.max_products_total == 2000
+    assert s.leaf_cap == 40 and s.max_products_per_l1 == 150 and s.max_products_total == 2500
     assert len(s.include_l1) == 21 and "liquor" in s.include_l1 and "home_lifestyle" in s.include_l1
     assert s.user_agent == "Mozilla/5.0 (compatible; KaprukaGiftConciergeStudentBot/0.1)"
     assert s.base_url == "https://www.kapruka.com"

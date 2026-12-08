@@ -1,5 +1,5 @@
 # What the Phase 1 crawler collects, and how politely.
-# User decision (2026-12-07): the "big set" of gift categories, about 2,000 products.
+# User decision (2026-12-07): the "big set" of gift categories, about 2,500 products (user decision 2026-12-08: fits an 8-hour crawl).
 
 base_url: https://www.kapruka.com
 user_agent: "Mozilla/5.0 (compatible; KaprukaGiftConciergeStudentBot/0.1)"
@@ -55,8 +55,8 @@ feed_l1_patterns:
 
 # Size of the catalog
 leaf_cap: 40                # products per leaf category (a listing page shows at most 30)
-max_products_per_l1: 100
-max_products_total: 2000
+max_products_per_l1: 150
+max_products_total: 2500
 
 # Images
 images_per_product: 3       # main image + up to 2 extra

@@ -34,8 +34,8 @@ notebooks:       ## run every notebook top to bottom, saving outputs
 check: test notebooks   ## THE build check: unit tests + all notebooks
 
 # ---- later phases: each phase replaces its stub ----
-crawl:           ## Phase 1
-	@echo Phase 1 crawler - not built yet
+crawl:           ## Phase 1: full crawl (resumable; log in data/crawl_state/crawl.log)
+	$(PY) -m concierge.crawler.run --stage all
 	@exit 1
 
 ingest:          ## Phase 2

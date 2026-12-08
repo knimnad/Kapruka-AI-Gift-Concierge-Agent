@@ -25,7 +25,7 @@ from loguru import logger
 from concierge.config import get_settings
 from concierge.crawler.delivery_rules import build_delivery_rules, write_delivery_rules
 from concierge.crawler.discover import TREE_PATH, discover, load_tree, save_tree
-from concierge.crawler.faq_crawler import FAQ_PATH, crawl_faq, write_faq
+from concierge.crawler.faq_crawler import FAQ_PATH, crawl_faq, load_faq, merge_faq, write_faq
 from concierge.crawler.fetch import PoliteFetcher
 from concierge.crawler.image_reader import ImageReadCache, VisionReader, read_images
 from concierge.crawler.images import download_images
@@ -85,7 +85,7 @@ async def stage_discover(state: State, scope: CrawlScope, tree_path: Path) -> No
 async def stage_faq(state: State, scope: CrawlScope) -> None:
     """Help pages → data/faq_pages.json, then data/delivery_rules.json from them."""
     async with PoliteFetcher(scope, _robots(state, scope)) as f:
-        pages = await crawl_faq(f)
+        pages = merge_faq(load_faq(), await crawl_faq(f))
     write_faq(pages)
     rules = build_delivery_rules(pages)
     write_delivery_rules(rules)

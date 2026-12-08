@@ -5,6 +5,7 @@ pages; plus every topic FAQ linked from the index (/shop/cake-faqs/, /faq/kids-t
 """
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Protocol
@@ -114,6 +115,21 @@ async def crawl_faq(fetcher: PageRenderer) -> list[dict[str, Any]]:
             pages.append(entry)
     logger.info("FAQ pages: {} saved", len(pages))
     return pages
+
+
+def merge_faq(old: list[dict[str, Any]], new: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """This run's pages, then every earlier page this run did not get (a 429 or a slow page must not
+    erase a good page, or the delivery facts read from it)."""
+    fresh = {p["url"] for p in new}
+    kept = [p for p in old if p["url"] not in fresh]
+    if kept:
+        logger.warning("FAQ: kept the earlier copy of {} page(s) not fetched this time: {}",
+                       len(kept), ", ".join(p["url"] for p in kept))
+    return [*new, *kept]
+
+
+def load_faq(path: Path = FAQ_PATH) -> list[dict[str, Any]]:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
 
 
 def write_faq(pages: list[dict[str, Any]], path: Path = FAQ_PATH) -> None:

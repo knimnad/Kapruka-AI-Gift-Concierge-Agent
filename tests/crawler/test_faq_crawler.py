@@ -1,6 +1,6 @@
 import asyncio
 
-from concierge.crawler.faq_crawler import FAQ_SEED_URLS, crawl_faq, faq_links, section_of
+from concierge.crawler.faq_crawler import FAQ_SEED_URLS, crawl_faq, faq_links, merge_faq, section_of
 
 from .conftest import BASE, fx
 from .fakes import fake_fetcher
@@ -42,3 +42,13 @@ def test_crawl_faq(scope):
     assert f"{BASE}/contactUs/orderStatus.jsp" not in by_url        # failed page skipped, crawl goes on
     assert set(by_url[f"{BASE}/online/samedaydelivery"]) == {"url", "title", "section", "markdown", "scraped_at"}
     assert len(f.transport.calls) == len(set(f.transport.calls))   # each page once
+
+
+def test_merge_faq_keeps_pages_that_failed_this_time():
+    # review 2026-12-08: a re-run with one 429 must not erase a good page (and the delivery facts in it)
+    old = [{"url": "a", "markdown": "old a"}, {"url": "cake", "markdown": "same-day before 11 AM"}]
+    new = [{"url": "a", "markdown": "new a"}, {"url": "b", "markdown": "new b"}]
+    merged = merge_faq(old, new)
+    assert [(p["url"], p["markdown"]) for p in merged] == [
+        ("a", "new a"), ("b", "new b"), ("cake", "same-day before 11 AM")]
+    assert merge_faq([], new) == new

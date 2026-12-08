@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import json
+import os
+
+import pytest
 
 from concierge.crawler.store import JsonlCheckpoint, write_json_atomic
 
@@ -37,3 +40,26 @@ def test_write_json_atomic(tmp_path):
     write_json_atomic(p, {"x": "é"})
     assert json.loads(p.read_text(encoding="utf-8")) == {"x": "é"}
     assert [f.name for f in p.parent.iterdir()] == ["b.json"]
+
+
+def test_write_json_atomic_retries_a_locked_target(tmp_path, monkeypatch):
+    # Windows: os.replace fails while another process (OneDrive, crawl_status) has the file open
+    import concierge.crawler.store as store
+    real, calls = os.replace, []
+
+    def flaky(src, dst):
+        calls.append(dst)
+        if len(calls) < 3:
+            raise PermissionError(13, "Access is denied")
+        real(src, dst)
+
+    monkeypatch.setattr(store.os, "replace", flaky)
+    monkeypatch.setattr(store.time, "sleep", lambda s: None)
+    p = tmp_path / "b.json"
+    write_json_atomic(p, {"x": 1})
+    assert json.loads(p.read_text(encoding="utf-8")) == {"x": 1} and len(calls) == 3
+
+    monkeypatch.setattr(store.os, "replace", lambda src, dst: (_ for _ in ()).throw(PermissionError(13, "denied")))
+    with pytest.raises(PermissionError):
+        write_json_atomic(p, {"x": 2})
+    assert [f.name for f in tmp_path.iterdir()] == ["b.json"]  # temp file removed

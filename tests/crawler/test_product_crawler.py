@@ -110,6 +110,19 @@ def test_build_catalog_invalid_read_and_no_sku():
     assert cat[0]["image_read"] is None
 
 
+def test_minimal_sold_out_page_is_kept(tmp_path, scope):
+    # Review Focus 1 through the whole pipeline: no specs, rating, images or ld+json, sold out -> still a product
+    html = ("<html><head><title>x</title><meta property='product:price:amount' content='2500'>"
+            "<meta property='product:price:currency' content='LKR'>"
+            "<meta property='product:availability' content='out of stock'></head>"
+            "<body><h1> Plain Mug </h1></body></html>")
+    ck = JsonlCheckpoint(tmp_path / "products.jsonl")
+    run(fake_fetcher({CAKE_URL: html}, scope), [CAKE_URL], scope, ck, tmp_path / "raw")
+    (rec,) = build_catalog(ck.records(), {})
+    assert rec["name"] == "Plain Mug" and rec["price_lkr"] == 2500.0 and rec["availability"] == "out_of_stock"
+    assert rec["specs"] == {} and rec["rating"] is None and rec["image_urls"] == []
+
+
 def test_page_without_price_is_not_a_product():
     # live 2026-12-08: 13 removed products redirected to a category page (title as name,
     # breadcrumb, no price) and were saved as products

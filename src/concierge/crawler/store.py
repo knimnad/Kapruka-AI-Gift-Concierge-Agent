@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+import time
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -15,6 +16,9 @@ DATA_DIR = PROJECT_ROOT / "data"
 STATE_DIR = DATA_DIR / "crawl_state"
 
 
+REPLACE_TRIES = 6
+
+
 def write_json_atomic(path: Path, obj: Any) -> None:
     """Write JSON to a temp file in the same folder, then rename: a crash never leaves half a file."""
     path = Path(path)
@@ -24,7 +28,15 @@ def write_json_atomic(path: Path, obj: Any) -> None:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(obj, f, ensure_ascii=False, indent=2)
             f.write("\n")
-        os.replace(tmp, path)
+        for attempt in range(REPLACE_TRIES):
+            try:
+                os.replace(tmp, path)
+                break
+            except PermissionError:
+                # Windows: another process (OneDrive sync, crawl_status) has the file open for a moment
+                if attempt == REPLACE_TRIES - 1:
+                    raise
+                time.sleep(0.2 * (attempt + 1))
     except BaseException:
         Path(tmp).unlink(missing_ok=True)
         raise

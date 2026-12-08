@@ -1,0 +1,1058 @@
+{
+  "u001": {
+    "user": {
+      "name": "Kasun",
+      "district": "Colombo",
+      "default_budget_lkr": 10000,
+      "gift_wrap": true,
+      "card_tone": "warm",
+      "reply_language": "en"
+    },
+    "recipients": {
+      "wife": {
+        "relation": "wife",
+        "name": "Nimali",
+        "aliases": [
+          "wife",
+          "nimali",
+          "my wife",
+          "wifey"
+        ],
+        "formality": "intimate",
+        "gender": "female",
+        "birth_year": 1992,
+        "age_group": "adult",
+        "safety": {
+          "allergies": [
+            {
+              "value": "nuts",
+              "source": "user_stated",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "severity": "severe"
+            }
+          ]
+        },
+        "fit": {
+          "sizes": {
+            "clothing": {
+              "value": "M",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01"
+            },
+            "shoes": {
+              "value": "38",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01"
+            }
+          },
+          "favourite_colours": [
+            {
+              "value": "pink",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01"
+            },
+            {
+              "value": "purple",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01"
+            }
+          ],
+          "disliked_colours": [
+            {
+              "value": "black",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01"
+            }
+          ],
+          "budget_lkr": {
+            "default": {
+              "max": 8000
+            },
+            "birthday": {
+              "max": 10000
+            },
+            "anniversary": {
+              "max": 25000
+            }
+          },
+          "already_owns": [
+            {
+              "value": "air fryer",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01"
+            }
+          ],
+          "household_size": 2
+        },
+        "taste": {
+          "likes": [
+            {
+              "value": "dark chocolate",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "chocolates_sweets"
+            },
+            {
+              "value": "chocolate cake",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "cakes_bakery"
+            },
+            {
+              "value": "pink roses",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "flowers_plants"
+            },
+            {
+              "value": "scented candles",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "home_lifestyle"
+            },
+            {
+              "value": "silver jewellery",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "jewellery_watches"
+            }
+          ],
+          "dislikes": [
+            {
+              "value": "red roses",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "flowers_plants"
+            },
+            {
+              "value": "very sweet desserts",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "cakes_bakery"
+            },
+            {
+              "value": "loud gadgets",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "electronics"
+            }
+          ],
+          "interests": [
+            {
+              "value": "gardening",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "hobby"
+            },
+            {
+              "value": "baking at home",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "hobby"
+            },
+            {
+              "value": "yoga",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "hobby"
+            },
+            {
+              "value": "reading English novels",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "books_stationery"
+            }
+          ],
+          "favourite_brands": [
+            {
+              "value": "Lindt chocolates",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "brand"
+            },
+            {
+              "value": "Victoria's Secret perfumes",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "brand"
+            }
+          ],
+          "style": [
+            {
+              "value": "elegant and simple",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "style"
+            }
+          ],
+          "flavours": [
+            {
+              "value": "coffee",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "chocolates_sweets"
+            },
+            {
+              "value": "salted caramel",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "chocolates_sweets"
+            }
+          ],
+          "flower_preferences": [
+            {
+              "value": "orchids",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "flowers_plants"
+            }
+          ],
+          "notes": [
+            {
+              "value": "prefers small elegant gifts",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "general"
+            }
+          ]
+        },
+        "logistics": {
+          "district": {
+            "value": "Colombo",
+            "source": "seed",
+            "confidence": 1.0,
+            "added_at": "2025-06-01",
+            "last_confirmed": "2026-11-01"
+          },
+          "area": {
+            "value": "Colombo 07",
+            "source": "seed",
+            "confidence": 1.0,
+            "added_at": "2025-06-01",
+            "last_confirmed": "2026-11-01"
+          },
+          "delivery_place": "home",
+          "preferred_time": "evening",
+          "surprise": true
+        },
+        "occasions": {
+          "important_dates": [
+            {
+              "occasion": "birthday",
+              "date": "12-13",
+              "remind_days_before": 7
+            },
+            {
+              "occasion": "anniversary",
+              "date": "04-20",
+              "remind_days_before": 10
+            }
+          ],
+          "celebrates": [
+            "avurudu",
+            "christmas"
+          ]
+        },
+        "past_gifts": [
+          {
+            "product_id": "cake00ka002186",
+            "name": "Signature Opera Chocolate Cake",
+            "category_path": [
+              "Cakes",
+              "Kapruka Cakes",
+              "Loaf Cakes"
+            ],
+            "occasion": "birthday",
+            "date": "2025-12-13",
+            "outcome": "loved",
+            "reason": "nut-free and not too sweet"
+          }
+        ]
+      },
+      "mother": {
+        "relation": "mother",
+        "name": "Sumana",
+        "aliases": [
+          "mother",
+          "amma",
+          "ammi",
+          "my mother",
+          "mum"
+        ],
+        "formality": "casual",
+        "gender": "female",
+        "birth_year": 1960,
+        "age_group": "senior",
+        "safety": {
+          "intolerances": [
+            {
+              "value": "lactose",
+              "source": "user_stated",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01"
+            }
+          ]
+        },
+        "fit": {
+          "budget_lkr": {
+            "default": {
+              "max": 6000
+            }
+          },
+          "language": "si"
+        },
+        "taste": {
+          "likes": [
+            {
+              "value": "white lilies",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "flowers_plants"
+            },
+            {
+              "value": "fresh fruit",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "fruit_veg"
+            }
+          ],
+          "interests": [
+            {
+              "value": "temple visits",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "hobby"
+            },
+            {
+              "value": "Sinhala teledramas",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "hobby"
+            }
+          ],
+          "flower_preferences": [
+            {
+              "value": "white flowers",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "flowers_plants"
+            }
+          ]
+        },
+        "logistics": {
+          "district": {
+            "value": "Kandy",
+            "source": "seed",
+            "confidence": 1.0,
+            "added_at": "2025-06-01",
+            "last_confirmed": "2026-11-01"
+          },
+          "area": {
+            "value": "Peradeniya",
+            "source": "seed",
+            "confidence": 1.0,
+            "added_at": "2025-06-01",
+            "last_confirmed": "2026-11-01"
+          },
+          "delivery_place": "home"
+        },
+        "occasions": {
+          "celebrates": [
+            "avurudu",
+            "vesak"
+          ]
+        },
+        "past_gifts": [
+          {
+            "product_id": "fruits00133",
+            "name": "Simple Healthy Fruit Basket",
+            "category_path": [
+              "Fruitbaskets",
+              "Fruit Basket"
+            ],
+            "occasion": "avurudu",
+            "date": "2026-04-12",
+            "outcome": "ok",
+            "reason": null
+          }
+        ]
+      }
+    }
+  },
+  "u002": {
+    "user": {
+      "name": "Dilani",
+      "district": "Gampaha",
+      "default_budget_lkr": 8000,
+      "card_tone": "warm",
+      "reply_language": "en"
+    },
+    "recipients": {
+      "husband": {
+        "relation": "husband",
+        "name": "Chaminda",
+        "aliases": [
+          "husband",
+          "chaminda",
+          "my husband"
+        ],
+        "formality": "intimate",
+        "gender": "male",
+        "birth_year": 1985,
+        "age_group": "adult",
+        "safety": {
+          "household_allergies": [
+            {
+              "value": "nuts",
+              "source": "user_stated",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "severity": "severe",
+              "member": "son"
+            }
+          ]
+        },
+        "fit": {
+          "budget_lkr": {
+            "birthday": {
+              "max": 12000
+            }
+          },
+          "household_size": 4
+        },
+        "taste": {
+          "likes": [
+            {
+              "value": "coffee cake",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "cakes_bakery"
+            },
+            {
+              "value": "cricket",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "hobby"
+            }
+          ],
+          "favourite_brands": [
+            {
+              "value": "Casio watches",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "brand"
+            }
+          ]
+        },
+        "logistics": {
+          "district": {
+            "value": "Gampaha",
+            "source": "seed",
+            "confidence": 1.0,
+            "added_at": "2025-06-01",
+            "last_confirmed": "2026-11-01"
+          },
+          "area": {
+            "value": "Ja-Ela",
+            "source": "seed",
+            "confidence": 1.0,
+            "added_at": "2025-06-01",
+            "last_confirmed": "2026-11-01"
+          },
+          "delivery_place": "home",
+          "surprise": true
+        },
+        "occasions": {
+          "important_dates": [
+            {
+              "occasion": "birthday",
+              "date": "01-15",
+              "remind_days_before": 7
+            }
+          ]
+        }
+      },
+      "son": {
+        "relation": "son",
+        "name": "Sahan",
+        "aliases": [
+          "son",
+          "sahan",
+          "my son",
+          "putha"
+        ],
+        "gender": "male",
+        "birth_year": 2016,
+        "age_group": "kids",
+        "safety": {
+          "allergies": [
+            {
+              "value": "nuts",
+              "source": "user_stated",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "severity": "severe"
+            }
+          ]
+        },
+        "taste": {
+          "likes": [
+            {
+              "value": "Lego sets",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "toys_kids"
+            },
+            {
+              "value": "dinosaurs",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "hobby"
+            }
+          ],
+          "interests": [
+            {
+              "value": "drawing",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "hobby"
+            }
+          ]
+        },
+        "logistics": {
+          "district": {
+            "value": "Gampaha",
+            "source": "seed",
+            "confidence": 1.0,
+            "added_at": "2025-06-01",
+            "last_confirmed": "2026-11-01"
+          }
+        }
+      }
+    }
+  },
+  "u003": {
+    "user": {
+      "name": "Ruwan",
+      "district": "Colombo",
+      "reply_language": "en"
+    },
+    "recipients": {
+      "sister": {
+        "relation": "sister",
+        "name": "Nadee",
+        "aliases": [
+          "sister",
+          "nadee",
+          "akka",
+          "my sister"
+        ],
+        "formality": "casual",
+        "gender": "female",
+        "birth_year": 1994,
+        "age_group": "adult",
+        "safety": {
+          "pets": [
+            {
+              "value": "cat",
+              "source": "user_stated",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01"
+            }
+          ]
+        },
+        "fit": {
+          "favourite_colours": [
+            {
+              "value": "pink",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01"
+            }
+          ],
+          "budget_lkr": {
+            "default": {
+              "max": 7000
+            }
+          }
+        },
+        "taste": {
+          "likes": [
+            {
+              "value": "pink flowers",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "flowers_plants"
+            },
+            {
+              "value": "cat themed gifts",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "general"
+            }
+          ],
+          "flower_preferences": [
+            {
+              "value": "pink roses",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "flowers_plants"
+            }
+          ]
+        },
+        "logistics": {
+          "district": {
+            "value": "Kurunegala",
+            "source": "seed",
+            "confidence": 1.0,
+            "added_at": "2025-06-01",
+            "last_confirmed": "2026-11-01"
+          },
+          "delivery_place": "home"
+        },
+        "occasions": {
+          "important_dates": [
+            {
+              "occasion": "birthday",
+              "date": "02-03",
+              "remind_days_before": 7
+            }
+          ]
+        },
+        "past_gifts": [
+          {
+            "product_id": "ef_pc_flow0v5413pod00006p",
+            "name": "Scarlet 36 Imported Pink Rose Bouquet",
+            "category_path": [
+              "Flowers",
+              "White Flower Company"
+            ],
+            "occasion": "birthday",
+            "date": "2026-02-03",
+            "outcome": "loved",
+            "reason": null
+          }
+        ]
+      },
+      "colleague": {
+        "relation": "colleague",
+        "name": "Ishara",
+        "aliases": [
+          "colleague",
+          "ishara",
+          "my colleague"
+        ],
+        "formality": "formal",
+        "gender": "female",
+        "age_group": "adult",
+        "fit": {
+          "budget_lkr": {
+            "default": {
+              "max": 5000
+            }
+          }
+        },
+        "taste": {
+          "likes": [
+            {
+              "value": "fresh floral perfumes",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "beauty_fragrance"
+            }
+          ]
+        },
+        "logistics": {
+          "district": {
+            "value": "Colombo",
+            "source": "seed",
+            "confidence": 1.0,
+            "added_at": "2025-06-01",
+            "last_confirmed": "2026-11-01"
+          },
+          "delivery_place": "office"
+        }
+      }
+    }
+  },
+  "u004": {
+    "user": {
+      "name": "Priyanka",
+      "district": "Colombo",
+      "default_budget_lkr": 7000,
+      "reply_language": "en"
+    },
+    "recipients": {
+      "father": {
+        "relation": "father",
+        "name": "Wimal",
+        "aliases": [
+          "father",
+          "thaththa",
+          "appachchi",
+          "dad",
+          "my father"
+        ],
+        "formality": "casual",
+        "gender": "male",
+        "birth_year": 1955,
+        "age_group": "senior",
+        "safety": {
+          "health_flags": [
+            {
+              "value": "diabetic",
+              "source": "user_stated",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01"
+            }
+          ],
+          "avoid_ingredients": [
+            {
+              "value": "alcohol",
+              "source": "user_stated",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01"
+            }
+          ]
+        },
+        "fit": {
+          "budget_lkr": {
+            "default": {
+              "max": 7000
+            }
+          }
+        },
+        "taste": {
+          "likes": [
+            {
+              "value": "Ceylon tea",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "grocery"
+            },
+            {
+              "value": "fresh fruit",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "fruit_veg"
+            }
+          ],
+          "interests": [
+            {
+              "value": "gardening",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "hobby"
+            },
+            {
+              "value": "old Sinhala songs",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "hobby"
+            }
+          ]
+        },
+        "logistics": {
+          "district": {
+            "value": "Galle",
+            "source": "seed",
+            "confidence": 1.0,
+            "added_at": "2025-06-01",
+            "last_confirmed": "2026-11-01"
+          },
+          "area": {
+            "value": "Karapitiya",
+            "source": "seed",
+            "confidence": 1.0,
+            "added_at": "2025-06-01",
+            "last_confirmed": "2026-11-01"
+          },
+          "delivery_place": "home"
+        },
+        "occasions": {
+          "important_dates": [
+            {
+              "occasion": "birthday",
+              "date": "06-21",
+              "remind_days_before": 7
+            }
+          ]
+        },
+        "past_gifts": [
+          {
+            "product_id": "fruits00135",
+            "name": "Fantasy Fruit Basket",
+            "category_path": [
+              "Fruitbaskets",
+              "Fruit Basket"
+            ],
+            "occasion": "birthday",
+            "date": "2026-06-21",
+            "outcome": "loved",
+            "reason": null
+          }
+        ]
+      }
+    }
+  },
+  "u005": {
+    "user": {
+      "name": "Tharindu",
+      "district": "Matara",
+      "reply_language": "en"
+    },
+    "recipients": {
+      "daughter": {
+        "relation": "daughter",
+        "name": "Senuli",
+        "aliases": [
+          "daughter",
+          "senuli",
+          "duwa",
+          "my daughter"
+        ],
+        "gender": "female",
+        "birth_year": 2019,
+        "age_group": "kids",
+        "fit": {
+          "sizes": {
+            "kids": {
+              "value": "7-8Y",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-11-20",
+              "last_confirmed": "2026-03-01"
+            }
+          },
+          "favourite_colours": [
+            {
+              "value": "purple",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01"
+            }
+          ]
+        },
+        "taste": {
+          "likes": [
+            {
+              "value": "Frozen dolls",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "toys_kids"
+            },
+            {
+              "value": "teddy bears",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "toys_kids"
+            }
+          ],
+          "interests": [
+            {
+              "value": "colouring books",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "books_stationery"
+            }
+          ]
+        },
+        "logistics": {
+          "district": {
+            "value": "Matara",
+            "source": "seed",
+            "confidence": 1.0,
+            "added_at": "2025-06-01",
+            "last_confirmed": "2026-11-01"
+          }
+        },
+        "occasions": {
+          "important_dates": [
+            {
+              "occasion": "birthday",
+              "date": "08-30",
+              "remind_days_before": 7
+            }
+          ]
+        },
+        "past_gifts": [
+          {
+            "product_id": "softtoy001027",
+            "name": "Honor Hugger Graduation Teddy - 8 Inches",
+            "category_path": [
+              "Softtoy",
+              "Plush Animals",
+              "Teddy Bears"
+            ],
+            "occasion": "graduation",
+            "date": "2025-12-20",
+            "outcome": "loved",
+            "reason": null
+          }
+        ]
+      },
+      "wife": {
+        "relation": "wife",
+        "name": "Hiruni",
+        "aliases": [
+          "wife",
+          "hiruni",
+          "my wife"
+        ],
+        "formality": "intimate",
+        "gender": "female",
+        "birth_year": 1990,
+        "age_group": "adult",
+        "fit": {
+          "sizes": {
+            "clothing": {
+              "value": "L",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01"
+            }
+          },
+          "budget_lkr": {
+            "anniversary": {
+              "max": 20000
+            }
+          }
+        },
+        "taste": {
+          "likes": [
+            {
+              "value": "gold jewellery",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "jewellery_watches"
+            },
+            {
+              "value": "handloom sarees",
+              "source": "seed",
+              "confidence": 1.0,
+              "added_at": "2025-06-01",
+              "last_confirmed": "2026-11-01",
+              "topic": "clothing"
+            }
+          ]
+        },
+        "logistics": {
+          "district": {
+            "value": "Matara",
+            "source": "seed",
+            "confidence": 1.0,
+            "added_at": "2025-06-01",
+            "last_confirmed": "2026-11-01"
+          }
+        }
+      }
+    }
+  }
+}

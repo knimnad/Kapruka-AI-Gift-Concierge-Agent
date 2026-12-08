@@ -6,7 +6,7 @@ else
   PY := .venv/bin/python
 endif
 
-.PHONY: venv install kernel test smoke prompts notebooks check crawl crawl-sample crawl-report crawl-status ingest eval api ui
+.PHONY: venv install kernel test smoke prompts notebooks check crawl crawl-sample crawl-report crawl-status ingest seed eval api ui
 
 venv:            ## create the project virtualenv
 	python -m venv .venv
@@ -49,6 +49,9 @@ crawl-status:    ## Phase 1: how far the crawl is (add ARGS=--watch to refresh e
 ingest:          ## Phase 2
 	@echo Phase 2 ingest - not built yet
 	@exit 1
+
+seed:            ## Phase 2: reset demo recipient profiles from data/seed_profiles.json + rebuild fact cache
+	$(PY) scripts/seed_profiles.py
 
 eval:            ## Phase 5
 	@echo Phase 5 evaluation - not built yet

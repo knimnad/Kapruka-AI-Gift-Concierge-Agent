@@ -90,6 +90,9 @@ synonyms:
   diabetic: [diabetic, diabetes, has diabetes]
   pregnant: [pregnant, expecting]
   alcohol: [alcohol, liquor, booze]
+  gold: [gold, golden]
+  grey: [grey, gray]
+  multicolour: [multicolour, multicolor, multi colour, multi color]
 
 # Messages that are only small talk: Distill skips them (design §5.6).
 small_talk: [hi, hello, hey, thanks, thank you, thank you so much, thx, ok, okay, cool, great, bye, good morning,

@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 
-from concierge.crawler.product_crawler import build_catalog, crawl_products, write_catalog
+from concierge.crawler.product_crawler import build_catalog, crawl_products, latest_products, write_catalog
 from concierge.crawler.store import JsonlCheckpoint
 
 from .conftest import BASE, fx
@@ -72,7 +72,7 @@ def test_raw_snapshot_limit_per_group(tmp_path, scope):
 
 
 def product(pid: str, sku: str | None, url: str, **extra) -> dict:
-    return {"id": pid, "sku": sku, "url": url, "name": pid, **extra}
+    return {"id": pid, "sku": sku, "url": url, "name": pid, "price_lkr": 1000.0, **extra}
 
 
 def test_build_catalog_attaches_memberships_and_defaults():
@@ -108,6 +108,17 @@ def test_build_catalog_invalid_read_and_no_sku():
     cat = build_catalog([product("a1", None, u1), product("b1", None, u2), product("a1", None, u1)], {}, images, reads)
     assert [p["id"] for p in cat] == ["a1", "b1"]  # no SKU: de-duplicated by URL
     assert cat[0]["image_read"] is None
+
+
+def test_page_without_price_is_not_a_product():
+    # live 2026-12-08: 13 removed products redirected to a category page (title as name,
+    # breadcrumb, no price) and were saved as products
+    u1, u2 = f"{BASE}/lk/buyonline/a/kid/a1", f"{BASE}/lk/buyonline/b/kid/b1"
+    redirected = product("b1", "B1", u2, name="Toys Online In Sri Lanka: Cars, Trains, Dolls, Figures",
+                         price={"amount": 14.26, "currency": "USD"}, price_lkr=None)
+    latest = latest_products([product("a1", "A1", u1), redirected])
+    assert latest[u2]["error"] == "no product data on page" and latest[u1].get("error") is None
+    assert [p["id"] for p in build_catalog([product("a1", "A1", u1), redirected], {})] == ["a1"]
 
 
 def test_write_catalog_has_all_spec_keys(tmp_path, scope):

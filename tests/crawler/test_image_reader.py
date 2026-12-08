@@ -7,6 +7,7 @@ import pytest
 
 from concierge.config import get_settings
 from concierge.crawler.image_reader import (
+    EmptyAnswer,
     ImageRead,
     ImageReadCache,
     VisionReader,
@@ -149,3 +150,23 @@ def test_vision_disabled(tmp_path, scope):
     r, sdk = reader([])
     stats = read_images(r, img_records(tmp_path, 2), ImageReadCache(tmp_path / "reads.json"), s)
     assert stats.pending == 2 and sdk.calls == 0
+
+
+def test_empty_answer_retried_without_json_mode():
+    # live 2026-12-08: Ollama's JSON grammar broke ("Unexpected empty grammar stack") and every
+    # later answer came back empty with HTTP 200; without JSON mode the same image read fine
+    r, sdk = reader(["", GOOD, GOOD])
+    assert r.read(b"x").caption.startswith("round chocolate")
+    assert sdk.calls == 2 and "response_format" not in sdk.last_kwargs
+    r.read(b"y")  # JSON mode stays off for the rest of the run
+    assert sdk.calls == 3 and "response_format" not in sdk.last_kwargs
+
+
+def test_empty_answer_without_json_mode_is_an_error(tmp_path, scope):
+    r, sdk = reader([""] * 4)
+    with pytest.raises(EmptyAnswer):
+        r.read(b"x")
+    cache = ImageReadCache(tmp_path / "reads.json")
+    r2, _ = reader([""] * 10)
+    stats = read_images(r2, img_records(tmp_path, 5), cache, scope)
+    assert stats.pending == 5 and stats.invalid == 0 and cache.all() == {}  # nothing cached: retried next run

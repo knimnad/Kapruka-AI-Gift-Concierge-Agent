@@ -25,7 +25,7 @@ def toy():
     products = [
         product(1, specs={"Weight": "1 kg"}, brand="Kapruka", image_paths=["a.jpg"], image_read={"caption": "c"}),
         product(2, specs={"Flavour": "Choc"}, rating=4.5, image_paths=["b.jpg"]),
-        product(3, category_path=["Flowers"], price_lkr=None),
+        product(3, category_path=["Flowers"], description=None),
         {"url": pid(9), "error": "404 HTTP 404"},
     ]
     images = [{"id": "id1", "image_paths": ["a.jpg"], "image_hashes": ["h1"], "image_status": "ok"},
@@ -47,7 +47,7 @@ def test_report_overall_numbers(scope):
     assert r["pages"]["images"]["failed"] == 1
     assert r["pages"]["faq"]["succeeded"] == 1
     fc = r["field_completeness"]["overall"]
-    assert fc["specs"] == 66.7 and fc["brand"] == 33.3 and fc["price_lkr"] == 66.7 and fc["image_read"] == 33.3
+    assert fc["specs"] == 66.7 and fc["brand"] == 33.3 and fc["price_lkr"] == 100.0 and fc["description"] == 66.7 and fc["image_read"] == 33.3
     assert r["catalog_products"] == 3
     assert r["image_read"]["model"] == "qwen2.5vl:3b" and r["image_read"]["read"] == 1
     assert r["image_read"]["pending"] == 1 and r["image_read"]["avg_seconds"] == 9.0
@@ -63,4 +63,4 @@ def test_report_per_l1_split(scope):
     assert r["products_per_l1"] == {"cakes": 2, "flowers": 1}
     per = r["field_completeness"]["per_l1"]
     assert per["cakes"]["specs"] == 100.0 and per["flowers"]["specs"] == 0.0
-    assert per["flowers"]["price_lkr"] == 0.0
+    assert per["flowers"]["description"] == 0.0

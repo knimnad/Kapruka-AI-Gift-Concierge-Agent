@@ -19,6 +19,13 @@ from concierge.crawler.store import DATA_DIR, JsonlCheckpoint, write_json_atomic
 CATALOG_PATH = DATA_DIR / "catalog.json"
 RAW_DIR = DATA_DIR / "raw"
 _INTERNAL_KEYS = {"raw_snapshot", "error"}
+NO_PRODUCT_DATA = "no product data on page"
+
+
+def _has_product_data(p: dict[str, Any]) -> bool:
+    # live 2026-12-08: a removed product redirects to its category page, which has a name (the
+    # page title) and a breadcrumb but no LKR price; every real product page shows one
+    return bool(p.get("name")) and p.get("price_lkr") is not None
 
 
 class PageRenderer(Protocol):
@@ -26,12 +33,14 @@ class PageRenderer(Protocol):
 
 
 def latest_products(records: Iterable[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Canonical URL → its latest record (a retried page replaces its earlier error record)."""
+    """Canonical URL → its latest record (a retried page replaces its earlier error record).
+    A saved record that is not a real product page becomes an error record, so the catalog,
+    the report and the next crawl's retry all see it the same way."""
     out: dict[str, dict[str, Any]] = {}
     for r in records:
         url = canonical_product_url(r.get("url") or "") or r.get("url")
         if url:
-            out[url] = r
+            out[url] = r if r.get("error") or _has_product_data(r) else {"url": url, "error": NO_PRODUCT_DATA}
     return out
 
 
@@ -39,8 +48,6 @@ def _group(record: dict[str, Any]) -> str:
     return str(record.get("item_group") or "unknown")
 
 
-def _has_product_data(p: dict[str, Any]) -> bool:
-    return bool(p.get("name")) and (p.get("price") is not None or bool(p.get("category_path")))
 
 
 async def crawl_products(
@@ -58,7 +65,7 @@ async def crawl_products(
             html = await fetcher.render_html(url, wait_selector="h1")
             record = parse_product(html, url)
             if not _has_product_data(record):
-                record = {"url": url, "error": "no product data on page"}
+                record = {"url": url, "error": NO_PRODUCT_DATA}
         except FetchError as err:
             record = {"url": url, "error": f"{err.status or ''} {err.reason}".strip()}
         except Exception as err:  # noqa: BLE001 - a parser bug on one page must not stop the crawl

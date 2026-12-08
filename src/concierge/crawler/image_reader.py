@@ -88,6 +88,10 @@ class VisionUnavailable(Exception):
     """The vision model cannot be used (server down, model not pulled, no key). Plain message."""
 
 
+class EmptyAnswer(RuntimeError):
+    """The model answered with nothing, even without JSON mode: a server fault, not a bad read."""
+
+
 HttpGet = Callable[[str, float], httpx.Response]
 
 
@@ -106,6 +110,10 @@ class VisionReader:
         self._sdk = sdk_client
         self._http_get = http_get
         self.timeout_s = timeout_s
+        # live 2026-12-08: Ollama's JSON grammar can break ("Unexpected empty grammar stack") and then
+        # answer every request with empty text and HTTP 200. After one empty answer JSON mode stays off;
+        # the prompt still asks for JSON and extract_json reads it from plain text.
+        self.json_mode = True
 
     # ---------- availability ----------
 
@@ -140,6 +148,7 @@ class VisionReader:
 
     def read(self, jpeg: bytes) -> ImageRead | None:
         """One photo → ImageRead. Invalid JSON is retried once with the error; then None.
+        An empty answer is retried once without JSON mode; a second empty answer raises EmptyAnswer.
         Transport errors (timeout, server gone) are raised to the caller."""
 
         @tracing.observe(name="image_read", as_type="generation")
@@ -155,14 +164,20 @@ class VisionReader:
             usage = {"input": 0, "output": 0}
             result: ImageRead | None = None
             for attempt in range(2):
+                extra: dict[str, Any] = {"response_format": {"type": "json_object"}} if self.json_mode else {}
                 resp = self._client().chat.completions.create(
-                    model=self.model, messages=messages, temperature=0, max_tokens=MAX_TOKENS,
-                    response_format={"type": "json_object"},
+                    model=self.model, messages=messages, temperature=0, max_tokens=MAX_TOKENS, **extra,
                 )
                 raw = resp.choices[0].message.content or ""
                 if getattr(resp, "usage", None):
                     usage["input"] += resp.usage.prompt_tokens or 0
                     usage["output"] += resp.usage.completion_tokens or 0
+                if not raw.strip():
+                    if not self.json_mode:
+                        raise EmptyAnswer("the model returned an empty answer")
+                    logger.warning("empty answer in JSON mode: JSON mode is off for the rest of this run")
+                    self.json_mode = False
+                    continue
                 try:
                     result = ImageRead.model_validate_json(extract_json(raw))
                     break

@@ -3,7 +3,7 @@
     python -m concierge.crawler.run --stage all
     python -m concierge.crawler.run --stage products --sample 30
 
-Stages: discover → listings → products → images → catalog → vision → catalog.
+Stages: discover → faq → listings → products → images → catalog → vision → catalog.
 `all` runs them in that order; the catalog is written before the (slow, local) vision stage, so a
 usable data/catalog.json exists early, and again after it with the image reads.
 """
@@ -22,7 +22,9 @@ from typing import Any
 from loguru import logger
 
 from concierge.config import get_settings
+from concierge.crawler.delivery_rules import build_delivery_rules, write_delivery_rules
 from concierge.crawler.discover import TREE_PATH, discover, load_tree, save_tree
+from concierge.crawler.faq_crawler import crawl_faq, write_faq
 from concierge.crawler.fetch import PoliteFetcher
 from concierge.crawler.image_reader import ImageReadCache, VisionReader, read_images
 from concierge.crawler.images import download_images
@@ -32,8 +34,8 @@ from concierge.crawler.robots import RobotsRules
 from concierge.crawler.scope import CrawlScope, load_scope
 from concierge.crawler.store import STATE_DIR, JsonlCheckpoint, write_json_atomic
 
-STAGES = ("discover", "listings", "products", "images", "catalog", "vision")
-ALL_ORDER = ("discover", "listings", "products", "images", "catalog", "vision", "catalog")
+STAGES = ("discover", "faq", "listings", "products", "images", "catalog", "vision")
+ALL_ORDER = ("discover", "faq", "listings", "products", "images", "catalog", "vision", "catalog")
 
 
 class State:
@@ -75,6 +77,18 @@ async def stage_discover(state: State, scope: CrawlScope, tree_path: Path) -> No
     write_json_atomic(state.feed, result.product_feed_urls)
     logger.info("discover: {} category nodes, {} feed product URLs, content signal {}",
                 len(result.tree), len(result.product_feed_urls), result.robots.content_signal)
+
+
+async def stage_faq(state: State, scope: CrawlScope) -> None:
+    """Help pages → data/faq_pages.json, then data/delivery_rules.json from them."""
+    async with PoliteFetcher(scope, _robots(state, scope)) as f:
+        pages = await crawl_faq(f)
+    write_faq(pages)
+    rules = build_delivery_rules(pages)
+    write_delivery_rules(rules)
+    sourced = sum(1 for d in rules["districts"] if d["source"] != "assumption")
+    logger.info("faq: {} pages; delivery rules: {} districts from Kapruka pages, {} assumed, {} general rules",
+                len(pages), sourced, len(rules["districts"]) - sourced, len(rules["general"]))
 
 
 async def stage_listings(state: State, scope: CrawlScope, tree_path: Path) -> None:
@@ -145,6 +159,8 @@ def run(stage: str, *, sample: int | None = None, state: State | None = None, sc
         logger.info("=== stage {} started ===", name)
         if name == "discover":
             asyncio.run(stage_discover(state, scope, tree_path))
+        elif name == "faq":
+            asyncio.run(stage_faq(state, scope))
         elif name == "listings":
             asyncio.run(stage_listings(state, scope, tree_path))
         elif name == "products":

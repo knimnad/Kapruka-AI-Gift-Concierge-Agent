@@ -30,6 +30,7 @@ CATEGORY_SITEMAPS = ("sitemap_category_root.jsp", "sitemap_category_sub.jsp", "s
 PRODUCT_SITEMAP = "sitemap_productfeed.jsp"
 
 _CATEGORY_RE = re.compile(r"^/lk/online/([^/]+)(?:/price/([^/]+)(?:/lanka/([^/]+))?)?/?$")
+_SLASH_IN_SLUG = re.compile(r"%2f", re.I)
 
 
 class CategoryNode(BaseModel):
@@ -68,7 +69,7 @@ def parse_sitemap(xml: str) -> list[str]:
 
 def slug_name(slug: str) -> str:
     """URL slug → readable name: 'home_-and-_garden' → 'Home & Garden', 'mini_%2f_bento_cakes' → 'Mini / Bento Cakes'."""
-    text = unquote(slug).replace("_-and-_", " & ").replace("_", " ")
+    text = unquote(slug).replace("_-and-_", " & ").replace("/", " / ").replace("_", " ")
     return " ".join(w if w in {"&", "/"} else w[:1].upper() + w[1:] for w in text.split())
 
 
@@ -107,7 +108,10 @@ def build_tree(category_urls: list[str]) -> dict[str, CategoryNode]:
         if slugs is None:
             continue
         parts = urlsplit(url)
-        seen_url["/".join(slugs)] = f"{parts.scheme}://{parts.netloc}{quote(unquote(parts.path), safe='/%')}"
+        # Keep the path as the sitemap gives it, except "/" inside a slug: the sitemap writes "%2f", which
+        # the site answers with 400 ("/" gives 404); the site's own menu writes "-and-", which works.
+        path = _SLASH_IN_SLUG.sub("-and-", quote(parts.path, safe="/%"))
+        seen_url["/".join(slugs)] = f"{parts.scheme}://{parts.netloc}{path}"
         base = f"{parts.scheme}://{parts.netloc}"
         for depth in range(1, len(slugs) + 1):
             node_id = "/".join(slugs[:depth])

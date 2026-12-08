@@ -136,3 +136,18 @@ def test_render_html_uses_transport(scope):
     f, t, _ = make(scope, {PAGE: "<html>x</html>"})
     assert run(f.render_html(PAGE, wait_selector="div.catalogueV2Repeater")) == "<html>x</html>"
     assert t.calls == [PAGE] and f.stats.attempted == 1
+
+
+def test_page_requests_blocked():
+    # live 2026-12-08: one listing page made ~14 requests to www.kapruka.com plus Google / Cloudflare
+    # trackers; the site answered 429. Only the document, scripts and data calls are needed.
+    from concierge.crawler.fetch import should_block
+
+    assert should_block("document", f"{PAGE}") is False
+    assert should_block("script", "https://www.kapruka.com/js/app.js") is False
+    assert should_block("xhr", "https://www.kapruka.com/api/x") is False
+    for kind in ("image", "font", "media", "stylesheet"):
+        assert should_block(kind, "https://www.kapruka.com/x") is True
+    assert should_block("script", "https://www.googletagmanager.com/gtag/js") is True
+    assert should_block("xhr", "https://stats.g.doubleclick.net/x") is True
+    assert should_block("script", "https://static.cloudflareinsights.com/beacon.min.js") is True

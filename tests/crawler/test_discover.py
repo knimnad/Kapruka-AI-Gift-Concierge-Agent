@@ -106,3 +106,16 @@ def test_discover_end_to_end_with_fixtures(scope):
     assert result.product_feed_urls and len(result.product_feed_urls) == len(set(result.product_feed_urls))
     assert result.robots.allowed(f"{BASE}/lk/online/cakes")
     assert not any("domain=au" in c or "realestate" in c for c in f.transport.calls)  # only the /lk/ sitemaps
+
+
+def test_slash_in_slug_uses_the_working_url():
+    # live 2026-12-08: the sitemap lists 27 category URLs with "%2f". Decoded to "/" they answer 404,
+    # kept as "%2f" they answer 400; the site's own menu writes "-and-" instead, which answers 200.
+    base = f"{BASE}/lk/online/electronics/price/home_appliances/lanka/"
+    tree = build_tree([base + "vacuum_cleaners%2f_floor_care", f"{BASE}/lk/online/cakes/price/kc/lanka/cupcake_%2F_jars",
+                       f"{BASE}/lk/online/home lifestyle"])
+    node = tree["electronics/home_appliances/vacuum_cleaners%2f_floor_care"]
+    assert node.url == base + "vacuum_cleaners-and-_floor_care"
+    assert node.name == "Vacuum Cleaners / Floor Care"
+    assert tree["cakes/kc/cupcake_%2f_jars"].url == f"{BASE}/lk/online/cakes/price/kc/lanka/cupcake_-and-_jars"
+    assert tree["home_lifestyle"].url == f"{BASE}/lk/online/home%20lifestyle"

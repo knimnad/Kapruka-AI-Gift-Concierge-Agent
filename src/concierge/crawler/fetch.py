@@ -185,10 +185,20 @@ def _retry_after(headers: dict[str, str]) -> float | None:
         return None
 
 
-class PlaywrightTransport:
-    """Headless Chromium. Images, fonts and media are blocked on pages (we read HTML only)."""
+BLOCKED_TYPES = {"image", "font", "media", "stylesheet"}
 
-    BLOCKED = {"image", "font", "media"}
+
+def should_block(resource_type: str, url: str) -> bool:
+    """A page load needs only Kapruka's document, scripts and data calls. Pictures, fonts, styles and
+    other sites (analytics, ads) are blocked: less load on Kapruka (fewer 429s) and no tracking."""
+    if resource_type in BLOCKED_TYPES:
+        return True
+    host = urlsplit(url).netloc.lower()
+    return not (host == "kapruka.com" or host.endswith(".kapruka.com"))
+
+
+class PlaywrightTransport:
+    """Headless Chromium. Only Kapruka's HTML, scripts and data calls are loaded (see should_block)."""
 
     def __init__(self, scope: CrawlScope):
         self.scope = scope
@@ -206,7 +216,7 @@ class PlaywrightTransport:
         self._page = await self._context.new_page()
 
         async def block(route: Any) -> None:
-            if route.request.resource_type in self.BLOCKED:
+            if should_block(route.request.resource_type, route.request.url):
                 await route.abort()
             else:
                 await route.continue_()

@@ -4,7 +4,7 @@ import json
 
 from concierge.crawler.discover import build_tree, save_tree
 from concierge.crawler.parsers import parse_product
-from concierge.crawler.run import State, selected_urls, stage_catalog
+from concierge.crawler.run import State, selected_urls, stage_catalog, stage_minutes, stage_report
 
 from .conftest import fx
 from .test_listing_crawler import BDAY, CAKES, KC, LOVE, rec
@@ -45,3 +45,21 @@ def test_selection_saved_once_and_sample(tmp_path, scope):
     # later listing records do not change a saved selection (a resumed crawl keeps its products)
     state.listings.append(rec("cakes/a", [7, 8, 9, 10]), key="cakes/a")
     assert len(selected_urls(state, s, tree_path, sample=None)) == 3
+
+
+def test_stage_report_and_minutes(tmp_path, scope):
+    state = State(tmp_path / "data" / "crawl_state")
+    tree_path = tmp_path / "data" / "taxonomy_raw.json"
+    save_tree(build_tree([CAKES, KC, BDAY, LOVE]), tree_path)
+    state.products.append(parse_product(fx("product_amari_cake.html"), CAKE_URL), key=CAKE_URL)
+    stage_catalog(state, tree_path, tmp_path / "catalog.json")
+    state.root.mkdir(parents=True, exist_ok=True)
+    state.log.write_text(
+        "x | INFO | === stage listings finished in 10.5 min ===\n"
+        "x | INFO | === stage listings finished in 2.0 min ===\n"
+        "x | INFO | === stage products finished in 30.0 min ===\n", encoding="utf-8")
+    assert stage_minutes(state.log) == {"listings": 12.5, "products": 30.0}
+    r = stage_report(state, scope, tree_path, catalog_path=tmp_path / "catalog.json",
+                     faq_path=tmp_path / "none.json", report_path=tmp_path / "crawl_report.json")
+    assert r["catalog_products"] == 1 and r["total_seconds"] == 2550.0
+    assert json.loads((tmp_path / "crawl_report.json").read_text(encoding="utf-8"))["stage_minutes"]["products"] == 30.0

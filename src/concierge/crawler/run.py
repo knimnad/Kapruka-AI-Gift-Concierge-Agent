@@ -3,7 +3,7 @@
     python -m concierge.crawler.run --stage all
     python -m concierge.crawler.run --stage products --sample 30
 
-Stages: discover → faq → listings → products → images → catalog → vision → catalog.
+Stages: discover → faq → listings → products → images → catalog → vision → catalog → report.
 `all` runs them in that order; the catalog is written before the (slow, local) vision stage, so a
 usable data/catalog.json exists early, and again after it with the image reads.
 """
@@ -13,6 +13,7 @@ import argparse
 import asyncio
 import ctypes
 import json
+import re
 import shutil
 import sys
 import time
@@ -24,18 +25,20 @@ from loguru import logger
 from concierge.config import get_settings
 from concierge.crawler.delivery_rules import build_delivery_rules, write_delivery_rules
 from concierge.crawler.discover import TREE_PATH, discover, load_tree, save_tree
-from concierge.crawler.faq_crawler import crawl_faq, write_faq
+from concierge.crawler.faq_crawler import FAQ_PATH, crawl_faq, write_faq
 from concierge.crawler.fetch import PoliteFetcher
 from concierge.crawler.image_reader import ImageReadCache, VisionReader, read_images
 from concierge.crawler.images import download_images
 from concierge.crawler.listing_crawler import apply_menu_names, crawl_listings, memberships, select_products
 from concierge.crawler.product_crawler import build_catalog, crawl_products, latest_products, write_catalog
+from concierge.crawler.product_crawler import CATALOG_PATH
+from concierge.crawler.report import REPORT_PATH, build_report
 from concierge.crawler.robots import RobotsRules
 from concierge.crawler.scope import CrawlScope, load_scope
 from concierge.crawler.store import STATE_DIR, JsonlCheckpoint, write_json_atomic
 
-STAGES = ("discover", "faq", "listings", "products", "images", "catalog", "vision")
-ALL_ORDER = ("discover", "faq", "listings", "products", "images", "catalog", "vision", "catalog")
+STAGES = ("discover", "faq", "listings", "products", "images", "catalog", "vision", "report")
+ALL_ORDER = ("discover", "faq", "listings", "products", "images", "catalog", "vision", "catalog", "report")
 
 
 class State:
@@ -150,6 +153,35 @@ def stage_catalog(state: State, tree_path: Path, catalog_path: Path | None = Non
     return len(catalog)
 
 
+_STAGE_DONE = re.compile(r"=== stage (\w+) finished in ([\d.]+) min ===")
+
+
+def stage_minutes(log: Path) -> dict[str, float]:
+    """Minutes per stage, summed over every run in the log (a resumed crawl has several runs)."""
+    out: dict[str, float] = {}
+    if log.exists():
+        for m in _STAGE_DONE.finditer(log.read_text(encoding="utf-8", errors="ignore")):
+            out[m.group(1)] = round(out.get(m.group(1), 0.0) + float(m.group(2)), 1)
+    return out
+
+
+def stage_report(state: State, scope: CrawlScope, tree_path: Path, catalog_path: Path = CATALOG_PATH,
+                 faq_path: Path = FAQ_PATH, report_path: Path = REPORT_PATH) -> dict[str, Any]:
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8")) if catalog_path.exists() else []
+    faq = json.loads(faq_path.read_text(encoding="utf-8")) if faq_path.exists() else []
+    minutes = stage_minutes(state.log)
+    report = build_report(
+        load_tree(tree_path), state.listings.records(), state.products.records(), state.images.records(),
+        ImageReadCache(state.reads).all(), faq_pages=faq, catalog=catalog, scope=scope,
+        total_seconds=round(60 * sum(minutes.values()), 1) if minutes else None,
+    )
+    report["stage_minutes"] = minutes
+    write_json_atomic(report_path, report)
+    logger.info("report: {} products, listings {}, products {}", report["catalog_products"],
+                report["pages"]["listings"], report["pages"]["products"])
+    return report
+
+
 def run(stage: str, *, sample: int | None = None, state: State | None = None, scope: CrawlScope | None = None,
         tree_path: Path = TREE_PATH) -> None:
     state = state or State()
@@ -171,6 +203,8 @@ def run(stage: str, *, sample: int | None = None, state: State | None = None, sc
             stage_vision(state, scope)
         elif name == "catalog":
             stage_catalog(state, tree_path)
+        elif name == "report":
+            stage_report(state, scope, tree_path)
         logger.info("=== stage {} finished in {:.1f} min ===", name, (time.monotonic() - t0) / 60)
 
 

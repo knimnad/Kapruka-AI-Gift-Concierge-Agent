@@ -27,6 +27,7 @@ from concierge.crawler.robots import RobotsRules
 from concierge.crawler.scope import CrawlScope
 
 TRANSIENT_STATUS = {429, 500, 502, 503, 504, 520, 522, 524}
+RATE_LIMIT_BACKOFF_S = 30.0  # wait 30 s, 60 s, 90 s after a 429 without Retry-After
 
 
 class TransportError(Exception):
@@ -161,6 +162,8 @@ class PoliteFetcher:
                 retry_after = getattr(err, "retry_after", None)
                 if retry_after:
                     backoff = max(backoff, float(retry_after))
+                elif status == 429:  # "too many requests" with no Retry-After: back off for real
+                    backoff = max(backoff, RATE_LIMIT_BACKOFF_S * (attempt + 1))
                 self.stats.retries += 1
                 logger.debug("retry {} for {} in {:.0f}s ({})", attempt + 1, url, backoff, err)
                 await self._sleep(backoff)

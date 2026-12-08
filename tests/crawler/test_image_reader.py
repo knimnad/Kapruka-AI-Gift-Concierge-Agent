@@ -53,6 +53,7 @@ def test_valid_json_gives_image_read():
     content = sdk.last_messages[-1]["content"]
     assert content[1]["image_url"]["url"].startswith("data:image/jpeg;base64,")
     assert sdk.last_kwargs["model"] == "qwen2.5vl:3b"
+    assert sdk.last_kwargs["max_tokens"] == 400  # live: one image looped until the 120 s timeout
 
 
 def test_invalid_then_valid_retries_once():

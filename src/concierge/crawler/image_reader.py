@@ -29,6 +29,7 @@ READS_PATH = DATA_DIR / "image_reads.json"
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 USER_TEXT = "Describe this product photo. Reply with the JSON object only."
 MAX_ERRORS_IN_A_ROW = 3
+MAX_TOKENS = 400  # a small model can loop; the JSON needs ~150 tokens
 
 
 class ImageRead(BaseModel):
@@ -155,7 +156,7 @@ class VisionReader:
             result: ImageRead | None = None
             for attempt in range(2):
                 resp = self._client().chat.completions.create(
-                    model=self.model, messages=messages, temperature=0,
+                    model=self.model, messages=messages, temperature=0, max_tokens=MAX_TOKENS,
                     response_format={"type": "json_object"},
                 )
                 raw = resp.choices[0].message.content or ""

@@ -96,6 +96,13 @@ def test_retry_after_is_honoured(scope):
     assert 7.0 in clock.sleeps
 
 
+def test_429_without_retry_after_backs_off_long(scope):
+    # live 2026-12-08: Kapruka answered 429 when two crawlers ran at once; 1-4 s was too short
+    f, _, clock = make(scope, {PAGE: [429, 429, "ok"]})
+    assert run(f.fetch_text(PAGE)) == "ok"
+    assert [s for s in clock.sleeps if s >= 30] == [30.0, 60.0]
+
+
 def test_no_retry_on_404(scope):
     f, t, _ = make(scope, {PAGE: 404})
     with pytest.raises(FetchError) as e:

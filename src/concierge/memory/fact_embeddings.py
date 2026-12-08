@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 from pathlib import Path
 from typing import Callable
 
@@ -50,6 +51,8 @@ class FactEmbeddingCache:
         self.dim: int | None = None
         self.vectors: dict[str, CachedFact] = {}
         self._stored_model: str | None = None
+        # Distill syncs in a background thread while Recall reads: every access to `vectors` holds this lock
+        self._lock = threading.RLock()
         self._load()
 
     # ---------- file ----------
@@ -67,6 +70,10 @@ class FactEmbeddingCache:
             self.vectors, self.dim, self._stored_model = {}, None, None
 
     def save(self) -> None:
+        with self._lock:
+            self._save()
+
+    def _save(self) -> None:
         write_json_atomic(self.path, {"model": self.model, "dim": self.dim,
                                       "vectors": {k: v.model_dump() for k, v in self.vectors.items()}})
         self._stored_model = self.model
@@ -91,6 +98,10 @@ class FactEmbeddingCache:
     # ---------- public ----------
 
     def sync(self, profiles: dict[str, UserProfile]) -> dict[str, int]:
+        with self._lock:
+            return self._sync(profiles)
+
+    def _sync(self, profiles: dict[str, UserProfile]) -> dict[str, int]:
         taste_fields = get_profile_mapping().taste_fields
         wanted: dict[str, CachedFact] = {}
         for user_id, profile in profiles.items():
@@ -124,14 +135,17 @@ class FactEmbeddingCache:
 
     def upsert(self, user_id: str, recipient: str, field: str, fact: Fact) -> None:
         entry = self._entry(user_id, recipient, field, fact)
-        self._embed([entry])
-        self.vectors[fact_key(user_id, recipient, field, fact.value)] = entry
+        with self._lock:
+            self._embed([entry])
+            self.vectors[fact_key(user_id, recipient, field, fact.value)] = entry
 
     def remove(self, user_id: str, recipient: str, field: str, text: str) -> None:
-        self.vectors.pop(fact_key(user_id, recipient, field, text), None)
+        with self._lock:
+            self.vectors.pop(fact_key(user_id, recipient, field, text), None)
 
     def facts_for(self, user_id: str, recipient: str) -> list[CachedFact]:
-        return [v for v in self.vectors.values() if v.user_id == user_id and v.recipient == recipient]
+        with self._lock:
+            return [v for v in self.vectors.values() if v.user_id == user_id and v.recipient == recipient]
 
     def matrix(self, facts: list[CachedFact]) -> np.ndarray:
         if not facts:

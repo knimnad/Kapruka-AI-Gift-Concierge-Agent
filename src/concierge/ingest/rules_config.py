@@ -88,6 +88,7 @@ class TagRules(_Strict):
     allergen_negations: dict[str, list[str]] = {}
     may_contain_patterns: list[str] = []
     ingredient_spec_keys: list[str] = []
+    summary_ingredient_keys: list[str] = []
     ingredient_flags: dict[str, list[str]] = {}
     pet_toxic: dict[str, list[str]] = {}
     colours: list[str] = []
@@ -181,6 +182,8 @@ class ProfileMapping(_Strict):
     related_topics: dict[str, list[str]] = {}
     opposite_pairs: list[tuple[str, str]] = []
     shared_food_families: list[str] = []
+    safety_remove_cues: list[str] = []
+    flag_cues: dict[str, list[str]] = {}
     # derived (not in the YAML)
     topics: list[str] = []
     taste_fields: list[str] = []

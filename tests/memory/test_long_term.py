@@ -64,7 +64,8 @@ def make(pid: str, family: str = "toys_kids", path=("Toys",), **kw) -> dict:
          "age_restricted": False, "availability": "in_stock", "price_lkr": 3000.0,
          "ingredients_verified": not food, "same_day_available": False, "image_paths": [],
          "recipient_fit": {"gender": ["any"], "age_group": ["any"], "relations": ["any"]},
-         "tag_source": {"allergens": "default" if food else "not_applicable"}}
+         "tag_source": {"allergens": "default" if food else "not_applicable"},
+         "contains_food": family in SHARED}
     p.update(kw)
     return p
 
@@ -89,6 +90,12 @@ PRODUCTS = [
          ingredients_verified=True, tag_source={"allergens": "rules"}),
     make("hilton_gateau", "cakes_bakery", ("Cakes", "Hilton Cakes", "Gateaux"), allergens=["eggs"],
          ingredients_verified=True, tag_source={"allergens": "rules"}),
+    make("roses_ferrero", "flowers_plants", ("Flowers",), allergens=["nuts", "unknown"], ingredients_verified=False,
+         contains_food=True, tag_source={"allergens": "rules"}),
+    make("milk_powder", "health_wellness", ("Pharmacy",), allergens=["dairy", "unknown"], ingredients_verified=False,
+         contains_food=True, tag_source={"allergens": "rules"}),
+    make("strawberry_cake", "cakes_bakery", ("Cakes",), name="Strawberry Delight Cake", allergens=["gluten"],
+         ingredients=["cake flour", "strawberry"], ingredients_verified=True, tag_source={"allergens": "rules"}),
 ]
 FAQ_PAGES = [{"url": "https://www.kapruka.com/shop/faq", "title": "FAQ",
               "markdown": "# Payments\n\nCash on delivery is available in Colombo."}]
@@ -225,5 +232,34 @@ def test_faq_search_returns_section_and_url(client):
 
 
 def test_build_filter_never_excludes_unknown():
-    f = build_filter(TurnConstraints(exclude_allergens=["nuts"], exclude_allergens_strict=["nuts"]), SHARED)
+    f = build_filter(TurnConstraints(exclude_allergens=["nuts"], exclude_allergens_strict=["nuts"]))
     assert "unknown" not in str(f)
+
+
+def test_household_allergy_blocks_food_in_any_family(client):
+    # final review C3: a Ferrero box sold as flowers, milk powder sold in the pharmacy
+    got = set(ids(client, TurnConstraints(household_exclude_allergens=["nuts"])))
+    assert "roses_ferrero" not in got and "milk_powder" in got
+    assert "milk_powder" not in set(ids(client, TurnConstraints(household_exclude_allergens=["dairy"])))
+    assert "perfume" in got  # not food
+
+
+def test_diabetic_diet_does_not_remove_perfume(client):
+    got = set(ids(client, TurnConstraints(dietary=["sugar_free"])))
+    assert "perfume" in got
+    assert "roses_ferrero" not in got  # food inside a flower box is still food
+
+
+def test_allergen_synonyms_are_normalised(client):
+    # final review I5: the router may say "peanuts" or "milk"; the tags say nuts and dairy
+    assert "cake_nuts" not in ids(client, TurnConstraints(exclude_allergens=["peanuts"]))
+    assert "cake_nuts" not in ids(client, TurnConstraints(household_exclude_allergens=["milk"]))
+    assert "cake_nuts" not in ids(client, TurnConstraints(exclude_allergens_strict=["Tree Nuts"]))
+
+
+def test_allergy_outside_the_groups_drops_named_food_and_unverifies_the_rest(client):
+    hits = {h.id: h for h in search_catalog("lovely gift", TurnConstraints(exclude_allergens=["strawberry"]),
+                                            top_k=50, client=client, emb=fake_embedders(), manifest={})}
+    assert "strawberry_cake" not in hits
+    assert hits["cake_verified"].ingredients_verified is False  # nothing proves it has no strawberry
+    assert hits["teddy"].ingredients_verified is True           # not food

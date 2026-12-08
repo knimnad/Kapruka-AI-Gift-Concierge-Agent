@@ -127,3 +127,22 @@ def test_manifest_is_current_detects_changed_file_and_model(tmp_path):
     path.write_text(json.dumps([{"id": "b"}]), encoding="utf-8")
     assert manifest_is_current(manifest, path, s) is False
     assert manifest_is_current(manifest, tmp_path / "missing.json", s) is False
+
+
+def test_manifest_is_not_current_when_the_qdrant_folder_is_empty(tmp_path):
+    # final review I1: a fresh clone has the committed manifest but no qdrant_data/
+    path = tmp_path / "catalog_enriched.json"
+    path.write_text(json.dumps([{"id": "a"}]), encoding="utf-8")
+    s = load_settings(SETTINGS_YAML, env={})
+    manifest = {"catalog_sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "text_model": s.env.embed_model,
+                "image_model": s.env.clip_image_model, "sparse_model": s.embeddings.sparse_model,
+                "counts": {CATALOG: 1, FAQ: 1, CAG: 0}}
+    empty = QdrantClient(location=":memory:")
+    assert manifest_is_current(manifest, path, s, client=empty) is False
+    built = build_index(empty, [{"id": "a", "name": "gift a", "family": "toys_kids", "category_path": ["Toys"],
+                                 "image_paths": []}],
+                        [{"url": "https://www.kapruka.com/shop/faq", "title": "FAQ", "markdown": "# A\n\nText."}],
+                        fake_embedders())
+    assert manifest_is_current({**manifest, "counts": built["counts"]}, path, s, client=empty) is True
+    assert manifest_is_current({**manifest, "counts": {**built["counts"], CATALOG: 5}}, path, s, client=empty) is False
+    empty.close()

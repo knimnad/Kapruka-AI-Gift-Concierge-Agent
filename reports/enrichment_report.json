@@ -1621,15 +1621,18 @@
   "allergens": {
    "baby_mother": {
     "filled": 0,
-    "total": 10,
+    "total": 19,
+    "sources": {}
+   },
+   "books_stationery": {
+    "filled": 0,
+    "total": 2,
     "sources": {}
    },
    "cakes_bakery": {
-    "filled": 53,
+    "filled": 0,
     "total": 108,
-    "sources": {
-     "rules": 53
-    }
+    "sources": {}
    },
    "chocolates_sweets": {
     "filled": 0,
@@ -1641,6 +1644,11 @@
     "total": 192,
     "sources": {}
    },
+   "clothing": {
+    "filled": 0,
+    "total": 3,
+    "sources": {}
+   },
    "electronics": {
     "filled": 0,
     "total": 4,
@@ -1648,7 +1656,7 @@
    },
    "flowers_plants": {
     "filled": 0,
-    "total": 4,
+    "total": 5,
     "sources": {}
    },
    "beauty_fragrance": {
@@ -1661,6 +1669,11 @@
     "total": 9,
     "sources": {}
    },
+   "fashion_accessories": {
+    "filled": 0,
+    "total": 6,
+    "sources": {}
+   },
    "fruit_veg": {
     "filled": 0,
     "total": 77,
@@ -1668,12 +1681,7 @@
    },
    "home_lifestyle": {
     "filled": 0,
-    "total": 13,
-    "sources": {}
-   },
-   "fashion_accessories": {
-    "filled": 0,
-    "total": 3,
+    "total": 16,
     "sources": {}
    },
    "vouchers": {
@@ -1688,7 +1696,7 @@
    },
    "toys_kids": {
     "filled": 0,
-    "total": 2,
+    "total": 3,
     "sources": {}
    },
    "health_wellness": {
@@ -1722,10 +1730,10 @@
   },
   "ingredients": {
    "cakes_bakery": {
-    "filled": 97,
+    "filled": 98,
     "total": 108,
     "sources": {
-     "description": 44,
+     "description": 45,
      "specs": 53
     }
    },
@@ -1744,10 +1752,10 @@
     }
    },
    "beauty_fragrance": {
-    "filled": 18,
+    "filled": 19,
     "total": 213,
     "sources": {
-     "description": 18
+     "description": 19
     }
    },
    "grocery": {
@@ -2365,5 +2373,5 @@
   }
  },
  "unmapped_paths": {},
- "llm_fallback_candidates": 702
+ "llm_fallback_candidates": 776
 }

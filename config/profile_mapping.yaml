@@ -99,5 +99,18 @@ opposite_pairs:
   - [likes, dislikes]
   - [favourite_colours, disliked_colours]
 
-# Shared food: household allergies apply only to these families (CLAUDE.md 2d table).
+# Shared food families (CLAUDE.md 2d table). Search does not read this list: enrichment writes `contains_food`
+# (these families, plus food inside any other family, e.g. a Ferrero box sold as flowers) and the filter uses it.
 shared_food_families: [cakes_bakery, chocolates_sweets, food_restaurant, grocery, hampers_combos, fruit_veg]
+
+# Distill may remove a safety fact only when the user's message says it changed (final review I4): one of these
+# phrases must appear in the message, otherwise a "remove" from the extraction LLM is rejected.
+safety_remove_cues: [no longer, not anymore, any more, anymore, not allergic, isn't allergic, is not allergic,
+                     aren't allergic, are not allergic, outgrew, outgrown, grew out of, stopped, can eat, can now eat,
+                     is fine with, not vegetarian, not vegan, not diabetic, isn't diabetic, not pregnant,
+                     isn't pregnant, gave birth, doesn't have, does not have, don't have, do not have]
+
+# Yes/no safety fields have no word of their own in the message: one of these words must appear instead.
+flag_cues:
+  pollen_or_fragrance_sensitive: [pollen, pollens, hay fever, fragrance, fragrances, scent, scents, perfume,
+                                  perfumes, smell, smells, sneeze, sneezes, sneezing]

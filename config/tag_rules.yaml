@@ -14,7 +14,8 @@ allergens:
   sesame: [sesame, tahini, gingelly]
   seafood: [fish, prawn, prawns, shrimp, crab, lobster, shellfish, cuttlefish, squid]
 
-# A negation phrase in the same source text cancels that allergen ("eggless cake" is not tagged eggs).
+# A negation phrase is cut out of the text before matching ("eggless cake" is not tagged eggs, but
+# "nut-free sponge with almond flakes" still is nuts).
 allergen_negations:
   eggs: [eggless, egg free, egg-free, without eggs, no eggs]
   nuts: [nut free, nut-free, without nuts, no nuts]
@@ -30,6 +31,9 @@ may_contain_patterns:
 
 # Specs keys that hold a real ingredient list (design §5.7: only these make a product "verified").
 ingredient_spec_keys: [Key Ingredients, Ingredients, Ingredient]
+# Kapruka's "Key Ingredients" line is a short summary ("Cake Flour, Sugar" on 35 cakes, no eggs or butter): it adds
+# ingredients and allergens but never makes a product verified (final review, 2026-12-09).
+summary_ingredient_keys: [Key Ingredients]
 
 ingredient_flags:
   alcohol: [alcohol, liqueur, brandy, rum, whisky, whiskey, wine, vodka, arrack, beer, champagne]
@@ -73,7 +77,9 @@ gender_words:
 # Words that mean a product of a non-food family still contains food (design §5.7: combos, gift sets…).
 food_content_words: [cake, cakes, cupcake, cupcakes, chocolate, chocolates, choco, fruit, fruits, hamper,
                      hampers, sweets, candy, cookies, biscuits, wine, tea, coffee, snack, snacks, nuts, dried fruits,
-                     confectionery, confectionaries, gummies, ferrero, toffee]
+                     confectionery, confectionaries, gummies, ferrero, toffee, infant formula, formula milk,
+                     follow on formula, growing up milk, milk powder, baby food, food and nutrition, supplement,
+                     supplements, protein powder]
 
 # Canonical value → synonyms (lower case). Used by Distill and enrichment normalisation.
 synonyms:

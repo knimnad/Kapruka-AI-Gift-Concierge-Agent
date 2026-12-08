@@ -39,7 +39,7 @@ def test_found_words_without_ingredient_list_keep_unknown():
 
 
 def test_ingredient_list_without_nuts_is_verified():
-    t = tag_allergens([("specs", "Cake Flour, Sugar")], {"Key Ingredients": "Cake Flour, Sugar"}, [], True)
+    t = tag_allergens([("specs", "Cake Flour, Sugar")], {"Ingredients": "Cake Flour, Sugar"}, [], True)
     assert "unknown" not in t.allergens and "nuts" not in t.allergens
     assert t.allergens == ["gluten"]
     assert t.ingredients_verified is True
@@ -145,3 +145,18 @@ def test_cream_desserts_are_dairy():
     for text in ("Mocha-kissed white chocolate crémeux", "Rich chocolate mousse", "dark chocolate ganache",
                  "white chocolate shavings"):
         assert "dairy" in food(text).allergens, text
+
+
+def test_key_ingredients_is_a_summary_so_unknown_stays():
+    # final review C1: Kapruka's "Key Ingredients" is a short summary ("Cake Flour, Sugar" on 35 cakes)
+    t = tag_allergens([("specs", "Key Ingredients: Cake Flour, Sugar")], {"Key Ingredients": "Cake Flour, Sugar"},
+                      [], True)
+    assert t.allergens == ["gluten", "unknown"]
+    assert t.ingredients_verified is False
+
+
+def test_negation_only_cancels_its_own_phrase():
+    # final review: "nut-free" must not hide the almonds named in the same text
+    assert "nuts" in food("Nut-free sponge finished with almond flakes").allergens
+    assert "nuts" not in food("Nut-free vanilla sponge").allergens
+    assert "eggs" not in food("Eggless chocolate cake made without eggs").allergens

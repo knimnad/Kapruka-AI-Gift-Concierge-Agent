@@ -112,8 +112,8 @@ demo recipient profiles. See `notebooks/02_ingest_and_rag.ipynb` and `notebooks/
 | What | Result (2026-12-09) |
 |---|---|
 | Enriched products | 1,955 in 18 families, 0 unmapped categories |
-| Products that need allergen tags | 744 (food, beauty, personal care, combos with food); 53 have a real ingredient list, 691 are `unknown` and get the warning line |
-| Manual check (50 random products, seed 42) | 212 checks: 95 % correct where a value is set; 16 missing product types; `reports/enrichment_manual_check.csv` |
+| Products that need allergen tags | 766 (food in any family, beauty, personal care); **none** has a full ingredient list on its page, so all 766 keep `unknown` and get the warning line (named allergens are still tagged and filtered) |
+| Manual check (50 random products, seed 42) | 212 checks: 190 correct (97 % of the 196 values that are set); 16 missing product types; `reports/enrichment_manual_check.csv` |
 | Qdrant `kapruka_catalog` | 1,955 points with `text` (bge-small, 384), `image` (CLIP ViT-B-32, 512) and `sparse` (BM25) vectors, fused with RRF |
 | Qdrant `kapruka_faq` | 404 heading-aware chunks from 20 FAQ / policy pages |
 | Profile ↔ catalog alignment | `sizes` (20 % coverage) and `language` (9 %) are critic-only; all other filter fields keep their filter role |
@@ -145,11 +145,14 @@ demo recipient profiles. See `notebooks/02_ingest_and_rag.ipynb` and `notebooks/
   Kapruka page does not list them. Please check here before ordering: <link>"*. Verified products are ranked
   first. A named allergen always blocks; a severe (or unstated-severity) allergy and a household allergy on
   shared food also block "may contain".
-- **"Key Ingredients" counts as a full ingredient list.** A product is `ingredients_verified: true` only when its
-  page has an ingredient line such as "Key Ingredients". The manual check found that this line is sometimes
-  short (a Hilton ribbon cake lists only "Cake Flour, Sugar", no eggs), so a verified product can still miss an
-  allergen. Allergen words in the bullets and description are always added on top of the list, and photo reads
-  can add more, but nothing can make an allergen go away.
+- **"Key Ingredients" is a summary, not a full list** (final review, 2026-12-09). On Kapruka this line is short
+  ("Cake Flour, Sugar" on 35 cakes, with no eggs or butter), so it adds ingredients and allergens but never makes a
+  product `ingredients_verified: true`; only a full "Ingredients" line would (`summary_ingredient_keys` in
+  `config/tag_rules.yaml`). On the current catalog no product has one, so every food product carries the warning.
+  Allergen words in the name, bullets and description and in photo reads are always added; nothing removes one.
+- **Food in any family.** Enrichment writes `contains_food` for food families and for food inside other families
+  (a Ferrero box sold as flowers, infant formula under Baby, a gift set whose photo shows a jar of dried fruit).
+  Household allergies and dietary needs apply to every product with `contains_food: true`.
 - **Price bands** (LKR, `config/taxonomy.yaml`): budget < 3,000 ≤ mid < 10,000 ≤ premium < 25,000 ≤ luxury.
 - **Qdrant runs in local mode** (`qdrant_data/`, one process at a time): close the notebook kernel or the API
   before running `make ingest`, or set `QDRANT_MODE=url` and `QDRANT_URL` (Docker / Cloud) to share it. Local mode ignores

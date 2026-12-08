@@ -118,3 +118,38 @@ def test_upsert_remove_and_matrix(tmp_path, profiles):
 
 def test_key_ignores_case_and_spaces():
     assert fact_key("u1", "wife", "likes", " Dark Chocolate ") == fact_key("u1", "wife", "likes", "dark chocolate")
+
+
+def test_reads_while_other_threads_sync_never_crash(tmp_path, profiles):
+    # final review I3: Distill syncs in a background thread while Recall reads facts_for
+    import sys
+    import threading
+    c = cache(tmp_path, CountingEmbed())
+    c.save = lambda: None  # keep the test about the dict, not the disk
+    errors: list[BaseException] = []
+    old = sys.getswitchinterval()
+    sys.setswitchinterval(1e-6)
+
+    def writer(n: int) -> None:
+        try:
+            for i in range(150):
+                ps = {f"u{n}_{i}": profiles["u1"]}
+                c.sync({**profiles, **ps})
+        except BaseException as err:  # noqa: BLE001
+            errors.append(err)
+
+    def reader() -> None:
+        try:
+            for _ in range(3000):
+                c.facts_for("u1", "wife")
+        except BaseException as err:  # noqa: BLE001
+            errors.append(err)
+    ts = [threading.Thread(target=writer, args=(n,)) for n in range(3)] + [threading.Thread(target=reader)]
+    try:
+        for t in ts:
+            t.start()
+        for t in ts:
+            t.join()
+    finally:
+        sys.setswitchinterval(old)
+    assert errors == []

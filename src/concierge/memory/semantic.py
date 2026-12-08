@@ -12,7 +12,7 @@ import shutil
 import threading
 from datetime import date, datetime
 from pathlib import Path
-from typing import Callable, Literal
+from typing import Any, Callable, Literal
 
 from loguru import logger
 from pydantic import BaseModel, ConfigDict, ValidationError, field_validator
@@ -168,13 +168,19 @@ def recipient_key(profile: UserProfile, relation: str, name: str | None) -> str:
 _LOCK = threading.RLock()
 
 
+class ProfileUnreadable(RuntimeError):
+    """The stored record of this user fails validation: it is kept as it is and never overwritten."""
+
+
 class ProfileStore:
     def __init__(self, path: Path = DATA_DIR / "recipient_profiles.json") -> None:
         self.path = Path(path)
         self._corrupt = False
+        self._skipped: dict[str, Any] = {}  # raw JSON of users that failed validation, written back unchanged
 
     def load(self) -> dict[str, UserProfile]:
         self._corrupt = False
+        self._skipped = {}
         if not self.path.exists():
             return {}
         try:
@@ -190,7 +196,9 @@ class ProfileStore:
             try:
                 out[user_id] = UserProfile.model_validate(data)
             except ValidationError as err:
-                logger.warning("profile {} skipped: {}", user_id, str(err).splitlines()[0])
+                logger.error("profile {} cannot be read and is kept unchanged: {}", user_id,
+                             str(err).splitlines()[0])
+                self._skipped[user_id] = data
         return out
 
     def get(self, user_id: str) -> UserProfile | None:
@@ -201,12 +209,16 @@ class ProfileStore:
             shutil.copyfile(self.path, self.path.with_name(self.path.name + ".corrupt"))
             logger.warning("kept the unreadable profiles file as {}", self.path.name + ".corrupt")
             self._corrupt = False
-        write_json_atomic(self.path, {uid: p.model_dump(mode="json") for uid, p in profiles.items()})
+        out: dict[str, Any] = dict(self._skipped)
+        out.update({uid: p.model_dump(mode="json") for uid, p in profiles.items()})
+        write_json_atomic(self.path, out)
 
     def update(self, user_id: str, fn: Callable[[UserProfile], None]) -> UserProfile:
         """Re-read, apply `fn` to the user's profile (created if missing) and write, all under one lock."""
         with _LOCK:
             profiles = self.load()
+            if user_id in self._skipped:
+                raise ProfileUnreadable(f"profile {user_id!r} failed validation; fix the file by hand")
             profile = profiles.get(user_id) or UserProfile()
             fn(profile)
             profiles[user_id] = UserProfile.model_validate(profile.model_dump())
@@ -214,6 +226,8 @@ class ProfileStore:
             return profiles[user_id]
 
     def replace_all(self, profiles: dict[str, UserProfile]) -> None:
+        """Replace every user (the seed script): unreadable users are dropped here, on purpose."""
         with _LOCK:
             self.load()
+            self._skipped = {}
             self._write(profiles)

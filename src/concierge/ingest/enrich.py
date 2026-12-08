@@ -313,9 +313,12 @@ def enrich_product(p: dict, tax: TaxonomyConfig | None = None, rules: TagRules |
     # A product listed in very many listings is spread over the store ("Personalized Hampers" on a mug):
     # its listings say nothing about what is inside it.
     food_listings = listings if len(listings) < tax.listing_catch_all_size else []
-    food_content = tr.contains_food(p.get("name") or "", path, food_listings, rules)
+    # The photo's visible items show what is inside a gift set ("jar of dried fruits", "bottle of baby soap").
+    image_items = [str(x) for x in ((p.get("image_read") or {}).get("visible_items") or []) if x]
+    food_content = tr.contains_food(p.get("name") or "", path, food_listings, rules, image_items=image_items)
     # Personal care outside the beauty family (baby soap, lotions) can still hold nut oils.
-    care = bool(tr.find_words(_pick(sources, "name", "breadcrumb"), rules.care_content_words))
+    care = bool(tr.find_words([*_pick(sources, "name", "breadcrumb"), ("image", " ; ".join(image_items))],
+                              rules.care_content_words))
     needs = fam.food or fam.beauty or care or food_content
     # In cosmetics "cream" and "shea butter" are not dairy.
     ignore = rules.beauty_ignore_words if (fam.beauty or care) and not fam.food and not food_content else None
@@ -324,6 +327,8 @@ def enrich_product(p: dict, tax: TaxonomyConfig | None = None, rules: TagRules |
     out["allergens"] = al.allergens
     out["may_contain_allergens"] = al.may_contain
     out["ingredients_verified"] = al.ingredients_verified
+    # Food that a household shares (any family): household allergies and dietary needs apply to it.
+    out["contains_food"] = bool(fam.food or food_content)
     tag_source["allergens"] = al.source
 
     ingredients: list[str] = []

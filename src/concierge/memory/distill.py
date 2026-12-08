@@ -22,7 +22,8 @@ from concierge.llm.client import LLMError, chat_json, embed
 from concierge.llm.prompts import get_prompt_text
 from concierge.memory.fact_embeddings import EmbedFn, FactEmbeddingCache
 from concierge.memory.recall import match_recipients
-from concierge.memory.semantic import Budget, Fact, ImportantDate, PastGift, ProfileStore, Recipient, UserProfile, recipient_key
+from concierge.memory.semantic import (Budget, Fact, ImportantDate, PastGift, ProfileStore, ProfileUnreadable,
+                                       Recipient, UserProfile, recipient_key)
 from concierge.memory.short_term import ShownProduct
 
 PROMPT_NAME = "kapruka-distill-facts"
@@ -112,6 +113,11 @@ def _words_in(message: str, value: str) -> bool:
     return any(re.search(rf"(?<!\w){re.escape(c)}(?!\w)", text) for c in candidates if c)
 
 
+def _any_phrase(message: str, phrases: list[str]) -> bool:
+    text = message.lower().replace("’", "'")
+    return any(re.search(rf"(?<!\w){re.escape(p.lower())}(?!\w)", text) for p in phrases if p)
+
+
 def _direct_topic(value: str) -> str:
     text = value.lower()
     for name, fam in get_taxonomy().families.items():
@@ -162,9 +168,15 @@ def apply_fact(profile: UserProfile, fact: ExtractedFact, *, message: str, shown
         return Change(recipient=fact.recipient, field=fact.field, action="rejected", new=value, reason="read-only")
     group = "history" if fact.field == "past_gifts" else m.fields[fact.field].group
 
-    if group == "safety" and not _words_in(message, value):
-        return Change(recipient=fact.recipient, field=fact.field, action="rejected", new=value,
-                      reason="safety fact not stated by the user")
+    if group == "safety":
+        cues = m.flag_cues.get(fact.field)
+        stated = _any_phrase(message, cues) if cues else _words_in(message, value)
+        if not stated:
+            return Change(recipient=fact.recipient, field=fact.field, action="rejected", new=value,
+                          reason="safety fact not stated by the user")
+        if fact.action == "remove" and not _any_phrase(message, m.safety_remove_cues):
+            return Change(recipient=fact.recipient, field=fact.field, action="rejected", new=value,
+                          reason="no change stated: a safety fact is removed only when the user says so")
 
     key = _resolve_recipient(profile, fact)
     rec = profile.recipients[key]
@@ -181,7 +193,7 @@ def _dispatch(rec: Recipient, key: str, group: str, fact: ExtractedFact, value: 
         return _past_gift(rec, key, fact, value, ctx["shown"], ctx["catalog_ids"], ctx["today"])
     if group == "taste":
         return _taste(rec, key, fact, value, ctx["today"], ctx["embed_fn"])
-    if group == "safety":
+    if group == "safety" and field in type(rec.safety).model_fields:
         return _safety(rec, key, fact, value, ctx["today"])
     if field == "aliases":
         return _alias(rec, key, value, fact.action)
@@ -460,10 +472,19 @@ class Distiller:
         def apply_all(profile: UserProfile) -> None:
             changes.clear()
             for f in facts:
-                changes.append(apply_fact(profile, f, message=message, shown=shown, today=today,
-                                          embed_fn=self.embed_fn, catalog_ids=self.catalog_ids))
+                try:
+                    changes.append(apply_fact(profile, f, message=message, shown=shown, today=today,
+                                              embed_fn=self.embed_fn, catalog_ids=self.catalog_ids))
+                except Exception as err:  # noqa: BLE001 - one bad fact must never drop the others
+                    logger.exception("distill could not apply {}.{}", f.recipient, f.field)
+                    changes.append(Change(recipient=f.recipient, field=f.field, action="rejected", new=f.value,
+                                          reason=f"error: {type(err).__name__}"))
 
-        self.store.update(user_id, apply_all)
+        try:
+            self.store.update(user_id, apply_all)
+        except ProfileUnreadable as err:
+            logger.error("distill skipped: {}", err)
+            return []
         self.cache.sync(self.store.load())
         for c in changes:
             logger.info("distill {} {}.{}: {} -> {} {}", c.action, c.recipient, c.field, c.old, c.new, c.reason)

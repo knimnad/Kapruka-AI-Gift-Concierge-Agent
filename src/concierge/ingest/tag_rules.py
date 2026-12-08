@@ -91,6 +91,19 @@ def ingredient_list(specs: dict[str, str], rules: TagRules | None = None) -> str
     return None
 
 
+def full_ingredient_list(specs: dict[str, str], rules: TagRules | None = None) -> str | None:
+    """An ingredient line that is a full list (not a "Key Ingredients" summary): only this verifies a product."""
+    rules = rules or get_tag_rules()
+    summary = {k.lower() for k in rules.summary_ingredient_keys}
+    full = {k: v for k, v in (specs or {}).items() if k.strip().lower() not in summary}
+    return ingredient_list(full, rules)
+
+
+def _without(text: str, neg: re.Pattern | None) -> str:
+    """The text with its negation phrases cut out ("nut-free" goes, "almond flakes" stays)."""
+    return neg.sub(" ", text) if neg else text
+
+
 def _split_may_contain(text: str, c: _Compiled) -> tuple[str, list[str]]:
     """Cut "may contain traces of …" clauses out of the text; return (rest, clauses)."""
     if c.may_contain is None:
@@ -140,19 +153,19 @@ def tag_allergens(sources: Sources, specs: dict[str, str], image_allergens: list
                 if pat.search(clause):
                     _add(may, allergen)
         for allergen, pat in c.allergens.items():
-            neg = c.negations.get(allergen)
-            if pat.search(rest) and not (neg and neg.search(rest)) and allergen not in found:
+            if allergen not in found and pat.search(_without(rest, c.negations.get(allergen))):
                 found.append(allergen)
                 source = source or ("image" if src == "image" else "rules")
     for raw in image_allergens or []:
         canonical = normalise(raw, rules)
-        groups = [canonical] if canonical in rules.allergens else             [a for a, pat in c.allergens.items() if pat.search(_strip(raw, ignore_words))]
+        groups = [canonical] if canonical in rules.allergens else \
+            [a for a, pat in c.allergens.items() if pat.search(_strip(raw, ignore_words))]
         for allergen in groups:
             if allergen not in found:
                 found.append(allergen)
                 source = source or "image"
 
-    verified = ingredient_list(specs, rules) is not None
+    verified = full_ingredient_list(specs, rules) is not None
     may = [a for a in may if a not in found]
     if not verified:
         found.append("unknown")
@@ -163,7 +176,7 @@ def tag_allergens(sources: Sources, specs: dict[str, str], image_allergens: list
 def ingredient_words(sources: Sources, rules: TagRules | None = None,
                      ignore_words: list[str] | None = None) -> list[str]:
     """The allergen words and phrases actually written in the text ("whipping cream", "cashew"), outside
-    "may contain" clauses and not cancelled by a negation in the same source."""
+    "may contain" clauses and outside negation phrases ("nut-free")."""
     _, c = _compiled(rules)
     out: list[str] = []
     for _, text in sources:
@@ -172,10 +185,7 @@ def ingredient_words(sources: Sources, rules: TagRules | None = None,
             continue
         rest, _ = _split_may_contain(text, c)
         for allergen, pat in c.allergens.items():
-            neg = c.negations.get(allergen)
-            if neg and neg.search(rest):
-                continue
-            for m in pat.finditer(rest):
+            for m in pat.finditer(_without(rest, c.negations.get(allergen))):
                 _add(out, m.group(0).lower())
     return out
 
@@ -313,10 +323,12 @@ def volume_ml(text: str) -> float | None:
     return round(value * factor, 2)
 
 
-def contains_food(name: str, category_path: list[str], listings: list[str], rules: TagRules | None = None) -> bool:
-    """True when a product of any family still contains food (cake + flower combos, chocolate hampers…)."""
+def contains_food(name: str, category_path: list[str], listings: list[str], rules: TagRules | None = None,
+                  image_items: list[str] | None = None) -> bool:
+    """True when a product of any family still contains food (cake + flower combos, chocolate hampers, a gift
+    set whose photo shows a jar of dried fruits…)."""
     _, c = _compiled(rules)
     if c.food is None:
         return False
-    text = " ".join([name or "", " > ".join(category_path or []), *(listings or [])])
+    text = " ; ".join([name or "", " > ".join(category_path or []), *(listings or []), *(image_items or [])])
     return c.food.search(text) is not None

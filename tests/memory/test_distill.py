@@ -228,3 +228,69 @@ def test_prompt_lists_every_allowed_field():
         assert field in rendered
     low = rendered.lower()
     assert "one-time" in low and "never infer" in low and "dislikes" in low
+
+
+def test_birth_year_and_age_group_are_saved_with_an_allergy(tmp_path, profile):
+    # final review C4: birth_year / age_group sit in the safety group but live on the recipient
+    store = ProfileStore(tmp_path / "p.json")
+    store.replace_all({"u1": profile})
+    emb = DictEmbed()
+    out = DistillOutput(facts=[X("mother", "birth_year", "1958"), X("mother", "age_group", "senior"),
+                               X("mother", "allergies", "nuts", severity="severe")])
+    d = Distiller(store, FactEmbeddingCache(tmp_path / "c.json", model="m", embed_fn=emb), embed_fn=emb,
+                  chat_json_fn=lambda *a, **k: out, today_fn=lambda: TODAY, catalog_ids=set())
+    changes = d.run("u1", "amma was born in 1958, she is a senior now and has a severe nut allergy", "Noted.",
+                    [], ["preference_update"], ["mother"])
+    assert [c.action for c in changes] == ["new", "new", "new"]
+    mother = store.get("u1").recipients["mother"]
+    assert mother.birth_year == 1958 and mother.age_group == "senior"
+    assert [f.value for f in mother.safety.allergies] == ["nuts"]
+
+
+def test_one_failing_fact_does_not_drop_the_others(tmp_path, profile, monkeypatch):
+    import concierge.memory.distill as distill
+    real = distill._dispatch
+
+    def flaky(rec, key, group, fact, value, **ctx):
+        if fact.field == "likes":
+            raise RuntimeError("boom")
+        return real(rec, key, group, fact, value, **ctx)
+    monkeypatch.setattr(distill, "_dispatch", flaky)
+    store = ProfileStore(tmp_path / "p.json")
+    store.replace_all({"u1": profile})
+    emb = DictEmbed()
+    out = DistillOutput(facts=[X("mother", "likes", "jasmine tea"), X("mother", "allergies", "dairy")])
+    d = Distiller(store, FactEmbeddingCache(tmp_path / "c.json", model="m", embed_fn=emb), embed_fn=emb,
+                  chat_json_fn=lambda *a, **k: out, today_fn=lambda: TODAY, catalog_ids=set())
+    changes = d.run("u1", "amma likes jasmine tea and is allergic to milk", "Noted.", [], None, ["mother"])
+    assert [c.action for c in changes] == ["rejected", "new"]
+    assert [f.value for f in store.get("u1").recipients["mother"].safety.allergies] == ["dairy"]
+
+
+def test_safety_remove_needs_a_change_cue_in_the_message(profile):
+    # final review I4: a mislabelled "remove" must not delete an allergy the user just restated
+    ch = apply(profile, X("wife", "allergies", "nuts", action="remove"), "Is this nut-free? My wife has a nut allergy")
+    assert ch.action == "rejected"
+    assert [f.value for f in profile.recipients["wife"].safety.allergies] == ["nuts"]
+
+
+def test_pollen_sensitivity_is_saved_when_the_user_says_pollen(profile):
+    ch = apply(profile, X("mother", "pollen_or_fragrance_sensitive", "true"), "amma gets hay fever from pollen")
+    assert ch.action == "new" and profile.recipients["mother"].safety.pollen_or_fragrance_sensitive is True
+    ch = apply(profile, X("wife", "pollen_or_fragrance_sensitive", "true"), "she loved the flowers")
+    assert ch.action == "rejected"
+
+
+def test_run_for_an_unreadable_profile_changes_nothing_and_does_not_crash(tmp_path, profile):
+    import json
+    p = tmp_path / "p.json"
+    ProfileStore(p).replace_all({"u1": profile})
+    data = json.loads(p.read_text())
+    data["u2"] = {"user": {}, "recipients": {"x": {"relation": "x", "bogus": 1}}}
+    p.write_text(json.dumps(data))
+    emb = DictEmbed()
+    out = DistillOutput(facts=[X("wife", "allergies", "nuts")])
+    d = Distiller(ProfileStore(p), FactEmbeddingCache(tmp_path / "c.json", model="m", embed_fn=emb), embed_fn=emb,
+                  chat_json_fn=lambda *a, **k: out, today_fn=lambda: TODAY, catalog_ids=set())
+    assert d.run("u2", "my wife is allergic to nuts", "Noted.", [], None, ["wife"]) == []
+    assert json.loads(p.read_text())["u2"] == data["u2"]

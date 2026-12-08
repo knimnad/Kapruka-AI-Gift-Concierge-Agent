@@ -204,8 +204,48 @@ def test_allergen_coverage_counts_only_products_that_need_tags():
     enriched = enrich_catalog([
         prod(["Books"], name="Madol Doova", pid="b1"),
         prod(["Cakes"], name="Chocolate Cake", pid="c1"),
-        prod(["Cakes"], name="Ribbon Cake", specs={"Key Ingredients": "Flour, Eggs"}, pid="c2"),
+        prod(["Cakes"], name="Ribbon Cake", specs={"Ingredients": "Flour, Eggs"}, pid="c2"),
     ])
     per = coverage_report(enriched)["per_attribute"]["allergens"]
     assert "books_stationery" not in per          # a book needs no allergen tags: not "100 % known"
     assert per["cakes_bakery"]["filled"] == 1 and per["cakes_bakery"]["total"] == 2
+
+
+def test_infant_formula_needs_allergen_tags():
+    # final review C2: formula sat in "Baby > Food And Nutrition" with allergens [] and verified
+    e = enrich_product(prod(["Baby", "Food And Nutrition"], name="COW GATE INFANT FORMULA 200G BIRTH TO 6 MONTHS",
+                            image_read={"possible_allergens": ["Milk"], "visible_items": ["Infant Formula text"]}))
+    assert "dairy" in e["allergens"] and e["ingredients_verified"] is False
+    assert e["contains_food"] is True
+
+
+def test_care_items_seen_in_the_photo_get_allergen_tags():
+    e = enrich_product(prod(["Gift Products", "Baby", "Baby Gift Packs"], name="Khomba Baby Gift Pack - Pink",
+                            image_read={"possible_allergens": ["nuts"],
+                                        "visible_items": ["bottle of baby lotion", "bottle of baby soap"]}))
+    assert "nuts" in e["allergens"] and e["ingredients_verified"] is False
+    e = enrich_product(prod(["Books", "Offers"], name="Muddaraspalam: A Taste Tales Gift Set",
+                            image_read={"possible_allergens": ["nuts"], "visible_items": ["book", "jar of dried fruits"]}))
+    assert "nuts" in e["allergens"] and e["contains_food"] is True
+
+
+def test_photo_allergen_alone_does_not_tag_jewellery():
+    e = enrich_product(prod(["Jewellery"], name="Silver Heart Necklace",
+                            image_read={"possible_allergens": ["nuts"], "visible_items": ["necklace", "gift box"]}))
+    assert e["allergens"] == [] and e["tag_source"]["allergens"] == "not_applicable"
+    assert e["contains_food"] is False
+
+
+def test_contains_food_flag_marks_shared_food_in_any_family():
+    roses_ferrero = enrich_product(prod(["Flowers"], name="Rose Royale 24 Red Roses Ferrero Rocher Gift Box"))
+    roses = enrich_product(prod(["Flowers"], name="Scarvelle 12 Red Rose Bouquet"))
+    cake = enrich_product(prod(["Cakes"], name="Ribbon Cake"))
+    lotion = enrich_product(prod(["Cosmetics"], name="Shea Butter Hand Cream 50ml"))
+    assert roses_ferrero["contains_food"] is True and cake["contains_food"] is True
+    assert roses["contains_food"] is False and lotion["contains_food"] is False
+
+
+def test_supplements_are_food():
+    e = enrich_product(prod(["Pharmacy", "Vitamins And Supplements", "Weight Loss And Fitness Supplements"],
+                            name="Vivamom Vanilla 400g"))
+    assert e["contains_food"] is True and "unknown" in e["allergens"]

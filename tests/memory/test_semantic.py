@@ -8,7 +8,8 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from concierge.ingest.rules_config import get_profile_mapping, get_taxonomy
-from concierge.memory.semantic import Fact, ProfileStore, Recipient, Sender, UserProfile, recipient_key
+from concierge.memory.semantic import (Fact, ProfileStore, ProfileUnreadable, Recipient, Sender, UserProfile,
+                                       recipient_key)
 
 GROUPS = ("safety", "fit", "taste", "logistics", "occasions")
 
@@ -122,3 +123,20 @@ def test_parallel_updates_keep_both_facts(tmp_path, base_profile):
         t.join()
     assert {f.value for f in store.get("u1").recipients["wife"].taste.likes} == {
         "dark chocolate", "orchids", "coffee", "jazz music"}
+
+
+def test_a_bad_user_is_kept_on_the_next_write_and_never_overwritten(tmp_path, base_profile):
+    # final review I2: a user that fails to load must not vanish (or lose their allergies) on the next write
+    import json
+    p = tmp_path / "p.json"
+    ProfileStore(p).replace_all({"u1": base_profile})
+    data = json.loads(p.read_text())
+    bad = {"user": {}, "recipients": {"x": {"relation": "x", "bogus": 1}}}
+    data["u2"] = bad
+    p.write_text(json.dumps(data))
+    store = ProfileStore(p)
+    store.update("u1", lambda prof: prof.recipients["wife"].aliases.append("nimali"))
+    assert json.loads(p.read_text())["u2"] == bad
+    with pytest.raises(ProfileUnreadable):
+        store.update("u2", lambda prof: None)
+    assert json.loads(p.read_text())["u2"] == bad

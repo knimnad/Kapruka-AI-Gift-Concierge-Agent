@@ -47,7 +47,8 @@ KEYWORD_FIELDS = ["id", "family", "product_type", "category", "subcategory", "su
                   "may_contain_allergens", "dietary", "ingredient_flags", "toxic_to_pets", "colours", "flower_types",
                   "sizes", "recipient_fit.gender", "recipient_fit.age_group", "brand"]
 FLOAT_FIELDS = ["price_lkr"]
-BOOL_FIELDS = ["fragrant", "age_restricted", "is_perishable", "same_day_available", "ingredients_verified"]
+BOOL_FIELDS = ["fragrant", "age_restricted", "is_perishable", "same_day_available", "ingredients_verified",
+               "contains_food"]
 PROGRESS_EVERY = 500
 
 
@@ -204,14 +205,23 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def manifest_is_current(manifest: dict, enriched_path: Path, settings: Settings) -> bool:
-    """True when the index was built from this exact file with the models set now."""
+def manifest_is_current(manifest: dict, enriched_path: Path, settings: Settings,
+                        client: QdrantClient | None = None) -> bool:
+    """True when the index was built from this exact file with the models set now, and (given a client) the
+    collections really hold the counted points: a fresh clone has the manifest but an empty `qdrant_data/`."""
     if not enriched_path.exists():
         return False
-    return (manifest.get("catalog_sha256") == _sha256(enriched_path)
+    same = (manifest.get("catalog_sha256") == _sha256(enriched_path)
             and manifest.get("text_model") == settings.env.embed_model
             and manifest.get("image_model") == settings.env.clip_image_model
             and manifest.get("sparse_model") == settings.embeddings.sparse_model)
+    if not same or client is None:
+        return same
+    counts = manifest.get("counts") or {}
+    for name in (CATALOG, FAQ):
+        if not client.collection_exists(name) or client.count(name).count != counts.get(name):
+            return False
+    return True
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -224,7 +234,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if MANIFEST_PATH.exists() and not args.force:
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-        if manifest_is_current(manifest, ENRICHED_PATH, settings):
+        if manifest_is_current(manifest, ENRICHED_PATH, settings, client=get_qdrant(settings)):
+            close_qdrant()
             logger.info("index is current ({} products); use --force to rebuild", manifest["counts"][CATALOG])
             return 0
     enriched = json.loads(ENRICHED_PATH.read_text(encoding="utf-8"))

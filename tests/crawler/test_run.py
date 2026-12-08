@@ -59,7 +59,10 @@ def test_stage_report_and_minutes(tmp_path, scope):
         "x | INFO | === stage listings finished in 2.0 min ===\n"
         "x | INFO | === stage products finished in 30.0 min ===\n", encoding="utf-8")
     assert stage_minutes(state.log) == {"listings": 12.5, "products": 30.0}
+    state.robots.write_text("User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: /\n",
+                            encoding="utf-8")
     r = stage_report(state, scope, tree_path, catalog_path=tmp_path / "catalog.json",
                      faq_path=tmp_path / "none.json", report_path=tmp_path / "crawl_report.json")
     assert r["catalog_products"] == 1 and r["total_seconds"] == 2550.0
+    assert r["robots"]["content_signal"]["ai-train"] == "no"
     assert json.loads((tmp_path / "crawl_report.json").read_text(encoding="utf-8"))["stage_minutes"]["products"] == 30.0

@@ -37,7 +37,11 @@ Embeddings run locally with FastEmbed (`BAAI/bge-small-en-v1.5`, free). The mode
 | `make check` | **the build check**: `make test` + `make notebooks` |
 | `make prompts` | uploads the local prompts to LangFuse prompt management |
 | `pytest -m live` | live tests against the real provider (uses your `.env`) |
-| `make crawl` / `ingest` / `eval` / `api` / `ui` | later phases |
+| `make crawl` | **Phase 1**: the full Kapruka crawl (about 8 h, resumable: run it again after a stop) |
+| `make crawl-status` | how far the crawl is, in plain words (`make crawl-status ARGS=--watch` refreshes every minute) |
+| `make crawl-report` | rebuilds `data/crawl_report.json` from the saved crawl state |
+| `make crawl-sample` | quick end-to-end crawl of 30 products (never while a full crawl runs) |
+| `make ingest` / `eval` / `api` / `ui` | later phases |
 
 ## Project layout
 
@@ -46,7 +50,8 @@ config/settings.yaml     all thresholds and budgets
 src/concierge/config.py  settings loader (.env + settings.yaml)
 src/concierge/tracing.py LangFuse v4 wrappers with a silent no-op fallback
 src/concierge/llm/       chat(), chat_json(), embed(), prompt registry
-notebooks/               submission notebooks (00 = setup check)
+src/concierge/crawler/   Phase 1: discover, listings, products, images, vision reads, FAQ, report
+notebooks/               submission notebooks (00 = setup check, 01 = crawler)
 tests/                   pytest suite
 ```
 
@@ -55,13 +60,49 @@ tests/                   pytest suite
 | Phase | What | Status |
 |---|---|---|
 | 0 | Setup: config, LLM client, tracing, prompts | done |
-| 1 | Playwright crawler → `catalog.json` | next |
+| 1 | Playwright crawler → `catalog.json` | in progress (full crawl running) |
 | 2 | 3-tier memory (short-term, Qdrant LT-RAG, recipient profiles) | |
 | 3 | Router + catalog / logistics / FAQ agents | |
 | 4 | Reflection loop | |
 | 5 | Evaluation + report | |
 | 6 | Concierge UI (bonus) | |
 
+## Phase 1: the crawler
+
+`python -m concierge.crawler.run --stage all` (= `make crawl`) runs these stages; each one resumes from
+`data/crawl_state/` and can also be run alone with `--stage <name>`:
+
+| Stage | What it does |
+|---|---|
+| `discover` | reads `robots.txt` and the `domain=lk` sitemaps → `data/taxonomy_raw.json` (Kapruka's category tree) |
+| `faq` | FAQ and policy pages → `data/faq_pages.json` (Markdown) and `data/delivery_rules.json` |
+| `listings` | renders every in-scope category page → product cards and listing memberships |
+| `products` | chooses the products (caps below) and renders each product page once |
+| `images` | downloads up to 3 photos per product, shrinks them to 512 px JPEG, saves each picture once (hash) |
+| `catalog` | writes `data/catalog.json` |
+| `vision` | a local Ollama vision model reads each main photo → `data/image_reads.json` (cached by hash) |
+| `report` | writes `data/crawl_report.json` (success rates, products per category, field completeness, times) |
+
+Politeness: 1–2 s between pages, a clear user agent, `robots.txt` followed (Kapruka's Content-Signal allows
+`ai-input`, forbids `ai-train`), retries with back-off (30/60/90 s after a "429 Too Many Requests").
+**Never run two crawls at the same time**: Kapruka answers 429.
+
 ## Assumptions
 
-Filled in from Phase 1 onward (e.g. delivery rules marked `"source": "assumption"`).
+- **Scope:** 21 gift categories (cakes, flowers, chocolates, fruit baskets, combo gifts, gift sets, soft toys,
+  toys, perfumes, cosmetics, jewellery, personalized gifts, baby, food, liquor, clothing, fashion, electronics,
+  books, home & lifestyle, gift vouchers). Caps: 40 products per leaf category, 150 per top category,
+  2,000 in total (sized for an 8-hour crawl: about 10 s per listing page and 9 s per product).
+- **Liquor** listing pages ask "are you over 18?". The crawler never clicks it; liquor products come from
+  Kapruka's product-feed sitemap instead (public product pages, marked `age_restricted`).
+- **Images** belong to Kapruka: they are kept locally only (`data/images/`, not in git); the UI shows the
+  original `image_url`.
+- **Vision model:** `qwen2.5vl:3b` through Ollama (free, local). On an RTX 3050 (4 GB) it runs about 9 s per
+  photo with 100 % valid JSON in the benchmark. It sometimes reports `possible_allergens` it cannot really see
+  (e.g. "nuts" on a cake without visible nuts): image allergens can only **add** an allergen, never remove one.
+- **Delivery rules** (`data/delivery_rules.json`): same-day delivery for Colombo, Gampaha and Kandy and the
+  order cutoff (11 AM, the earliest time Kapruka's cake FAQ gives) come from Kapruka's pages, with the page
+  URL as `source`. For every other value the record says `"source": "assumption"` and lists the assumed
+  fields: standard delivery days (1 for Colombo and Gampaha, 2 for nearby provinces, 3 for Northern, Eastern,
+  North Central and Uva), a 2 PM cutoff where no same-day rule was found, and perishables allowed everywhere
+  (Kapruka states islandwide cake delivery).

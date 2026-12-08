@@ -176,6 +176,9 @@ def stage_report(state: State, scope: CrawlScope, tree_path: Path, catalog_path:
         total_seconds=round(60 * sum(minutes.values()), 1) if minutes else None,
     )
     report["stage_minutes"] = minutes
+    robots = _robots(state, scope)
+    report["robots"] = {"content_signal": robots.content_signal if robots else None,
+                        "sitemaps": robots.sitemaps if robots else []}
     write_json_atomic(report_path, report)
     logger.info("report: {} products, listings {}, products {}", report["catalog_products"],
                 report["pages"]["listings"], report["pages"]["products"])

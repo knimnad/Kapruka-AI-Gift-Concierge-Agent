@@ -67,3 +67,6 @@ reflection:
   safety_check_enabled: true
 tavily:
   max_calls_per_day: 20
+enrichment:
+  llm_fallback: false   # 2a Step 5: LLM only for products still missing key attributes; test on a sample first
+  fallback_sample: 20

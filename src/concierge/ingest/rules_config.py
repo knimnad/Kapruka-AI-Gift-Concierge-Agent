@@ -98,6 +98,18 @@ class TagRules(_Strict):
     synonyms: dict[str, list[str]] = {}
     small_talk: list[str] = []
     ambiguous_words: list[str] = []
+    # enrichment word lists (2a Step 2)
+    dietary: dict[str, list[str]] = {}
+    dietary_negations: dict[str, list[str]] = {}
+    implied_dietary: dict[str, list[str]] = {}
+    flavours: list[str] = []
+    fragrant_flowers: list[str] = []
+    gemstones: list[str] = []
+    metals: list[str] = []
+    languages: dict[str, list[str]] = {}
+    connectivity: list[str] = []
+    text_flags: dict[str, list[str]] = {}
+    plant_content_words: list[str] = []
 
     @model_validator(mode="after")
     def _check_patterns(self) -> "TagRules":

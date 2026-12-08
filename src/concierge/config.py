@@ -141,6 +141,11 @@ class ReflectionSettings(_Section):
     safety_check_enabled: bool
 
 
+class EnrichmentSettings(_Section):
+    llm_fallback: bool = False   # off by default (CLAUDE.md 2a Step 5)
+    fallback_sample: int = 20    # at most this many products per run when it is on
+
+
 class TavilySettings(_Section):
     max_calls_per_day: int
 
@@ -160,6 +165,7 @@ class Settings(_Section):
     router: RouterSettings
     reflection: ReflectionSettings
     tavily: TavilySettings
+    enrichment: EnrichmentSettings = EnrichmentSettings()
 
     @field_validator("recall")
     @classmethod

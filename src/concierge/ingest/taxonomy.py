@@ -48,6 +48,16 @@ def _has(text: str, phrase: str) -> bool:
     return _pattern(phrase).search(text) is not None
 
 
+@lru_cache(maxsize=1024)
+def _any_pattern(phrases: tuple[str, ...]) -> re.Pattern[str]:
+    alts = "|".join(re.escape(p.lower()) for p in sorted(phrases, key=len, reverse=True))
+    return re.compile(rf"(?<![\w'])(?:{alts})(?![\w'])")
+
+
+def _has_any(text: str, phrases: list[str]) -> bool:
+    return bool(phrases) and _any_pattern(tuple(phrases)).search(text) is not None
+
+
 def _without_catch_all(listings: list[str], cap: int) -> list[str]:
     """Drop listings whose parent holds `cap` or more of this product's listings (a catch-all group)."""
     parents = Counter(m.rsplit(" > ", 1)[0] for m in listings if " > " in m)
@@ -188,7 +198,7 @@ def map_product(product: dict, tax: TaxonomyConfig | None = None) -> TaxonomyTag
     for src, text in texts:
         for kind, table in words.items():
             for value, phrases in table.items():
-                if any(_has(text, ph) for ph in phrases):
+                if _has_any(text, phrases):
                     if kind == "gender":
                         genders.add(value)
                         source.setdefault("gender", src)
@@ -198,7 +208,7 @@ def map_product(product: dict, tax: TaxonomyConfig | None = None) -> TaxonomyTag
                         slots[kind].append(value)
                         source.setdefault(target_source[kind], src)
     for value, phrases in words.get("occasion", {}).items():
-        if value not in tags.occasions and any(_has(_norm(name), ph) for ph in phrases):
+        if value not in tags.occasions and _has_any(_norm(name), phrases):
             tags.occasions.append(value)
             source.setdefault("occasions", "name")
 

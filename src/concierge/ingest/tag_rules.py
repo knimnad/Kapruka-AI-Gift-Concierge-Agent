@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 
 from pydantic import BaseModel
 
@@ -145,6 +146,59 @@ def tag_allergens(sources: Sources, specs: dict[str, str], image_allergens: list
         found.append("unknown")
     return AllergenTags(allergens=found, may_contain=may, ingredients_verified=verified,
                         source=source or ("rules" if verified else "default"))
+
+
+def ingredient_words(sources: Sources, rules: TagRules | None = None) -> list[str]:
+    """The allergen words and phrases actually written in the text ("whipping cream", "cashew"), outside
+    "may contain" clauses and not cancelled by a negation in the same source."""
+    _, c = _compiled(rules)
+    out: list[str] = []
+    for _, text in sources:
+        if not text:
+            continue
+        rest, _ = _split_may_contain(text, c)
+        for allergen, pat in c.allergens.items():
+            neg = c.negations.get(allergen)
+            if neg and neg.search(rest):
+                continue
+            for m in pat.finditer(rest):
+                _add(out, m.group(0).lower())
+    return out
+
+
+# ---------- generic word lists ----------
+
+@lru_cache(maxsize=256)
+def _cached_words(words: tuple[str, ...]) -> re.Pattern[str]:
+    return _words(list(words))
+
+
+def find_words(sources: Sources, words: list[str]) -> list[str]:
+    """The listed words or phrases found in the sources, lower case, in order of appearance."""
+    if not words:
+        return []
+    return _found(_cached_words(tuple(words)), sources)
+
+
+def find_groups(sources: Sources, groups: dict[str, list[str]],
+                negations: dict[str, list[str]] | None = None) -> list[str]:
+    """Group names whose words appear; a negation phrase in the same source text cancels that group there."""
+    out: list[str] = []
+    for _, text in sources:
+        if not text:
+            continue
+        for name, words in groups.items():
+            if not words or name in out:
+                continue
+            neg = (negations or {}).get(name)
+            if _cached_words(tuple(words)).search(text) and not (neg and _cached_words(tuple(neg)).search(text)):
+                out.append(name)
+    return out
+
+
+def dietary(sources: Sources, rules: TagRules | None = None) -> list[str]:
+    rules = rules or get_tag_rules()
+    return find_groups(sources, rules.dietary, rules.dietary_negations)
 
 
 # ---------- other tags ----------

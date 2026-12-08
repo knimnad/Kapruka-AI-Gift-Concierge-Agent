@@ -46,9 +46,9 @@ crawl-report:    ## Phase 1: rebuild data/crawl_report.json from the saved crawl
 crawl-status:    ## Phase 1: how far the crawl is (add ARGS=--watch to refresh every minute)
 	$(PY) scripts/crawl_status.py $(ARGS)
 
-ingest:          ## Phase 2
-	@echo Phase 2 ingest - not built yet
-	@exit 1
+ingest:          ## Phase 2: catalog.json -> catalog_enriched.json -> Qdrant (indexer added in Task 13)
+	$(PY) -m concierge.ingest.enrich
+	$(PY) -m concierge.ingest.indexer
 
 seed:            ## Phase 2: reset demo recipient profiles from data/seed_profiles.json + rebuild fact cache
 	$(PY) scripts/seed_profiles.py

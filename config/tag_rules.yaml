@@ -100,3 +100,57 @@ small_talk: [hi, hello, hey, thanks, thank you, thank you so much, thx, ok, okay
 
 # Single words too ambiguous to store as a taste fact on their own (CLAUDE.md §6 Distill).
 ambiguous_words: [apple, rose, gold, orange, rock, mint, pearl, coral, jasmine, ruby, amber, olive]
+
+# ---------- enrichment word lists (CLAUDE.md §7 2a Step 2) ----------
+
+# Dietary tags. A negation phrase in the same source text cancels the tag ("not suitable for vegetarians").
+dietary:
+  vegetarian: [vegetarian, pure veg, suitable for vegetarians]
+  vegan: [vegan, plant based, plant-based]
+  eggless: [eggless, egg free, egg-free, without eggs]
+  sugar_free: [sugar free, sugar-free, no added sugar, sugarless, zero sugar, diabetic friendly, diabetic-friendly]
+  halal: [halal]
+  gluten_free: [gluten free, gluten-free]
+dietary_negations:
+  vegetarian: [not suitable for vegetarians, non-vegetarian, non vegetarian, non-veg, non veg]
+  vegan: [not suitable for vegans, non-vegan, not vegan]
+  halal: [non-halal, non halal, not halal]
+  sugar_free: [not sugar free, not sugar-free]
+# Families whose products always carry a dietary tag (fresh fruit and vegetables are vegetarian).
+implied_dietary:
+  fruit_veg: [vegetarian]
+
+flavours: [chocolate, dark chocolate, milk chocolate, white chocolate, vanilla, strawberry, coffee, mocha, caramel,
+           butterscotch, red velvet, lemon, orange, mango, pineapple, coconut, banana, blueberry, raspberry, cherry,
+           pistachio, hazelnut, almond, mint, cinnamon, cheese, honey, matcha, peanut butter, biscoff, oreo,
+           nutella, cardamom, kithul, jaggery, fruit, ribbon, coffee walnut, tiramisu, black forest]
+
+# Flowers with a strong scent (pollen / fragrance sensitivity).
+fragrant_flowers: [jasmine, lily, lilies, rose, roses, tuberose, tuberoses, gardenia, frangipani, lavender, hyacinth,
+                   freesia, stargazer, stargazers]
+
+gemstones: [diamond, diamonds, sapphire, sapphires, ruby, rubies, emerald, emeralds, pearl, pearls, zircon,
+            cubic zirconia, crystal, crystals, topaz, garnet, moonstone, amethyst, opal, cat's eye, aquamarine]
+metals: [gold, white gold, rose gold, yellow gold, silver, sterling silver, platinum, stainless steel, titanium,
+         brass, copper, alloy]
+languages:
+  sinhala: [sinhala, sinhalese]
+  tamil: [tamil]
+  english: [english]
+connectivity: [bluetooth, wifi, wi-fi, usb, usb-c, type-c, nfc, wireless, 5g, 4g, hdmi]
+
+# Yes/no attributes set to true when a phrase appears (left unset otherwise).
+text_flags:
+  small_parts_warning: [small parts, choking hazard, not suitable for children under 3, not for children under 3]
+  battery_needed: [battery operated, battery-operated, battery powered, batteries required, requires batteries,
+                   batteries not included, aa batteries, aaa batteries, aa battery, aaa battery, rechargeable battery]
+  needs_refrigeration: [refrigerate, refrigerated, keep chilled, keep in fridge, keep in the fridge,
+                        store in a refrigerator, store in the refrigerator]
+  organic: [organic]
+  personalizable: [personalized, personalised, customized, customised, engraved, engraving, your name, your photo,
+                   custom name, custom photo]
+
+# Words that mean a product really contains plants or flowers. Pet toxicity is only checked for these products
+# (and the flowers_plants family), so a "Lily" soft toy or an aloe lotion is not marked toxic to cats.
+plant_content_words: [flower, flowers, floral, bouquet, bouquets, plant, plants, potted, wreath, wreaths,
+                      arrangement, arrangements, blooms, bloom, stems, orchid, orchids, anthurium, anthuriums]

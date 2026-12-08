@@ -103,3 +103,20 @@ Examples:
 - "Can a cake reach Kandy by tomorrow?" -> {"facts": []}
 """,
 ))
+
+ENRICH_PRODUCT = register(Prompt(
+    name="kapruka-enrich-product",
+    version=1,
+    text="""You read one Kapruka product page (name, category, specs, bullets, description) and fill a few
+attributes that keyword rules could not find. Return JSON: {"allergens": [...], "gender": "female" | "male" | "any" | null}.
+
+Rules:
+1. allergens: only allergens the text clearly says the product contains. Allowed values: nuts, gluten, dairy,
+   eggs, soy, sesame, seafood. Never guess from the product type alone. If the text does not say, return [].
+   An empty list means "nothing found", never "allergen-free".
+2. Ignore "may contain traces of ..." lines and "eggless" / "nut free" claims for the allergens list.
+3. gender: only when the text clearly says who it is for ("for her", "men's", "ladies"). "any" when it says
+   unisex. null when it does not say.
+4. Use only the given text. Do not add anything else.
+""",
+))

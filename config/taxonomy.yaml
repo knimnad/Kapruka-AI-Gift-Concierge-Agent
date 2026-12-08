@@ -385,7 +385,7 @@ product_types:
   generator: [generator]
   laptop_stand: [laptop stand]
   tripod: [tripod]
-  charger: [charger, power bank, cable]
+  charger: [charger, charging adapter, power adapter, adapter, power bank, charging cable, cable]
   towel: [towel, towels]
   christmas_tree: [christmas tree]
   decanter: [decanter]

@@ -2,6 +2,7 @@
 # into clean families, product types, occasions and vendors. Grown from the real catalog (Phase 1 crawl).
 #
 # families: every family from the guide. `food` / `beauty` decide allergen tagging (design §5.7),
+# `product_types` lists the types a family may take (empty = any); stops "Chocolate Cake" becoming chocolates.
 # `perishable` drives is_perishable / needs_fast_delivery, `keywords` are used for family detection from
 # product names AND for Recall's topic step (one source, design §5.2).
 
@@ -11,108 +12,129 @@ families:
     perishable: true
     attributes: [allergens, may_contain_allergens, dietary, ingredient_flags, ingredients, flavours, cake_base, weight_kg, serves, needs_refrigeration]
     keywords: [cake, cakes, gateau, gateaux, cupcake, cupcakes, cheesecake, bakery, pastry, pastries, brownie, brownies, muffin, muffins, sponge]
+    product_types: [gateau, cheesecake, cupcakes, loaf_cake, sponge_cake, cake, ribbon_cake, bento_cake, love_cake, biscuits, gift_set]
   chocolates_sweets:
     food: true
     perishable: false
     attributes: [allergens, may_contain_allergens, dietary, ingredient_flags, ingredients, flavours, weight_kg, serves, needs_refrigeration]
     keywords: [chocolate, chocolates, choco, sweets, sweet, candy, candies, toffee, toffees, confectionery, confectionaries, truffle, truffles, gummies, bonbon]
+    product_types: [chocolate_box, chocolate_bar, chocolates, sweets, biscuits, gift_set]
   flowers_plants:
     food: false
     perishable: true
     attributes: [flower_types, colours, arrangement, stem_count, fragrant, toxic_to_pets]
     keywords: [flower, flowers, bouquet, bouquets, roses, rose bouquet, orchid, orchids, lily, lilies, plant, plants, anthurium, anthuriums, carnation, carnations, tulips, sunflowers, floral]
+    product_types: [bouquet, flower_basket, flower_box, potted_plant, christmas_tree]
   fruit_veg:
     food: true
     perishable: true
     attributes: [allergens, may_contain_allergens, dietary, items, weight_kg, organic]
     keywords: [fruit, fruits, fruit basket, fruitbasket, mango, mangoes, grapes, dried fruits]
+    product_types: [fruit_basket, hamper, gift_set]
   food_restaurant:
     food: true
     perishable: true
     attributes: [allergens, may_contain_allergens, dietary, ingredient_flags, ingredients, flavours, weight_kg, serves, needs_refrigeration]
     keywords: [meal, meals, dinner, lunch, biryani, restaurant, rice and curry, food]
+    product_types: [hamper, gift_set, biscuits]
   grocery:
     food: true
     perishable: false
     attributes: [allergens, may_contain_allergens, dietary, ingredient_flags, ingredients, flavours, weight_kg, serves, needs_refrigeration]
     keywords: [grocery, groceries, dairy, cheese, tea, coffee]
+    product_types: [chocolates, sweets, biscuits, hamper, gift_set]
   hampers_combos:
     food: true
     perishable: true
     attributes: [allergens, may_contain_allergens, dietary, ingredient_flags, ingredients, flavours, weight_kg, serves, needs_refrigeration]
     keywords: [hamper, hampers, combo, combos, combo gift, gift set, gift sets, gift basket, gift pack]
+    product_types: [hamper, combo, gift_set, fruit_basket, chocolate_box]
   wine_spirits:
     food: false
     perishable: false
     attributes: [drink_type, volume_ml, abv]
     keywords: [wine, whisky, whiskey, arrack, beer, liquor, spirits, vodka, gin, rum, champagne]
+    product_types: [wine, spirits, beer, gift_set]
   clothing:
     food: false
     perishable: false
     attributes: [gender, age_group, sizes, colours, material, style]
     keywords: [saree, sarees, dress, dresses, shirt, shirts, t-shirt, frock, frocks, clothing, clothes, sarong, kurta, blouse, trousers, hoodie, hoodies, activewear, onesie]
+    product_types: [saree, dress, shirt, sweater, trousers, sleepwear, romper]
   fashion_accessories:
     food: false
     perishable: false
     attributes: [gender, material, metal, karat, gemstone, colours]
     keywords: [handbag, handbags, bag, bags, wallet, wallets, shoes, sandals, slippers, belt, belts, sunglasses, eyewear, umbrella, cap, caps, hat]
+    product_types: [handbag, shoes, wallet]
   jewellery_watches:
     food: false
     perishable: false
     attributes: [gender, material, metal, karat, gemstone, colours]
     keywords: [jewellery, jewelry, necklace, necklaces, ring, rings, earrings, bracelet, bracelets, pendant, pendants, watch, watches, bangle, bangles, anklet, chain]
+    product_types: [watch, smart_watch, necklace, ring, earrings, bracelet]
   beauty_fragrance:
     food: false
     beauty: true
     perishable: false
     attributes: [gender, volume_ml, skin_type, fragrance_family, ingredients, allergens, may_contain_allergens]
     keywords: [perfume, perfumes, cologne, fragrance, eau de parfum, eau de toilette, body spray, cosmetics, makeup, lipstick, skincare, skin care, lotion, body care, hair care, nail polish]
+    product_types: [perfume, skincare, makeup, shaver, gift_set]
   health_wellness:
     food: false
     beauty: true
     perishable: false
     attributes: [gender, volume_ml, skin_type, ingredients, allergens, may_contain_allergens]
     keywords: [vitamins, vitamin, supplements, wellness, pharmacy]
+    product_types: [skincare, shaver]
   electronics:
     food: false
     perishable: false
     attributes: [brand, model, device_type, warranty_months, power_w, capacity, connectivity, colours]
     keywords: [phone, phones, smartphone, mobile phone, laptop, headphones, earbuds, speaker, speakers, smart watch, smartwatch, camera, gadget, gadgets, tablet, charger, power bank, air fryer, blender, electronics]
+    product_types: [smart_watch, headphones, speaker, mobile_phone, webcam, power_extension, shaver, smart_bulb, generator, laptop_stand, tripod, charger, air_fryer, blender, lamp]
   home_lifestyle:
     food: false
     perishable: false
     attributes: [material, dimensions, colours, personalization_type]
     keywords: [home decor, kitchen, mug, mugs, cushion, cushions, lamp, vase, cookware, bedsheet, bedsheets, homeware, wall art, bathware]
+    product_types: [mug, air_fryer, blender, towel, christmas_tree, decanter, lamp, laptop_stand, smart_bulb]
   toys_kids:
     food: false
     perishable: false
     attributes: [age_range, character, size_cm, battery_needed, small_parts_warning]
     keywords: [toy, toys, teddy, teddy bear, soft toy, plush, doll, dolls, lego, puzzle, board game, remote car]
+    product_types: [soft_toy, doll, building_blocks, board_game, action_figure, model_car, toy_gun, gift_set]
   baby_mother:
     food: false
     perishable: false
     attributes: [age_range, character, size_cm, battery_needed, small_parts_warning]
     keywords: [baby, babies, newborn, infant, diaper, diapers, maternity, toddler, mom to be]
+    product_types: [diapers, stroller, feeding_set, romper, soft_toy, gift_set]
   books_stationery:
     food: false
     perishable: false
     attributes: [author, language, age_range, format]
     keywords: [book, books, novel, novels, stationery, diary, diaries, notebook, reading]
+    product_types: [book, greeting_card]
   sports_fitness:
     food: false
     perishable: false
     attributes: [gender, sizes, colours, material]
     keywords: [sports, fitness, gym, yoga, cricket, football]
+    product_types: [smart_watch, shoes]
   personalized_gifts:
     food: false
     perishable: false
     attributes: [material, dimensions, colours, personalization_type]
     keywords: [personalized, personalised, customized, customised, custom, engraved, name printed, photo printed]
+    product_types: [greeting_card, mug, gift_set]
   vouchers:
     food: false
     perishable: false
     attributes: [vendor, value, delivery_method]
     keywords: [voucher, vouchers, gift voucher, gift card, evoucher, e-voucher]
+    product_types: [voucher]
   religious:
     food: false
     perishable: false
@@ -224,6 +246,10 @@ containers:
   "Religious Products": {collection: religious}
 
 # Listing-name words (case-insensitive, whole words) → tags. Keys are the normalised tag values.
+# A product listed in this many sibling listings under one parent (e.g. a card in every card sub-type)
+# is in a catch-all group: its listing words are ignored and the name gives the occasion instead.
+listing_catch_all_size: 12
+
 listing_words:
   occasion:
     birthday: [birthday, birthdays]
@@ -330,6 +356,41 @@ product_types:
   book: [book, novel]
   greeting_card: [card, cards]
   voucher: [voucher, gift card, evoucher]
+  combo: [combo, combos]
+  wine: [wine, wines]
+  spirits: [whisky, whiskey, arrack, gin, vodka, rum, brandy, liqueur]
+  beer: [beer]
+  cake: [cake, cakes]
+  ribbon_cake: [ribbon cake]
+  bento_cake: [bento cake, bento]
+  love_cake: [love cake]
+  chocolates: [chocolate, chocolates, choco, truffles]
+  sweets: [gummies, candy, candies, toffee, lollipop, sweets, jelly]
+  biscuits: [biscuit, biscuits, cookies, cookie, wafer, wafers]
+  sweater: [sweater, hoodie, jumper, cardigan]
+  trousers: [trousers, pants, jeans, denim, leggings, shorts]
+  sleepwear: [pajamas, pyjamas, sleepwear, nightgown, nightwear, loungewear]
+  romper: [romper, jumpsuit, onesie]
+  diapers: [diaper, diapers, ezy pant, swimmers]
+  stroller: [stroller, pram]
+  feeding_set: [feeding set, feeding bottle, sippy cup]
+  board_game: [board game, puzzle, jigsaw, card game]
+  action_figure: [action figure, figure, figurine, super hero, superhero]
+  model_car: [scale, die cast, diecast, model car, rc car, remote control car]
+  toy_gun: [toy gun, water gun, nerf]
+  webcam: [webcam]
+  power_extension: [extension socket, extension cord, power strip, multi plug]
+  shaver: [shaver, trimmer, epilator]
+  smart_bulb: [smart bulb, led bulb, bulb]
+  generator: [generator]
+  laptop_stand: [laptop stand]
+  tripod: [tripod]
+  charger: [charger, power bank, cable]
+  towel: [towel, towels]
+  christmas_tree: [christmas tree]
+  decanter: [decanter]
+  lamp: [lamp, night light, projector]
+  wallet: [wallet, purse]
 
 # LKR lower bounds (design §5.7): budget < 3,000; mid 3,000–9,999; premium 10,000–24,999; luxury >= 25,000.
 price_bands: {budget: 0, mid: 3000, premium: 10000, luxury: 25000}

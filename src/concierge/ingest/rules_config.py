@@ -31,6 +31,7 @@ class FamilyDef(_Strict):
     beauty: bool = False
     perishable: bool = False
     keywords: list[str] = []
+    product_types: list[str] = []
 
 
 class CategoryRule(_Strict):
@@ -61,6 +62,7 @@ class TaxonomyConfig(_Strict):
     category_rules: list[CategoryRule] = []
     containers: dict[str, ContainerHint] = {}
     listing_words: dict[str, dict[str, list[str]]] = {}
+    listing_catch_all_size: int = 12
     vendors: list[str] = []
     product_types: dict[str, list[str]] = {}
     price_bands: dict[str, float] = {}
@@ -73,6 +75,9 @@ class TaxonomyConfig(_Strict):
         unknown = {r.family for r in self.category_rules} - set(self.families)
         if unknown:
             raise ValueError(f"category_rules use unknown families: {sorted(unknown)}")
+        bad = {t for f in self.families.values() for t in f.product_types} - set(self.product_types)
+        if bad:
+            raise ValueError(f"families list unknown product_types: {sorted(bad)}")
         return self
 
 

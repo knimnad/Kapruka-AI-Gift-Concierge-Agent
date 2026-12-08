@@ -43,3 +43,15 @@ SMOKE_SYSTEM = register(Prompt(
     version=1,
     text="You are the Kapruka Gift-Concierge. Reply in one short friendly sentence.",
 ))
+
+IMAGE_READ = register(Prompt(
+    name="kapruka-image-read",
+    version=1,
+    text=(
+        "You look at one product photo from Kapruka, a Sri Lankan gift shop. Describe ONLY what you "
+        "can see. Do not guess hidden ingredients. If you are not sure about a list, return []. Return "
+        "JSON with keys: caption (one sentence), visible_items, colours, possible_allergens (only "
+        "allergens you can clearly see, e.g. nuts on top), text_on_product (or null), style, "
+        "confidence (0 to 1)."
+    ),
+))

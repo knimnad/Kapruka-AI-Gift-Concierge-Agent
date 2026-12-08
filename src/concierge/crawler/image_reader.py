@@ -1,0 +1,307 @@
+"""Vision LLM image reads at crawl time: each product photo → structured JSON (caption, visible
+items, colours, possible allergens, text on the product, style, confidence).
+
+Default: a free local Ollama model through its OpenAI-compatible API; option: the Gemini free tier.
+Reads are cached by image hash (data/image_reads.json), so each picture is read once and a stopped
+run resumes. If the vision model is not available, the reads stay `pending` and the crawl goes on.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable, Iterable
+
+import httpx
+from loguru import logger
+from pydantic import BaseModel, ConfigDict, ValidationError, field_validator
+
+from concierge import tracing
+from concierge.config import PROJECT_ROOT, Settings
+from concierge.crawler.scope import CrawlScope
+from concierge.crawler.store import DATA_DIR, write_json_atomic
+from concierge.llm.client import RETRY_MSG, extract_json
+from concierge.llm.prompts import get_prompt_text
+
+READS_PATH = DATA_DIR / "image_reads.json"
+GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+USER_TEXT = "Describe this product photo. Reply with the JSON object only."
+MAX_ERRORS_IN_A_ROW = 3
+
+
+class ImageRead(BaseModel):
+    """What the vision model saw. Lenient on shape (models are small), strict on meaning."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    caption: str
+    visible_items: list[str] = []
+    colours: list[str] = []
+    possible_allergens: list[str] = []
+    text_on_product: str | None = None
+    style: list[str] = []
+    confidence: float = 0.5
+
+    @field_validator("caption")
+    @classmethod
+    def _caption(cls, v: str) -> str:
+        v = " ".join(v.split())
+        if not v:
+            raise ValueError("caption is empty")
+        return v
+
+    @field_validator("visible_items", "colours", "possible_allergens", "style", mode="before")
+    @classmethod
+    def _as_list(cls, v: Any) -> list[str]:
+        if v is None:
+            return []
+        if isinstance(v, str):
+            v = [v]
+        if not isinstance(v, list):
+            raise ValueError("must be a list of strings")
+        out = [" ".join(str(x).split()) for x in v if x is not None and str(x).strip()]
+        return list(dict.fromkeys(out))
+
+    @field_validator("text_on_product", mode="before")
+    @classmethod
+    def _text(cls, v: Any) -> str | None:
+        if v is None:
+            return None
+        if isinstance(v, list):
+            v = " ".join(str(x) for x in v)
+        v = " ".join(str(v).split())
+        return None if v.lower() in {"", "null", "none", "n/a"} else v
+
+    @field_validator("confidence", mode="before")
+    @classmethod
+    def _clamp(cls, v: Any) -> float:
+        try:
+            return min(1.0, max(0.0, float(v)))
+        except (TypeError, ValueError):
+            return 0.5
+
+
+class VisionUnavailable(Exception):
+    """The vision model cannot be used (server down, model not pulled, no key). Plain message."""
+
+
+HttpGet = Callable[[str, float], httpx.Response]
+
+
+def _http_get(url: str, timeout: float) -> httpx.Response:
+    return httpx.get(url, timeout=timeout)
+
+
+class VisionReader:
+    def __init__(self, settings: Settings, sdk_client: Any = None, *, http_get: HttpGet = _http_get,
+                 timeout_s: float = 120.0):
+        env = settings.env
+        self.provider = env.vision_provider
+        self.model = env.vision_model
+        self.host = env.ollama_host.rstrip("/")
+        self._gemini_key = env.gemini_api_key.get_secret_value() if env.gemini_api_key else None
+        self._sdk = sdk_client
+        self._http_get = http_get
+        self.timeout_s = timeout_s
+
+    # ---------- availability ----------
+
+    def check(self) -> None:
+        if self.provider == "gemini":
+            if not self._gemini_key:
+                raise VisionUnavailable("GEMINI_API_KEY is not set in .env")
+            return
+        try:
+            resp = self._http_get(f"{self.host}/api/tags", 5.0)
+            resp.raise_for_status()
+            names = {m.get("name", "") for m in resp.json().get("models", [])}
+        except Exception as err:  # noqa: BLE001 - any failure means "not reachable"
+            raise VisionUnavailable(f"Ollama is not running at {self.host} ({type(err).__name__})") from err
+        wanted = self.model if ":" in self.model else f"{self.model}:latest"
+        if wanted not in names and self.model not in names:
+            raise VisionUnavailable(f"model {self.model} is not pulled: run `ollama pull {self.model}`")
+
+    # ---------- reading ----------
+
+    def _client(self) -> Any:
+        if self._sdk is None:
+            from openai import OpenAI
+
+            if self.provider == "gemini":
+                self._sdk = OpenAI(base_url=GEMINI_BASE_URL, api_key=self._gemini_key, timeout=self.timeout_s,
+                                   max_retries=0)
+            else:
+                self._sdk = OpenAI(base_url=f"{self.host}/v1", api_key="ollama", timeout=self.timeout_s,
+                                   max_retries=0)
+        return self._sdk
+
+    def read(self, jpeg: bytes) -> ImageRead | None:
+        """One photo → ImageRead. Invalid JSON is retried once with the error; then None.
+        Transport errors (timeout, server gone) are raised to the caller."""
+
+        @tracing.observe(name="image_read", as_type="generation")
+        def _generation(size: int) -> ImageRead | None:
+            image_url = "data:image/jpeg;base64," + base64.b64encode(jpeg).decode("ascii")
+            messages: list[dict[str, Any]] = [
+                {"role": "system", "content": get_prompt_text("kapruka-image-read")},
+                {"role": "user", "content": [
+                    {"type": "text", "text": USER_TEXT},
+                    {"type": "image_url", "image_url": {"url": image_url}},
+                ]},
+            ]
+            usage = {"input": 0, "output": 0}
+            result: ImageRead | None = None
+            for attempt in range(2):
+                resp = self._client().chat.completions.create(
+                    model=self.model, messages=messages, temperature=0,
+                    response_format={"type": "json_object"},
+                )
+                raw = resp.choices[0].message.content or ""
+                if getattr(resp, "usage", None):
+                    usage["input"] += resp.usage.prompt_tokens or 0
+                    usage["output"] += resp.usage.completion_tokens or 0
+                try:
+                    result = ImageRead.model_validate_json(extract_json(raw))
+                    break
+                except (ValidationError, ValueError) as err:
+                    if attempt == 1:
+                        logger.debug("image read invalid twice: {}", raw[:200])
+                        break
+                    messages = messages + [
+                        {"role": "assistant", "content": raw},
+                        {"role": "user", "content": RETRY_MSG.format(error=str(err)[:500])},
+                    ]
+            tracing.update_generation(
+                model=self.model, usage=usage, cost_usd=0.0 if self.provider == "ollama" else None,
+                input={"image_bytes": size}, output=result.model_dump() if result else None,
+            )
+            return result
+
+        return _generation(len(jpeg))
+
+
+# ---------- cache ----------
+
+class ImageReadCache:
+    """sha256 of the JPEG → {"read": {...} | null, "model", "seconds", "status": "ok" | "invalid"}."""
+
+    SAVE_EVERY = 20
+
+    def __init__(self, path: Path = READS_PATH):
+        self.path = Path(path)
+        self._data: dict[str, dict[str, Any]] = {}
+        if self.path.exists():
+            try:
+                self._data = json.loads(self.path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                logger.warning("{} is broken; starting an empty image-read cache", self.path)
+        self._unsaved = 0
+
+    def __len__(self) -> int:
+        return len(self._data)
+
+    def get(self, sha: str) -> dict[str, Any] | None:
+        return self._data.get(sha)
+
+    def all(self) -> dict[str, dict[str, Any]]:
+        return dict(self._data)
+
+    def put(self, sha: str, read: ImageRead | None, model: str, seconds: float) -> None:
+        self._data[sha] = {
+            "read": read.model_dump() if read else None,
+            "model": model,
+            "seconds": round(seconds, 2),
+            "status": "ok" if read else "invalid",
+        }
+        self._unsaved += 1
+        if self._unsaved >= self.SAVE_EVERY:
+            self.save()
+
+    def save(self) -> None:
+        write_json_atomic(self.path, self._data)
+        self._unsaved = 0
+
+
+@dataclass
+class VisionStats:
+    read: int = 0
+    cached: int = 0
+    invalid: int = 0
+    pending: int = 0
+    avg_seconds: float | None = None
+    message: str | None = None
+
+
+def _resolve(path: str) -> Path:
+    p = Path(path)
+    return p if p.is_absolute() else PROJECT_ROOT / p
+
+
+def read_images(
+    reader: VisionReader, image_records: Iterable[dict[str, Any]], cache: ImageReadCache, scope: CrawlScope
+) -> VisionStats:
+    """Read every product's main image (and the extra ones if `read_extra_images`), once per hash."""
+    jobs: dict[str, str] = {}
+    for rec in image_records:
+        pairs = list(zip(rec.get("image_hashes") or [], rec.get("image_paths") or []))
+        if not scope.vision.read_extra_images:
+            pairs = pairs[:1]
+        for sha, path in pairs:
+            jobs.setdefault(sha, path)
+
+    stats = VisionStats()
+    todo = []
+    for sha, path in jobs.items():
+        if cache.get(sha) is not None:
+            stats.cached += 1
+        else:
+            todo.append((sha, path))
+    if not todo:
+        return stats
+    if not scope.vision.enabled:
+        stats.pending = len(todo)
+        stats.message = "vision is switched off in crawl_scope.yaml"
+        return stats
+    try:
+        reader.check()
+    except VisionUnavailable as err:
+        stats.pending = len(todo)
+        stats.message = str(err)
+        logger.warning("image reads skipped ({} pending): {}", len(todo), err)
+        return stats
+
+    logger.info("image reads: {} to read with {}, {} cached", len(todo), reader.model, stats.cached)
+    seconds: list[float] = []
+    errors_in_a_row = 0
+    started = time.monotonic()
+    for i, (sha, path) in enumerate(todo, 1):
+        t0 = time.monotonic()
+        try:
+            result = reader.read(_resolve(path).read_bytes())
+        except Exception as err:  # noqa: BLE001 - a slow or crashed model must not stop the crawl
+            errors_in_a_row += 1
+            stats.pending += 1
+            logger.warning("image read failed for {}: {}: {}", path, type(err).__name__, err)
+            if errors_in_a_row >= MAX_ERRORS_IN_A_ROW:
+                stats.pending += len(todo) - i
+                stats.message = f"stopped after {MAX_ERRORS_IN_A_ROW} failed reads in a row: {err}"
+                logger.warning("image reads stopped: {}", stats.message)
+                break
+            continue
+        errors_in_a_row = 0
+        took = time.monotonic() - t0
+        seconds.append(took)
+        cache.put(sha, result, reader.model, took)
+        if result is None:
+            stats.invalid += 1
+        else:
+            stats.read += 1
+        if i % 20 == 0 or i == len(todo):
+            avg = (time.monotonic() - started) / i
+            logger.info("image reads {}/{} ({:.1f} s/image, about {:.0f} min left)", i, len(todo), avg,
+                        avg * (len(todo) - i) / 60)
+    cache.save()
+    stats.avg_seconds = round(sum(seconds) / len(seconds), 2) if seconds else None
+    return stats

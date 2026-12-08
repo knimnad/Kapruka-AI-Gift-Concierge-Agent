@@ -1,0 +1,339 @@
+# Our own product taxonomy (CLAUDE.md §7 2a Step 1–2). Kapruka's names stay in the payload; this maps them
+# into clean families, product types, occasions and vendors. Grown from the real catalog (Phase 1 crawl).
+#
+# families: every family from the guide. `food` / `beauty` decide allergen tagging (design §5.7),
+# `perishable` drives is_perishable / needs_fast_delivery, `keywords` are used for family detection from
+# product names AND for Recall's topic step (one source, design §5.2).
+
+families:
+  cakes_bakery:
+    food: true
+    perishable: true
+    attributes: [allergens, may_contain_allergens, dietary, ingredient_flags, ingredients, flavours, cake_base, weight_kg, serves, needs_refrigeration]
+    keywords: [cake, cakes, gateau, gateaux, cupcake, cupcakes, cheesecake, bakery, pastry, pastries, brownie, brownies, muffin, muffins, sponge]
+  chocolates_sweets:
+    food: true
+    perishable: false
+    attributes: [allergens, may_contain_allergens, dietary, ingredient_flags, ingredients, flavours, weight_kg, serves, needs_refrigeration]
+    keywords: [chocolate, chocolates, choco, sweets, sweet, candy, candies, toffee, toffees, confectionery, confectionaries, truffle, truffles, gummies, bonbon]
+  flowers_plants:
+    food: false
+    perishable: true
+    attributes: [flower_types, colours, arrangement, stem_count, fragrant, toxic_to_pets]
+    keywords: [flower, flowers, bouquet, bouquets, roses, rose bouquet, orchid, orchids, lily, lilies, plant, plants, anthurium, anthuriums, carnation, carnations, tulips, sunflowers, floral]
+  fruit_veg:
+    food: true
+    perishable: true
+    attributes: [allergens, may_contain_allergens, dietary, items, weight_kg, organic]
+    keywords: [fruit, fruits, fruit basket, fruitbasket, mango, mangoes, grapes, dried fruits]
+  food_restaurant:
+    food: true
+    perishable: true
+    attributes: [allergens, may_contain_allergens, dietary, ingredient_flags, ingredients, flavours, weight_kg, serves, needs_refrigeration]
+    keywords: [meal, meals, dinner, lunch, biryani, restaurant, rice and curry, food]
+  grocery:
+    food: true
+    perishable: false
+    attributes: [allergens, may_contain_allergens, dietary, ingredient_flags, ingredients, flavours, weight_kg, serves, needs_refrigeration]
+    keywords: [grocery, groceries, dairy, cheese, tea, coffee]
+  hampers_combos:
+    food: true
+    perishable: true
+    attributes: [allergens, may_contain_allergens, dietary, ingredient_flags, ingredients, flavours, weight_kg, serves, needs_refrigeration]
+    keywords: [hamper, hampers, combo, combos, combo gift, gift set, gift sets, gift basket, gift pack]
+  wine_spirits:
+    food: false
+    perishable: false
+    attributes: [drink_type, volume_ml, abv]
+    keywords: [wine, whisky, whiskey, arrack, beer, liquor, spirits, vodka, gin, rum, champagne]
+  clothing:
+    food: false
+    perishable: false
+    attributes: [gender, age_group, sizes, colours, material, style]
+    keywords: [saree, sarees, dress, dresses, shirt, shirts, t-shirt, frock, frocks, clothing, clothes, sarong, kurta, blouse, trousers, hoodie, hoodies, activewear, onesie]
+  fashion_accessories:
+    food: false
+    perishable: false
+    attributes: [gender, material, metal, karat, gemstone, colours]
+    keywords: [handbag, handbags, bag, bags, wallet, wallets, shoes, sandals, slippers, belt, belts, sunglasses, eyewear, umbrella, cap, caps, hat]
+  jewellery_watches:
+    food: false
+    perishable: false
+    attributes: [gender, material, metal, karat, gemstone, colours]
+    keywords: [jewellery, jewelry, necklace, necklaces, ring, rings, earrings, bracelet, bracelets, pendant, pendants, watch, watches, bangle, bangles, anklet, chain]
+  beauty_fragrance:
+    food: false
+    beauty: true
+    perishable: false
+    attributes: [gender, volume_ml, skin_type, fragrance_family, ingredients, allergens, may_contain_allergens]
+    keywords: [perfume, perfumes, cologne, fragrance, eau de parfum, eau de toilette, body spray, cosmetics, makeup, lipstick, skincare, skin care, lotion, body care, hair care, nail polish]
+  health_wellness:
+    food: false
+    beauty: true
+    perishable: false
+    attributes: [gender, volume_ml, skin_type, ingredients, allergens, may_contain_allergens]
+    keywords: [vitamins, vitamin, supplements, wellness, pharmacy]
+  electronics:
+    food: false
+    perishable: false
+    attributes: [brand, model, device_type, warranty_months, power_w, capacity, connectivity, colours]
+    keywords: [phone, phones, smartphone, mobile phone, laptop, headphones, earbuds, speaker, speakers, smart watch, smartwatch, camera, gadget, gadgets, tablet, charger, power bank, air fryer, blender, electronics]
+  home_lifestyle:
+    food: false
+    perishable: false
+    attributes: [material, dimensions, colours, personalization_type]
+    keywords: [home decor, kitchen, mug, mugs, cushion, cushions, lamp, vase, cookware, bedsheet, bedsheets, homeware, wall art, bathware]
+  toys_kids:
+    food: false
+    perishable: false
+    attributes: [age_range, character, size_cm, battery_needed, small_parts_warning]
+    keywords: [toy, toys, teddy, teddy bear, soft toy, plush, doll, dolls, lego, puzzle, board game, remote car]
+  baby_mother:
+    food: false
+    perishable: false
+    attributes: [age_range, character, size_cm, battery_needed, small_parts_warning]
+    keywords: [baby, babies, newborn, infant, diaper, diapers, maternity, toddler, mom to be]
+  books_stationery:
+    food: false
+    perishable: false
+    attributes: [author, language, age_range, format]
+    keywords: [book, books, novel, novels, stationery, diary, diaries, notebook, reading]
+  sports_fitness:
+    food: false
+    perishable: false
+    attributes: [gender, sizes, colours, material]
+    keywords: [sports, fitness, gym, yoga, cricket, football]
+  personalized_gifts:
+    food: false
+    perishable: false
+    attributes: [material, dimensions, colours, personalization_type]
+    keywords: [personalized, personalised, customized, customised, custom, engraved, name printed, photo printed]
+  vouchers:
+    food: false
+    perishable: false
+    attributes: [vendor, value, delivery_method]
+    keywords: [voucher, vouchers, gift voucher, gift card, evoucher, e-voucher]
+  religious:
+    food: false
+    perishable: false
+    attributes: [material, dimensions]
+    keywords: [religious, pooja, puja]
+  pet_care:
+    food: false
+    perishable: false
+    attributes: [ingredients]
+    keywords: [pet food, dog food, cat food, pet toy]
+  automobile:
+    food: false
+    perishable: false
+    attributes: [brand, model]
+    keywords: [car accessories, automobile, car care]
+  other:
+    food: false
+    perishable: false
+    attributes: []
+    keywords: []
+
+# Kapruka category_path prefix → family. Longest matching prefix wins (compared case-insensitively, joined
+# with " > "). Optional hints (occasion, gender, collection, vendor, product_type, age_group) apply too.
+category_rules:
+  - {prefix: "Cakes", family: cakes_bakery}
+  - {prefix: "Chocolates", family: chocolates_sweets}
+  - {prefix: "Chocolates > Chocolate Hampers", family: hampers_combos}
+  - {prefix: "Flowers", family: flowers_plants}
+  - {prefix: "Flowers > Plants", family: flowers_plants, product_type: potted_plant}
+  - {prefix: "Fruitbaskets", family: fruit_veg}
+  - {prefix: "Grocery", family: grocery}
+  - {prefix: "Combogifts", family: hampers_combos}
+  - {prefix: "Combogifts > Teddy And Flower", family: flowers_plants}
+  - {prefix: "Combogifts > Electronic Gifts And Teddy", family: electronics}
+  - {prefix: "Combogifts > Clothing And Fashion", family: clothing}
+  - {prefix: "Combogifts > Kids Combo Gift", family: hampers_combos, age_group: kids}
+  - {prefix: "Giftset", family: hampers_combos}
+  - {prefix: "Giftset > Gift Sets For Her", family: hampers_combos, gender: female}
+  - {prefix: "Giftset > Gift Sets For Him", family: hampers_combos, gender: male}
+  - {prefix: "Giftset > Gift Sets For Dad", family: hampers_combos, gender: male}
+  - {prefix: "Giftset > Gift Sets For Mom", family: hampers_combos, gender: female}
+  - {prefix: "Giftset > Gift Sets For Kids", family: hampers_combos, age_group: kids}
+  - {prefix: "Giftset > Gift Sets For Couples", family: hampers_combos, occasion: anniversary}
+  - {prefix: "Clothing", family: clothing}
+  - {prefix: "Clothing > Womens Clothing", family: clothing, gender: female}
+  - {prefix: "Clothing > Saree", family: clothing, gender: female, product_type: saree}
+  - {prefix: "Clothing > Saree Blouse", family: clothing, gender: female}
+  - {prefix: "Clothing > Mens Clothing", family: clothing, gender: male}
+  - {prefix: "Clothing > Women Activewear", family: clothing, gender: female}
+  - {prefix: "Clothing > Mens Activewear", family: clothing, gender: male}
+  - {prefix: "Clothing > Kids Clothing", family: clothing, age_group: kids}
+  - {prefix: "Fashion", family: fashion_accessories}
+  - {prefix: "Fashion > Ladies Shoes", family: fashion_accessories, gender: female}
+  - {prefix: "Fashion > Gents Shoes", family: fashion_accessories, gender: male}
+  - {prefix: "Fashion > Kids Accessories", family: fashion_accessories, age_group: kids}
+  - {prefix: "Fashion > Kids Shoes", family: fashion_accessories, age_group: kids}
+  - {prefix: "Jewellery", family: jewellery_watches}
+  - {prefix: "Jewellery > Watches", family: jewellery_watches, product_type: watch}
+  - {prefix: "Jewellery > Women`s Jewelry", family: jewellery_watches, gender: female}
+  - {prefix: "Jewellery > Men`s Jewelry", family: jewellery_watches, gender: male}
+  - {prefix: "Jewellery > Kids Fashion Jewelry", family: jewellery_watches, age_group: kids}
+  - {prefix: "Perfumes", family: beauty_fragrance, product_type: perfume}
+  - {prefix: "Perfumes > Men`s Perfumes", family: beauty_fragrance, gender: male, product_type: perfume}
+  - {prefix: "Perfumes > Women`s Perfumes", family: beauty_fragrance, gender: female, product_type: perfume}
+  - {prefix: "Perfumes > Unisex Perfumes", family: beauty_fragrance, product_type: perfume}
+  - {prefix: "Cosmetics", family: beauty_fragrance}
+  - {prefix: "Cosmetics > Men`s Grooming", family: beauty_fragrance, gender: male}
+  - {prefix: "Pharmacy", family: health_wellness}
+  - {prefix: "Electronics", family: electronics}
+  - {prefix: "Electronics > Wearable Technology", family: electronics, product_type: smart_watch}
+  - {prefix: "Electronics > Kitchen Appliances", family: electronics}
+  - {prefix: "Home Lifestyle", family: home_lifestyle}
+  - {prefix: "Home Lifestyle > Plants And Gardening", family: flowers_plants}
+  - {prefix: "Home Lifestyle > Housewarming Gift Sets", family: home_lifestyle, occasion: housewarming}
+  - {prefix: "Toys", family: toys_kids, age_group: kids}
+  - {prefix: "Softtoy", family: toys_kids, product_type: soft_toy}
+  - {prefix: "Baby", family: baby_mother, age_group: baby}
+  - {prefix: "Baby > Maternity Products", family: baby_mother}
+  - {prefix: "Baby > Health And Wellness For Moms", family: baby_mother}
+  - {prefix: "Books", family: books_stationery}
+  - {prefix: "Books > Children`s Book", family: books_stationery, age_group: kids}
+  - {prefix: "Books > Preschool", family: books_stationery, age_group: kids}
+  - {prefix: "Personalized Gifts", family: personalized_gifts}
+  - {prefix: "Customized Gifts", family: personalized_gifts}
+  - {prefix: "Giftvouchers", family: vouchers}
+  - {prefix: "Evoucher", family: vouchers}
+  - {prefix: "Religious Products", family: religious}
+
+# Container top levels: occasion / collection pages, not product types. The container is removed from the
+# path, its hints are applied, and the rest of the path is mapped by category_rules (design §5.2).
+containers:
+  "Gift Products": {collection: gifts}
+  "Teddy Products": {collection: teddy}
+  "Bouquet Products": {collection: bouquet}
+  "Anniversary Products": {occasion: anniversary}
+  "Valentine Products": {occasion: love_and_romance}
+  "Graduation Products": {occasion: graduation}
+  "Birthday+cake Products": {occasion: birthday}
+  "Funeral Products": {occasion: sympathy}
+  "Mom+to+be Products": {occasion: newborn, gender: female}
+  "To+mother Products": {gender: female, relation: mother}
+  "To+father Products": {gender: male, relation: father}
+  "For+him Products": {gender: male}
+  "Kids Products": {age_group: kids}
+  "Childrens+toy Products": {age_group: kids}
+  "Educational Products": {collection: educational}
+  "Pink+roses Products": {colour: pink, flower_type: roses}
+  "Ferrero Products": {collection: ferrero}
+  "Religious Products": {collection: religious}
+
+# Listing-name words (case-insensitive, whole words) → tags. Keys are the normalised tag values.
+listing_words:
+  occasion:
+    birthday: [birthday, birthdays]
+    anniversary: [anniversary, anniversaries]
+    wedding: [wedding, bride to be, bridesmaid, engagement]
+    love_and_romance: [love and romance, valentine, valentines, valentine`s day, valentines day, heart shaped]
+    newborn: [newborn, new born, gender reveal, mom to be, baby shower]
+    get_well: [get well, getwell, get well soon]
+    sympathy: [sympathy, condolence, funeral]
+    congratulations: [congratulation, congratulations]
+    graduation: [graduation]
+    thank_you: [thank you]
+    friendship: [friendship, thinking of you]
+    sorry: [i am sorry]
+    miss_you: [miss you]
+    mothers_day: [mother`s day, mothers day]
+    fathers_day: [father`s day, fathers day]
+    womens_day: [women`s day, womens day]
+    christmas: [christmas, xmas]
+    avurudu: [avurudu, new year]
+    vesak: [vesak]
+    childrens_day: [children`s day, childrens day]
+    teachers_day: [teacher`s day, teachers day]
+    housewarming: [housewarming]
+  colour:
+    red: [red]
+    pink: [pink]
+    white: [white]
+    yellow: [yellow]
+    blue: [blue]
+    purple: [purple]
+    orange: [orange]
+    black: [black]
+  flower_type:
+    roses: [rose, roses]
+    orchids: [orchid, orchids]
+    lilies: [lily, lilies]
+    anthuriums: [anthurium, anthuriums]
+    carnations: [carnation, carnations]
+    tulips: [tulip, tulips]
+    sunflowers: [sunflower, sunflowers]
+    exotic: [exotic flowers]
+  collection:
+    top_sellers: [top sellers, best sellers, bestsellers]
+    same_day: [same day, same day delivery, sameday]
+    on_sale: [on sale, sale, offers, deals]
+    wholesale: [wholesale]
+    seasonal: [seasonal]
+  gender:
+    female: [for her, ladies, women, womens, women`s, girls, for girls, mom, mother]
+    male: [for him, gents, men, mens, men`s, boys, for boys, dad, father]
+  age_group:
+    kids: [kids, kid`s, kid's, children, childrens, children`s]
+    baby: [baby, babies, infant, newborn]
+
+# Vendors: a path element that contains a vendor name (whole words) gives that vendor; longest name wins.
+vendors: [Kapruka, Hilton, Colombo Hilton, Java, Cinnamon Grand, Cinnamon Lakeside, Divine, Bread Talk,
+          Gerard Mendis Chocolatier, Malshan Flora, White Flower Company, Natural Affection, Anods Cocoa,
+          Green Cabin, Waters Edge, Caravan Fresh, T-lounge By Dilmah, Galadari, Amari Colombo,
+          Courtyard By Marriott, Earl`s Regent Hotel, Kingsbury, Nh Collection Colombo, Shangri-la,
+          Mahaweli Reach Kandy, Kandy Myst By Cinnamon, Ramada, Topaz Kandy, Mount Lavinia Hotel, Shirohana,
+          Arthur Jewelry Shop, Stone N String, Mallika Hemachandra, Raja Jewelers, Swarna Mahal, Vogue Jewelers,
+          Tash Gem And Jewelry, Alankara Diamond Jewelry, Ravi Jewelers, Janet, Luvesence]
+
+# product_type → name/category keywords (first match on the name wins, then the category path).
+product_types:
+  gateau: [gateau, gateaux]
+  cheesecake: [cheesecake]
+  cupcakes: [cupcake, cupcakes]
+  loaf_cake: [loaf cake, loaf]
+  sponge_cake: [sponge]
+  chocolate_box: [chocolate box, chocolates box, assorted chocolates, pralines]
+  chocolate_bar: [chocolate bar, bar]
+  bouquet: [bouquet, bunch]
+  flower_basket: [flower basket]
+  flower_box: [flower box, box of roses]
+  potted_plant: [potted, plant, plants]
+  fruit_basket: [fruit basket, fruits basket]
+  hamper: [hamper]
+  gift_set: [gift set, giftset, gift pack]
+  saree: [saree]
+  dress: [dress, frock]
+  shirt: [shirt, t-shirt, tee]
+  handbag: [handbag, bag, tote]
+  shoes: [shoes, sandals, slippers, boots]
+  watch: [watch]
+  smart_watch: [smart watch, smartwatch, smart band, fitness band]
+  necklace: [necklace, pendant, chain]
+  ring: [ring]
+  earrings: [earrings, studs]
+  bracelet: [bracelet, bangle]
+  perfume: [perfume, eau de parfum, eau de toilette, cologne, body spray]
+  skincare: [cream, lotion, serum, moisturizer, moisturiser, face wash, sunscreen]
+  makeup: [lipstick, mascara, eyeshadow, foundation, concealer, makeup]
+  headphones: [headphones, earbuds, earphones, headset]
+  speaker: [speaker]
+  mobile_phone: [smartphone, mobile phone, iphone, galaxy]
+  air_fryer: [air fryer]
+  blender: [blender]
+  mug: [mug]
+  soft_toy: [teddy, plush, soft toy]
+  doll: [doll]
+  building_blocks: [lego, building blocks]
+  book: [book, novel]
+  greeting_card: [card, cards]
+  voucher: [voucher, gift card, evoucher]
+
+# LKR lower bounds (design §5.7): budget < 3,000; mid 3,000–9,999; premium 10,000–24,999; luxury >= 25,000.
+price_bands: {budget: 0, mid: 3000, premium: 10000, luxury: 25000}
+
+# tag_confidence = mean over tagged attributes of the confidence of their source.
+source_confidence: {specs: 0.95, breadcrumb: 0.95, listing: 0.85, name: 0.8, bullets: 0.75, description: 0.7,
+                    qa: 0.7, image: 0.5, rules: 0.75, default: 0.4, not_applicable: 1.0}

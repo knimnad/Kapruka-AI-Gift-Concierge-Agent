@@ -1,0 +1,99 @@
+# Keyword dictionaries for enrichment (CLAUDE.md §7 2a Step 3) and value normalisation (Distill).
+# All matching is case-insensitive and on whole words / phrases.
+
+allergens:
+  nuts: [nut, nuts, almond, almonds, cashew, cashews, walnut, walnuts, peanut, peanuts, pistachio, pistachios,
+         hazelnut, hazelnuts, pecan, pecans, macadamia, praline, pralines, marzipan, nougat, nutella, groundnut,
+         groundnuts, nut oil, almond oil]
+  gluten: [gluten, wheat, flour, cake flour, barley, rye, semolina, biscuit, biscuits, cookie, cookies, wafer, wafers, bread]
+  dairy: [milk, dairy, butter, cream, buttercream, butter cream, whipping cream, whipped cream, cheese, yoghurt,
+          yogurt, curd, ghee, lactose, milk chocolate, condensed milk]
+  eggs: [egg, eggs, mayonnaise, meringue]
+  soy: [soy, soya, soybean, soy lecithin, soya lecithin]
+  sesame: [sesame, tahini, gingelly]
+  seafood: [fish, prawn, prawns, shrimp, crab, lobster, shellfish, cuttlefish, squid]
+
+# A negation phrase in the same source text cancels that allergen ("eggless cake" is not tagged eggs).
+allergen_negations:
+  eggs: [eggless, egg free, egg-free, without eggs, no eggs]
+  nuts: [nut free, nut-free, without nuts, no nuts]
+  gluten: [gluten free, gluten-free]
+  dairy: [dairy free, dairy-free, lactose free, lactose-free]
+
+# "may contain" phrases: the allergen words found inside the phrase go to may_contain_allergens.
+may_contain_patterns:
+  - "may contain(?: traces of)?"
+  - "produced in a (?:facility|factory) (?:that|which) (?:also )?(?:handles|processes)"
+  - "made in a (?:facility|factory) (?:that|which) (?:also )?(?:handles|processes)"
+  - "manufactured on (?:shared )?equipment (?:that|which) (?:also )?(?:handles|processes)"
+
+# Specs keys that hold a real ingredient list (design §5.7: only these make a product "verified").
+ingredient_spec_keys: [Key Ingredients, Ingredients, Ingredient]
+
+ingredient_flags:
+  alcohol: [alcohol, liqueur, brandy, rum, whisky, whiskey, wine, vodka, arrack, beer, champagne]
+  beef: [beef]
+  pork: [pork, bacon, ham, lard]
+  gelatin: [gelatin, gelatine]
+  caffeine: [coffee, espresso, caffeine, mocha]
+
+# Plants and flowers toxic to pets (CLAUDE.md 2a Step 3).
+pet_toxic:
+  lily: [cat]
+  lilies: [cat]
+  sago palm: [cat, dog]
+  aloe: [cat, dog]
+  aloe vera: [cat, dog]
+  tulip: [cat, dog]
+  tulips: [cat, dog]
+  chrysanthemum: [cat, dog]
+  chrysanthemums: [cat, dog]
+  azalea: [cat, dog]
+  daffodil: [cat, dog]
+  daffodils: [cat, dog]
+  peace lily: [cat, dog]
+  oleander: [cat, dog]
+
+colours: [red, pink, white, yellow, blue, purple, orange, black, green, brown, gold, golden, silver, beige,
+          cream, maroon, navy, grey, gray, peach, lavender, violet, multicolour, multicolor, rose gold]
+
+flower_types: [roses, rose, orchids, orchid, lilies, lily, anthuriums, anthurium, carnations, carnation, tulips,
+               tulip, sunflowers, sunflower, gerberas, gerbera, chrysanthemums, chrysanthemum, daisies, daisy,
+               hydrangea, hydrangeas, baby's breath, lotus]
+
+materials: [cotton, silk, linen, rayon, polyester, leather, faux leather, wool, denim, chiffon, satin, gold,
+            silver, sterling silver, stainless steel, steel, plastic, wood, wooden, glass, ceramic, porcelain,
+            brass, copper, bamboo, velvet]
+
+gender_words:
+  female: [for her, ladies, lady, women, womens, women's, women`s, woman, girls, girl, feminine]
+  male: [for him, gents, gent, men, mens, men's, men`s, man, boys, boy, masculine]
+
+# Words that mean a product of a non-food family still contains food (design §5.7: combos, gift sets…).
+food_content_words: [cake, cakes, cupcake, cupcakes, chocolate, chocolates, choco, fruit, fruits, hamper,
+                     hampers, sweets, candy, cookies, biscuits, wine, tea, coffee, snack, snacks, nuts, dried fruits,
+                     confectionery, confectionaries, gummies, ferrero, toffee]
+
+# Canonical value → synonyms (lower case). Used by Distill and enrichment normalisation.
+synonyms:
+  nuts: [nut, nuts, peanut, peanuts, tree nuts, tree nut, groundnut, groundnuts, cashew, cashews, almond, almonds]
+  dairy: [milk, dairy, lactose]
+  eggs: [egg, eggs]
+  gluten: [gluten, wheat]
+  seafood: [seafood, fish, shellfish, prawns, shrimp]
+  sugar_free: [sugar free, sugar-free, no sugar, sugarless]
+  vegetarian: [vegetarian, veg, veggie]
+  vegan: [vegan]
+  halal: [halal]
+  cat: [cat, cats, kitten]
+  dog: [dog, dogs, puppy]
+  diabetic: [diabetic, diabetes, has diabetes]
+  pregnant: [pregnant, expecting]
+  alcohol: [alcohol, liquor, booze]
+
+# Messages that are only small talk: Distill skips them (design §5.6).
+small_talk: [hi, hello, hey, thanks, thank you, thank you so much, thx, ok, okay, cool, great, bye, good morning,
+             good night, good evening, ayubowan, vanakkam]
+
+# Single words too ambiguous to store as a taste fact on their own (CLAUDE.md §6 Distill).
+ambiguous_words: [apple, rose, gold, orange, rock, mint, pearl, coral, jasmine, ruby, amber, olive]

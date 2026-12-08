@@ -6,7 +6,7 @@ else
   PY := .venv/bin/python
 endif
 
-.PHONY: venv install kernel test smoke prompts notebooks check crawl ingest eval api ui
+.PHONY: venv install kernel test smoke prompts notebooks check crawl crawl-status ingest eval api ui
 
 venv:            ## create the project virtualenv
 	python -m venv .venv
@@ -36,6 +36,9 @@ check: test notebooks   ## THE build check: unit tests + all notebooks
 # ---- later phases: each phase replaces its stub ----
 crawl:           ## Phase 1: full crawl (resumable; log in data/crawl_state/crawl.log)
 	$(PY) -m concierge.crawler.run --stage all
+
+crawl-status:    ## Phase 1: how far the crawl is (add ARGS=--watch to refresh every minute)
+	$(PY) scripts/crawl_status.py $(ARGS)
 	@exit 1
 
 ingest:          ## Phase 2

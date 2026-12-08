@@ -180,3 +180,17 @@ def test_unknown_user_gives_empty_result(env):
     recall, st = env()
     res = recall.run("nobody", "cake for my wife", st)
     assert res.recipients == [] and res.recalled_structured == {} and res.recalled_soft == []
+
+
+@pytest.mark.parametrize("use_prefix,kind", [(True, "query"), (False, "passage")])
+def test_recall_query_kind_follows_use_query_prefix(env, use_prefix, kind):
+    kinds: list[str] = []
+    base = DictEmbed()
+
+    def spy(texts, k):
+        kinds.append(k)
+        return base(texts, k)
+    recall, st = env(spy, use_query_prefix=use_prefix)
+    kinds.clear()
+    recall.run("u1", "something with music for my wife", st)
+    assert kinds == [kind]

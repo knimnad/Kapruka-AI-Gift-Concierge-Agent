@@ -97,6 +97,7 @@ class RecallSettings(_Section):
     recall_min_score: float
     recall_load_all_threshold: int
     fact_embed_template: str
+    use_query_prefix: bool = True  # Recall only; catalog/FAQ search always use embeddings.query_prefix
 
 
 class DistillSettings(_Section):

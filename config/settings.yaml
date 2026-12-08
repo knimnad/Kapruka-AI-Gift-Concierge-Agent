@@ -26,10 +26,14 @@ recall:
   st_share: 0.6
   lt_share: 0.4
   token_budget: 2500
-  recall_top_k: 5
-  recall_min_score: 0.35
+  # recall_top_k, recall_min_score, fact_embed_template and use_query_prefix were chosen by the labelled
+  # recall test in notebooks/03_memory.ipynb (Phase 2e, 23 cases): best F1 = topic + value text, no query
+  # prefix, topic-first, k=3, min_score=0.60 (Recall@k 0.91, precision 0.73).
+  recall_top_k: 3
+  recall_min_score: 0.60
   recall_load_all_threshold: 15
-  fact_embed_template: "{value}"   # or "{topic}: {value}"; chosen by the labelled recall test (Phase 2e)
+  fact_embed_template: "{topic}: {value}"
+  use_query_prefix: false        # Recall's message side only; catalog and FAQ search keep embeddings.query_prefix
 distill:
   distill_dup_threshold: 0.90
   min_message_chars: 12

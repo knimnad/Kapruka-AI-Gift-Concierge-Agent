@@ -100,7 +100,7 @@ class Recall:
         self.mapping = get_profile_mapping()
 
     @tracing.observe(name="recall")
-    def run(self, user_id: str, message: str, st: ShortTermMemory) -> RecallResult:
+    def run(self, user_id: str, message: str, st: ShortTermMemory, *, topic_first: bool = True) -> RecallResult:
         cfg = self.settings.recall
         st_budget = int(cfg.token_budget * cfg.st_share)
         lt_budget = int(cfg.token_budget * cfg.lt_share)
@@ -127,7 +127,7 @@ class Recall:
         soft: list[UsedFact] = []
         families = [p.family for p in st.last_shown_products() if p.family]
         for key in recipients:
-            soft += self._taste_facts(user_id, key, profile.recipients[key], message, families)
+            soft += self._taste_facts(user_id, key, profile.recipients[key], message, families, topic_first)
         for fact in soft:
             cost = count_tokens(f"{fact.field}: {fact.value}")
             if used + cost > lt_budget:
@@ -195,13 +195,13 @@ class Recall:
     # ----- taste (soft) -----
 
     def _taste_facts(self, user_id: str, key: str, rec: Recipient, message: str,
-                     last_families: list[str]) -> list[UsedFact]:
+                     last_families: list[str], topic_first: bool = True) -> list[UsedFact]:
         cfg = self.settings.recall
         facts = [(field, f) for field in self.mapping.taste_fields for f in getattr(rec.taste, field)]
         if len(facts) < cfg.recall_load_all_threshold:
             return [UsedFact(recipient=key, field=field, value=f.value, how="all") for field, f in facts]
 
-        topics = detect_topics(message, last_families)
+        topics = detect_topics(message, last_families) if topic_first else set()
         picked = [UsedFact(recipient=key, field=field, value=f.value, how="topic")
                   for field, f in facts if f.topic in topics]
         taken = {(u.field, u.value) for u in picked}
@@ -211,7 +211,7 @@ class Recall:
         cached = [c for c in self.cache.facts_for(user_id, key)
                   if fact_key(user_id, key, c.field, c.text) in rest and c.embedding]
         if cached:
-            query = self.embed_fn([message], "query")[0]
+            query = self.embed_fn([message], "query" if cfg.use_query_prefix else "passage")[0]
             scores = self.cache.matrix(cached) @ np.asarray(query, dtype=np.float32)
             order = np.argsort(-scores)[: cfg.recall_top_k]
             for i in order:

@@ -23,7 +23,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # Notebook tooling is dev-only: it runs and checks the submission notebooks, the agent never imports it.
-dev = ["pytest>=8", "pytest-timeout", "ipykernel", "nbconvert", "nbformat"]
+dev = ["pytest>=8", "pytest-timeout", "ipykernel", "nbconvert", "nbformat", "pandas>=2"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

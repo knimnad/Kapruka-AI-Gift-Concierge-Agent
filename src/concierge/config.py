@@ -76,6 +76,7 @@ class EmbedSettings(_Section):
     batch_size: int
     cache_size: int
     query_prefix: str
+    sparse_model: str = "Qdrant/bm25"   # BM25 sparse vectors (FastEmbed); IDF applied by Qdrant
 
 
 class TracingSettings(_Section):

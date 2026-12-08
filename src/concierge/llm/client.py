@@ -13,6 +13,7 @@ import re
 import threading
 import time
 from collections import OrderedDict
+from pathlib import Path
 from typing import Any, Callable, Literal, TypeVar
 
 import numpy as np
@@ -370,6 +371,11 @@ def clear_embed_cache() -> None:
         _embed_cache.clear()
 
 
+def _l2(vecs: np.ndarray) -> np.ndarray:
+    norms = np.linalg.norm(vecs, axis=1, keepdims=True)
+    return (vecs / np.where(norms == 0, 1.0, norms)).astype(np.float32)
+
+
 def embed(texts: list[str], kind: EmbedKind = "passage") -> np.ndarray:
     """L2-normalised float32 vectors, shape (len(texts), dim). Repeated texts come from an LRU cache."""
     if kind not in ("query", "passage"):
@@ -398,3 +404,96 @@ def embed(texts: list[str], kind: EmbedKind = "passage") -> np.ndarray:
             while len(_embed_cache) > settings.embeddings.cache_size:
                 _embed_cache.popitem(last=False)
     return np.stack([found[k] for k in keys]).astype(np.float32)
+
+
+# ---------------------------------------------------------------------------
+# CLIP image/text embeddings (one shared space, separate from the text model) and BM25 sparse vectors
+# ---------------------------------------------------------------------------
+
+_model_lock = threading.Lock()
+_clip_image_model: Any = None
+_clip_text_model: Any = None
+_sparse_model: Any = None
+_clip_dim: int | None = None
+
+
+def _load_clip_image() -> Any:
+    global _clip_image_model
+    with _model_lock:
+        if _clip_image_model is None:
+            from fastembed import ImageEmbedding
+
+            name = get_settings().env.clip_image_model
+            logger.info("Loading CLIP image model {}", name)
+            _clip_image_model = ImageEmbedding(model_name=name)
+    return _clip_image_model
+
+
+def _load_clip_text() -> Any:
+    global _clip_text_model
+    with _model_lock:
+        if _clip_text_model is None:
+            from fastembed import TextEmbedding
+
+            name = get_settings().env.clip_text_model
+            logger.info("Loading CLIP text model {}", name)
+            _clip_text_model = TextEmbedding(model_name=name)
+    return _clip_text_model
+
+
+def _load_sparse() -> Any:
+    global _sparse_model
+    with _model_lock:
+        if _sparse_model is None:
+            from fastembed import SparseTextEmbedding
+
+            name = get_settings().embeddings.sparse_model
+            logger.info("Loading sparse model {}", name)
+            _sparse_model = SparseTextEmbedding(model_name=name)
+    return _sparse_model
+
+
+def clip_dim() -> int:
+    """Size of the CLIP vectors (512 for ViT-B-32); image and text sides always match."""
+    global _clip_dim
+    if _clip_dim is None:
+        _clip_dim = int(embed_text_for_images(["dimension probe"]).shape[1])
+    return _clip_dim
+
+
+def embed_image(paths: list[Path]) -> np.ndarray:
+    """CLIP vectors for image files, L2-normalised float32, shape (n, clip_dim())."""
+    if not paths:
+        return np.zeros((0, clip_dim()), dtype=np.float32)
+    model = _load_clip_image()
+    batch = get_settings().embeddings.batch_size
+    vecs = np.asarray(list(model.embed([str(p) for p in paths], batch_size=batch)), dtype=np.float32)
+    return _l2(vecs)
+
+
+def embed_text_for_images(texts: list[str]) -> np.ndarray:
+    """CLIP text-encoder vectors, for text-to-image search against `embed_image` vectors."""
+    if not texts:
+        return np.zeros((0, clip_dim()), dtype=np.float32)
+    model = _load_clip_text()
+    vecs = np.asarray(list(model.embed(texts, batch_size=get_settings().embeddings.batch_size)), dtype=np.float32)
+    return _l2(vecs)
+
+
+class SparseVec(BaseModel):
+    indices: list[int]
+    values: list[float]
+
+
+def embed_sparse(texts: list[str], kind: EmbedKind) -> list[SparseVec]:
+    """BM25 sparse vectors. `query` uses the query encoder (no term-frequency weighting), `passage` the document one.
+    The IDF part is applied by Qdrant (`Modifier.IDF` on the collection)."""
+    if kind not in ("query", "passage"):
+        raise ValueError(f"kind must be 'query' or 'passage', got {kind!r}")
+    if not texts:
+        return []
+    model = _load_sparse()
+    raw = model.query_embed(texts) if kind == "query" else model.embed(texts,
+                                                                       batch_size=get_settings().embeddings.batch_size)
+    return [SparseVec(indices=[int(i) for i in r.indices.tolist()], values=[float(v) for v in r.values.tolist()])
+            for r in raw]

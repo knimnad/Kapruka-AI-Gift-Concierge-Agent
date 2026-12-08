@@ -15,6 +15,7 @@ embeddings:
   batch_size: 64
   cache_size: 2048          # in-process LRU for repeated texts
   query_prefix: "Represent this sentence for searching relevant passages: "   # BGE; "" for models without one
+  sparse_model: "Qdrant/bm25"   # BM25 sparse vectors for keyword matching (FastEmbed)
 tracing:
   flush_on_exit: true
   prompt_fetch_timeout_s: 2      # prompt fetch: no SDK retries, short timeout

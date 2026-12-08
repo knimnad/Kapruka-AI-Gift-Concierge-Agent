@@ -16,6 +16,7 @@ dependencies = [
     "tiktoken>=0.7",
     "numpy>=1.26",
     "fastembed>=0.4",
+    "qdrant-client>=1.12,<2",
     "langfuse>=4.14,<5",
     "playwright>=1.45",
     "pillow>=10",
@@ -30,5 +31,5 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["live: needs real API keys"]
+markers = ["live: needs real API keys", "slow: loads real local models (CLIP, BM25); still run by make test"]
 addopts = "-m 'not live'"

@@ -33,6 +33,7 @@ from concierge.llm.client import (
     embed,
     embed_image,
     embed_sparse,
+    embed_text_for_images,
     embedding_dim,
 )
 from concierge.memory.vector_store import CAG, CATALOG, FAQ, MANIFEST_PATH, close_qdrant, get_qdrant
@@ -60,11 +61,13 @@ class Embedders:
     text_model: str
     image_model: str
     sparse_model: str
+    image_text: Callable[[list[str]], np.ndarray] | None = None  # CLIP text encoder (search side)
 
 
 def default_embedders(settings: Settings | None = None) -> Embedders:
     s = settings or get_settings()
-    return Embedders(text=embed, image=embed_image, sparse=embed_sparse, text_dim=embedding_dim(),
+    return Embedders(text=embed, image=embed_image, sparse=embed_sparse, image_text=embed_text_for_images,
+                     text_dim=embedding_dim(),
                      image_dim=clip_dim(), text_model=s.env.embed_model, image_model=s.env.clip_image_model,
                      sparse_model=s.embeddings.sparse_model)
 

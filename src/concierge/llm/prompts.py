@@ -120,3 +120,8 @@ Rules:
 4. Use only the given text. Do not add anything else.
 """,
 ))
+
+# Fixed line the Synthesiser must put next to every product whose page lists no ingredients, when the recipient
+# has allergies (user decision 2026-12-09). The Phase 4 safety check looks for it.
+UNVERIFIED_INGREDIENTS_WARNING = ("I can't guarantee the ingredients of this one: the Kapruka page does not list "
+                                  "them. Please check here before ordering: {url}")

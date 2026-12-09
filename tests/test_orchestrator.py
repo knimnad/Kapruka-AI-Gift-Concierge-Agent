@@ -220,3 +220,47 @@ def test_delivery_date_without_logistics_intent_checks_products(tmp_path):
     assert parts["logistics"].product_calls == 1 and parts["logistics"].calls == 0
     assert [e.step for e in r.events][3:5] == ["catalog", "logistics"]
     orch.close()
+
+
+import contextvars  # noqa: E402
+
+TRACE_CTX = contextvars.ContextVar("trace_ctx", default="none")
+
+
+def test_specialists_and_distill_run_inside_the_turn_context(tmp_path):
+    """Final review I6: LangFuse keeps the current trace in contextvars; worker threads must see it."""
+    seen = {}
+
+    class CtxCatalog(FakeCatalog):
+        def run(self, state):
+            seen["catalog"] = TRACE_CTX.get()
+            return super().run(state)
+
+    class CtxDistiller(FakeDistiller):
+        def run(self, *a):
+            seen["distill"] = TRACE_CTX.get()
+            return super().run(*a)
+
+    orch, _ = make(tmp_path, CAT_LOG, catalog=CtxCatalog(), distiller=CtxDistiller())
+    token = TRACE_CTX.set("turn-1")
+    try:
+        orch.run_turn("u1", "s1", "cake", now=NOW)
+        orch.wait_for_background()
+    finally:
+        TRACE_CTX.reset(token)
+    assert seen == {"catalog": "turn-1", "distill": "turn-1"}
+    orch.close()
+
+
+def test_span_names_match_the_functions():
+    """Final review I6: the catalog weak check must not be traced as `faq_search`."""
+    import ast
+    from concierge.config import PROJECT_ROOT
+    tree = ast.parse((PROJECT_ROOT / "src/concierge/memory/long_term.py").read_text(encoding="utf-8"))
+    names = {}
+    for fn in [n for n in tree.body if isinstance(n, ast.FunctionDef)]:
+        for d in fn.decorator_list:
+            if isinstance(d, ast.Call) and any(k.arg == "name" for k in d.keywords):
+                names[fn.name] = next(k.value.value for k in d.keywords if k.arg == "name")
+    assert names.get("search_faq") == "faq_search"
+    assert names.get("top_text_cosine") != "faq_search"

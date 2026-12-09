@@ -236,7 +236,7 @@ def _check_other_allergens(hits: list[CatalogHit], al: AllergenSplit) -> list[Ca
     return out
 
 
-@tracing.observe(name="faq_search")
+@tracing.observe(name="catalog_cosine")
 def top_text_cosine(search_text: str, constraints: TurnConstraints, *, client: QdrantClient | None = None,
                     emb: Embedders | None = None) -> float | None:
     """Best raw dense `text` cosine among the products that pass the filter (catalog CRAG, design §5.4).
@@ -254,6 +254,7 @@ def top_text_cosine(search_text: str, constraints: TurnConstraints, *, client: Q
     return float(res.points[0].score) if res.points else None
 
 
+@tracing.observe(name="faq_search")
 def search_faq(question: str, k: int = 5, *, client: QdrantClient | None = None,
                emb: Embedders | None = None) -> list[FaqHit]:
     client = client or get_qdrant()

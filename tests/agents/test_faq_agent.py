@@ -115,3 +115,13 @@ def test_save_to_cag_rules():
     assert a.save_to_cag(state(flag=True), Draft(answer="Cakes can be returned within 7 days."), res)
     assert cag.saved[-1][3] == "time_sensitive"
     assert not a.save_to_cag(state(), Draft(answer="Cakes can be returned."), FaqResult(cag_hit=True, sources=[URL]))
+
+
+def test_save_to_cag_refuses_non_answers():
+    """Final review I5: an incomplete, fallback or question answer is never cached."""
+    a = agent(Cag(), Web(), Rag())
+    ok = FaqResult(chunks=[hit(0.9)], sources=[URL])
+    assert not a.save_to_cag(state(), Draft(answer="It may be incomplete."), FaqResult(chunks=[hit(0.9)], sources=[URL], incomplete=True))
+    assert not a.save_to_cag(state(), Draft(answer="Which order do you mean?", asked_question=True), ok)
+    assert not a.save_to_cag(state(), Draft(answer="Returns within 7 days.", from_fallback=True), ok)
+    assert a.save_to_cag(state(), Draft(answer="Returns within 7 days."), ok)

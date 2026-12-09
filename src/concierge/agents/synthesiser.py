@@ -6,6 +6,7 @@ Code after the LLM enforces what must not depend on a prompt: only this turn's p
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable
 
 from loguru import logger
@@ -19,6 +20,9 @@ from concierge.memory.short_term import ShownProduct
 
 PROMPT_NAME = "kapruka-synthesiser-system"
 MAX_PRODUCTS_IN_PROMPT = 8
+_PRICE = re.compile(r"\b(?:lkr|rs\.?|usd)\s*\d|\$\s*\d", re.I)
+NO_SEARCH_ANSWER = ("I haven't searched Kapruka's catalog for this yet. Would you like me to find some gift ideas? "
+                    "Tell me who it is for and your budget.")
 
 
 def _hits(state: AgentState) -> dict[str, CatalogHit]:
@@ -105,6 +109,7 @@ class Synthesiser:
                     {"role": "user", "content": json.dumps(self._inputs(state), ensure_ascii=False, default=str)}]
         try:
             draft = self.chat_json_fn(messages, Draft, name="synthesiser")
+            draft = draft.model_copy(update={"from_fallback": False})  # only code may set it
         except LLMError as exc:
             logger.warning("synthesiser failed, using the plain fallback: {}", exc)
             draft = self.fallback(state)
@@ -112,6 +117,10 @@ class Synthesiser:
 
     def enforce_rules(self, draft: Draft, state: AgentState) -> Draft:
         hits = _hits(state)
+        if not hits and _PRICE.search(draft.answer):
+            # no products were searched this turn, so any price in the text is not from the catalog (CLAUDE.md §1)
+            logger.warning("draft named a price with no products this turn: replaced")
+            return Draft(answer=NO_SEARCH_ANSWER, asked_question=True, from_fallback=True)
         ids = [pid for pid in dict.fromkeys(draft.product_ids) if pid in hits][: self.max_products]
         answer = draft.answer.rstrip()
         for pid in ids:
@@ -119,7 +128,8 @@ class Synthesiser:
             url = h.payload.get("url") or ""
             if _needs_warning(h, state) and url and UNVERIFIED_INGREDIENTS_WARNING.format(url=url) not in answer:
                 answer += f"\n\n{h.payload.get('name') or pid}: " + UNVERIFIED_INGREDIENTS_WARNING.format(url=url)
-        return Draft(answer=answer, product_ids=ids, asked_question=draft.asked_question)
+        return Draft(answer=answer, product_ids=ids, asked_question=draft.asked_question,
+                     from_fallback=draft.from_fallback)
 
     def fallback(self, state: AgentState) -> Draft:
         """A plain answer built by code from the tool results, so the user still gets real data."""
@@ -142,4 +152,4 @@ class Synthesiser:
                 parts.append(state.faq.chunks[0].text[:600] + f"\nSource: {state.faq.chunks[0].url}")
         if not parts:
             parts.append("Sorry, I could not prepare an answer right now. Could you try again?")
-        return Draft(answer="\n\n".join(parts), product_ids=ids)
+        return Draft(answer="\n\n".join(parts), product_ids=ids, from_fallback=True)

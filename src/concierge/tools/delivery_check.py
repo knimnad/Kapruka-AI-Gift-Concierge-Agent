@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 
 from loguru import logger
 
+from concierge import tracing
 from concierge.agents.types import DeliveryResult
 from concierge.config import PROJECT_ROOT
 
@@ -54,6 +55,7 @@ def earliest_date(rule: dict, now: datetime) -> tuple[date, bool]:
     return today + timedelta(days=days), False
 
 
+@tracing.observe(name="delivery_check")
 def delivery_check(district: str | None, *, perishable: bool, target_date: date | None, now: datetime,
                    rules: dict | None = None) -> DeliveryResult:
     rules = load_delivery_rules() if rules is None else rules

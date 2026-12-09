@@ -119,3 +119,27 @@ def test_resolve_recipients_by_alias_then_recall():
     assert resolve_recipients(route("kamala"), RecallResult(), p) == ["mother"]
     assert resolve_recipients(route("sister"), RecallResult(), p) == []
     assert resolve_recipients(route(None), rec, None) == []
+
+
+def test_router_allergy_is_strict_unless_profile_says_mild():
+    """Final review I1: an allergy stated in the message has no severity, so may-contain is excluded too."""
+    from concierge.memory.long_term import build_filter
+    p = profile(wife={"safety": {"allergies": [F("eggs", severity="mild")]}})
+    c = build(p, "sister", recalled=[], constraints={"exclude_allergens": ["nuts"]})
+    assert c.exclude_allergens_strict == ["nuts"]
+    f = build_filter(c)
+    assert any(getattr(x, "key", None) == "may_contain_allergens" for x in f.must_not)
+    c2 = build(p, constraints={"exclude_allergens": ["eggs"]})
+    assert "eggs" not in c2.exclude_allergens_strict  # the profile says mild
+
+
+def test_unknown_router_recipient_ignores_previous_turn_recipient():
+    """Final review I4: "now a gift for my brother" after a turn about the wife."""
+    p = profile(wife={"gender": "female", "safety": {"allergies": [F("nuts", severity="severe")]},
+                      "fit": {"disliked_colours": [F("black")], "budget_lkr": {"default": {"max": 9000}}}})
+    c = build_constraints(route("brother"), RecallResult(recipients=["wife"]), p, message="now a gift for my brother")
+    assert c.gender is None and c.budget_max_lkr is None and c.exclude_colours == [] and c.exclude_allergens == []
+    assert resolve_recipients(route("brother"), RecallResult(recipients=["wife"]), p, message="now a gift for my brother") == []
+    # a recipient named in the message itself still counts
+    both = build_constraints(route("brother"), RecallResult(recipients=["wife"]), p, message="for my brother and my wife")
+    assert both.exclude_allergens == ["nuts"]

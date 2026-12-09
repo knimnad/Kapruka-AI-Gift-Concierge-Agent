@@ -8,8 +8,9 @@ from __future__ import annotations
 
 from datetime import date
 
-from concierge.ingest.rules_config import get_profile_mapping
-from concierge.memory.recall import RecallResult
+from concierge import tracing
+from concierge.ingest.rules_config import get_profile_mapping, get_tag_rules, normalise
+from concierge.memory.recall import RecallResult, match_recipients
 from concierge.memory.semantic import Recipient, UserProfile
 from concierge.state import RouteDecision, TurnConstraints
 
@@ -31,16 +32,25 @@ def _find_key(name: str, profile: UserProfile) -> str | None:
     return None
 
 
-def resolve_recipients(route: RouteDecision, recall: RecallResult, profile: UserProfile | None) -> list[str]:
-    """Router's recipient (through keys, relations, names, aliases) first, then Recall's matches. Unknown names dropped."""
+def resolve_recipients(route: RouteDecision, recall: RecallResult, profile: UserProfile | None,
+                       message: str | None = None) -> list[str]:
+    """Router's recipient (through keys, relations, names, aliases) first, then Recall's matches. Unknown names dropped.
+
+    When the router names someone who is not in the profile ("my brother"), Recall's fallback to the previous
+    turn's recipient does not apply: only recipients named in this message itself are kept (final review I4).
+    """
     if profile is None:
         return []
     out: list[str] = []
+    others = [k for k in recall.recipients if k in profile.recipients]
     if route.params.recipient:
         key = _find_key(route.params.recipient, profile)
         if key:
             out.append(key)
-    out.extend(k for k in recall.recipients if k in profile.recipients and k not in out)
+        elif message is not None:
+            named = set(match_recipients(message, profile))
+            others = [k for k in others if k in named]
+    out.extend(k for k in others if k not in out)
     return out
 
 
@@ -108,12 +118,26 @@ def _apply_fit(c: TurnConstraints, rec: Recipient, occasion: str | None) -> None
     # sizes: critic-only after the alignment (profile_mapping.yaml), so never a filter here
 
 
-def build_constraints(route: RouteDecision, recall: RecallResult, profile: UserProfile | None) -> TurnConstraints:
+def _strict_message_allergies(c: TurnConstraints, stated: list[str], recipients: list[Recipient]) -> None:
+    """An allergy stated in the message has no severity, so it counts as strict (may-contain excluded too), unless
+    the profile records that allergen as mild for these recipients (CLAUDE.md 2d table; final review I1)."""
+    rules = get_tag_rules()
+    mild = {normalise(f.value, rules) for r in recipients for f in r.safety.allergies if f.severity == "mild"}
+    for a in stated:
+        if normalise(a, rules) not in mild:
+            _add(c.exclude_allergens_strict, a)
+
+
+@tracing.observe(name="build_constraints")
+def build_constraints(route: RouteDecision, recall: RecallResult, profile: UserProfile | None,
+                      message: str | None = None) -> TurnConstraints:
     c = route.params.constraints.model_copy(deep=True)
-    keys = resolve_recipients(route, recall, profile)
-    if not keys or profile is None:
+    stated = list(c.exclude_allergens)
+    keys = resolve_recipients(route, recall, profile, message)
+    recipients = [profile.recipients[k] for k in keys] if profile is not None else []
+    _strict_message_allergies(c, stated, recipients)
+    if not recipients:
         return c
-    recipients = [profile.recipients[k] for k in keys]
     for rec in recipients:
         _apply_safety(c, rec)
     ages = [a for a in (_age_group(r) for r in recipients) if a]

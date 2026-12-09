@@ -68,6 +68,9 @@ class FaqAgent:
         """Cache the reviewed answer only when every CAG rule holds (CLAUDE.md §6 "Save to CAG")."""
         if result.cag_hit or state.route is None:
             return False
+        if result.incomplete or draft.asked_question or draft.from_fallback:
+            logger.info("not cached: an incomplete, fallback or question answer")
+            return False
         terms: list[str] = []
         if state.profile is not None:
             for key, rec in state.profile.recipients.items():

@@ -81,6 +81,7 @@ class Draft(BaseModel):
     answer: str
     product_ids: list[str] = []
     asked_question: bool = False
+    from_fallback: bool = False   # set by code when the synthesiser LLM failed; never cached (final review I5)
 
 
 class ReflectResult(BaseModel):

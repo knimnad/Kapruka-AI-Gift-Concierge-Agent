@@ -30,6 +30,16 @@ RECENT_TURNS = 4
 _TOKEN = re.compile(r"[a-z0-9]+(?:-free)?|[,&]")
 _TRIGGERS = {"no", "without", "avoid", "not"}
 _JOINERS = {"and", "or", ",", "&"}
+_FILLERS = {"any", "more", "added", "containing", "contain", "contains", "has", "have", "with", "the", "traces", "of"}
+
+
+def _allergen_at(tokens: list[str], i: int, rules) -> tuple[str, int]:
+    """(the word(s) at position i, how many tokens): two-word allergens first ("tree nuts", "sea food")."""
+    if i + 1 < len(tokens):
+        for joined in (f"{tokens[i]} {tokens[i + 1]}", f"{tokens[i]}{tokens[i + 1]}"):
+            if normalise(joined, rules) in rules.allergens:
+                return joined, 2
+    return tokens[i], 1
 
 
 def clean_search_text(text: str) -> tuple[str, list[str]]:
@@ -65,13 +75,19 @@ def clean_search_text(text: str) -> tuple[str, list[str]]:
             i += 1
             continue
         i = start
-        if i < len(tokens):
-            removed.append(tokens[i])
+        while i < len(tokens) and tokens[i] in _FILLERS:  # "no more nuts", "not containing nuts"
             i += 1
+        if i < len(tokens):
+            word, used = _allergen_at(tokens, i, rules)
+            removed.append(word)
+            i += used
         # "without peanuts or dairy": keep consuming while the next word is another allergen
-        while i + 1 < len(tokens) and tokens[i] in _JOINERS and normalise(tokens[i + 1], rules) in rules.allergens:
-            removed.append(tokens[i + 1])
-            i += 2
+        while i + 1 < len(tokens) and tokens[i] in _JOINERS:
+            word, used = _allergen_at(tokens, i + 1, rules)
+            if normalise(word, rules) not in rules.allergens:
+                break
+            removed.append(word)
+            i += 1 + used
     while out and out[-1] in _JOINERS:
         out.pop()
     allergens = [a for a in dict.fromkeys(normalise(w, rules) for w in removed) if a in rules.allergens]

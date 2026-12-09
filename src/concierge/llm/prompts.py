@@ -141,7 +141,7 @@ FAQ_REWRITE = register(Prompt(
 
 ROUTER_SYSTEM = register(Prompt(
     name="kapruka-router-system",
-    version=1,
+    version=2,
     text=(
         "You are the router of the Kapruka Gift-Concierge (kapruka.com, a Sri Lankan online gift shop; prices in "
         "LKR; delivery to the 25 districts of Sri Lanka). You do NOT answer the user. You decide which specialists "
@@ -153,7 +153,8 @@ ROUTER_SYSTEM = register(Prompt(
         "holidays, contact. \"what's your return policy?\", \"can I pay cash on delivery?\".\n"
         "- logistics_check: can something be delivered to a district by a date. \"can a cake reach Jaffna by tomorrow?\".\n"
         "- preference_update: the user only tells us something about a recipient. \"my mother moved to Galle\", "
-        "\"amma doesn't like roses any more\". No search.\n"
+        "\"amma doesn't like roses any more\". No search. Only when the message gives a fact and asks for nothing: "
+        "\"now a gift for my brother\" or \"something for my son\" is catalog_search, not preference_update.\n"
         "- direct: greetings, thanks, chit-chat, or questions answered from memory alone (\"what did I send my "
         "mother last time?\"). \"thanks!\" -> direct.\n"
         "Multi-intent example: \"find a cake for my wife, and can I pay cash on delivery?\" -> [catalog_search, faq]. "

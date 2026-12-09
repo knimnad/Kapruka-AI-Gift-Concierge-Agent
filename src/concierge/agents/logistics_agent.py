@@ -1,19 +1,17 @@
 """Logistics agent: runs delivery_check for the turn's district and, when products were found, for each product."""
 from __future__ import annotations
 
+from concierge.agents.constraints import resolve_recipients
 from concierge.agents.types import AgentState, DeliveryResult, LogisticsResult
 from concierge.memory.long_term import CatalogHit
+from concierge.memory.recall import RecallResult
 from concierge.tools.delivery_check import delivery_check, load_delivery_rules
 
 
 def _recipient_district(state: AgentState) -> str | None:
-    if state.profile is None:
+    if state.profile is None or state.route is None:
         return None
-    keys: list[str] = []
-    if state.route and state.route.params.recipient:
-        keys.append(state.route.params.recipient)
-    if state.recall:
-        keys.extend(state.recall.recipients)
+    keys = resolve_recipients(state.route, state.recall or RecallResult(), state.profile, state.message)
     for key in keys:
         rec = state.profile.recipients.get(key)
         if rec and rec.logistics.district:

@@ -31,7 +31,6 @@ def strip_brand(question: str) -> str:
     return text if re.search(r"\w", text) else question
 
 
-@tracing.observe(name="faq_search")
 def faq_rag(question: str, k: int, search_fn: Callable[..., list[FaqHit]] = search_faq) -> list[FaqHit]:
     try:
         return search_fn(strip_brand(question), k)

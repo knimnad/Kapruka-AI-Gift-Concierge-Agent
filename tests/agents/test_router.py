@@ -87,3 +87,13 @@ def test_memory_brief_has_profile_facts():
         "past_gifts": [{"product_id": "f1", "name": "Rose Basket", "occasion": "birthday", "date": "2025-12-01"}]}}})
     brief = memory_brief(RecallResult(recipients=["mother"]), profile, [])
     assert "amma" in brief and "nuts" in brief and "Rose Basket" in brief
+
+
+def test_clean_search_text_two_word_allergens_and_fillers():
+    """Final review I3: never turn a negation into a positive search word."""
+    for text, allergen in [("cake that has no tree nuts", "nuts"), ("cake allergic to tree nuts", "nuts"),
+                           ("cake with no more nuts", "nuts"), ("cake not containing nuts", "nuts"),
+                           ("avoid sea food hamper", "seafood"), ("chocolates without any peanuts", "nuts")]:
+        cleaned, removed = clean_search_text(text)
+        assert removed == [allergen], (text, removed)
+        assert not set(cleaned.split()) & {"nuts", "nut", "peanuts", "tree", "sea", "food"}, (text, cleaned)

@@ -13,6 +13,7 @@ v4 API used: `langfuse.observe`, `langfuse.get_client`, `langfuse.propagate_attr
 from __future__ import annotations
 
 import contextlib
+import contextvars
 import time
 from typing import Any, Callable, Iterator, Literal, TypeVar
 
@@ -122,6 +123,13 @@ def update_generation(
         )
     except Exception as err:
         _warn_once("update_generation", err)
+
+
+def submit_in_context(pool: Any, fn: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
+    """`pool.submit` that runs `fn` in a copy of the caller's context, so spans made in a worker thread nest
+    under the current turn's trace (LangFuse / OpenTelemetry keep the current span in contextvars)."""
+    ctx = contextvars.copy_context()
+    return pool.submit(ctx.run, fn, *args, **kwargs)
 
 
 def score_trace(name: str, value: float) -> None:

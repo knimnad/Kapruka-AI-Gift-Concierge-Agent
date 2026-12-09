@@ -102,3 +102,15 @@ def test_direct_agent_lists_past_gifts():
                     recall=RecallResult(recipients=["mother"]))
     note = DirectAgent().run(st).note
     assert "Rose Basket" in note and "2025-12-01" in note
+
+
+def test_no_prices_when_no_products_were_searched():
+    """Live check after the final review: with no catalog results this turn, the LLM listed earlier products with a
+    made-up price. Code replaces such an answer (CLAUDE.md §1: never invent a price)."""
+    st = AgentState(user_id="u", session_id="s", message="now a gift for my brother", now=NOW,
+                    route=RouteDecision.model_validate({"intents": ["preference_update"], "confidence": 0.9}))
+    s = Synthesiser(chat_json_fn=Fake(None))
+    d = s.enforce_rules(Draft(answer="1. Simple Joy Chocolate Cake 1KG - LKR 3,490.", product_ids=[]), st)
+    assert "LKR" not in d.answer and "3,490" not in d.answer and d.asked_question
+    ok = s.enforce_rules(Draft(answer="Last time you sent her the Rose Basket."), st)
+    assert ok.answer == "Last time you sent her the Rose Basket."

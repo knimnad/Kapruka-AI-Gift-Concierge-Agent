@@ -49,3 +49,15 @@ def test_per_product_checks_keyed_by_id():
     assert set(out) == {"cake1", "toy1"}
     assert not out["cake1"].feasible and out["toy1"].feasible
     assert out["toy1"].earliest_date == date(2026, 12, 12)
+
+
+def test_unknown_router_recipient_does_not_use_previous_recipient_district():
+    """Final review I4: "a gift for my brother" after a turn about the wife → not the wife's district."""
+    s = _state({"recipient": "brother"}, ["wife"])
+    s = s.model_copy(update={"message": "now a gift for my brother"})
+    assert LogisticsAgent(RULES).run(s).general.district == "Kalutara"  # the sender's district
+
+
+def test_router_alias_resolves_recipient_district():
+    s = _state({"recipient": "Wife"}, [])
+    assert LogisticsAgent(RULES).run(s).general.district == "Jaffna"

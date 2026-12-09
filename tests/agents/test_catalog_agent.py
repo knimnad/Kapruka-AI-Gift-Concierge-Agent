@@ -107,3 +107,17 @@ def test_catalog_path_never_imports_web_search():
         names = [n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)] + \
                 [a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names]
         assert not any("web_search" in (m or "") or "tavily" in (m or "") for m in names), rel
+
+
+def test_past_gift_with_untagged_allergen_is_unsafe():
+    """Final review I2: an allergy the tags do not cover ("strawberry") must also block last year's gift."""
+    CATALOG["straw1"] = {"id": "straw1", "name": "Strawberry Gateau", "product_type": "cake", "allergens": ["gluten"],
+                         "availability": "in_stock", "price_lkr": 5000, "ingredients_verified": True,
+                         "contains_food": True, "tag_source": {"allergens": "rules"}}
+    try:
+        s = Search()
+        r = agent(s).run(state("straw1", {"exclude_allergens": ["strawberry"]}))
+        assert r.past_gift.status == "unsafe" and "strawberry" in r.past_gift.detail
+        assert all(h.id != "straw1" for h in r.hits)
+    finally:
+        del CATALOG["straw1"]

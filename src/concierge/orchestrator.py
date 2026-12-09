@@ -154,7 +154,7 @@ class Orchestrator:
         tracing.score_trace("router_confidence", route.confidence)
 
         t0 = time.perf_counter()
-        constraints = build_constraints(route, recall, profile)
+        constraints = build_constraints(route, recall, profile, message)
         steps.add("constraints", "ok", _constraints_summary(constraints), t0)
         state = AgentState(user_id=user_id, session_id=session_id, message=message, now=now, recall=recall,
                            profile=profile, route=route, constraints=constraints)
@@ -178,7 +178,7 @@ class Orchestrator:
                 logger.error("CAG save failed: {}", exc)
 
         shown = shown_products(draft, state)
-        recipients = resolve_recipients(route, recall, profile) or recall.recipients
+        recipients = resolve_recipients(route, recall, profile, message) if route.params.recipient else recall.recipients
         t0 = time.perf_counter()
         try:
             st.add_turn(Turn(user=message, assistant=draft.answer, recipients=recipients, shown_products=shown, at=now))
@@ -190,13 +190,14 @@ class Orchestrator:
         self._scores(state)
         events = list(steps.events)  # the answer's events; Distill reports later through on_event only
         if self.settings.orchestrator.distill_in_background:
-            self._pending[session_id] = self._bg.submit(self._distill, user_id, message, draft.answer, shown,
+            self._pending[session_id] = tracing.submit_in_context(self._bg, self._distill, user_id, message, draft.answer, shown,
                                                         list(route.intents), recipients, steps)
         else:
             self._distill(user_id, message, draft.answer, shown, list(route.intents), recipients, steps)
         return TurnResult(answer=draft.answer, products=shown, route=route, constraints=constraints,
                           events=events)
 
+    @tracing.observe(name="dispatch")
     def _dispatch(self, state: AgentState, intents: set[str], both_free: bool, steps: _Steps) -> None:
         want_catalog = "catalog_search" in intents
         want_faq = "faq" in intents
@@ -207,12 +208,12 @@ class Orchestrator:
         jobs: dict[str, Future] = {}
         t0 = time.perf_counter()
         if want_catalog:
-            jobs["catalog"] = self._pool.submit(self.catalog.run, state)
+            jobs["catalog"] = tracing.submit_in_context(self._pool, self.catalog.run, state)
         if want_faq:
             allow = not both_free
-            jobs["faq"] = self._pool.submit(self.faq.run, state, allow_cag=allow, allow_web=allow)
+            jobs["faq"] = tracing.submit_in_context(self._pool, self.faq.run, state, allow_cag=allow, allow_web=allow)
         if want_logistics:
-            jobs["logistics"] = self._pool.submit(self.logistics.run, state)
+            jobs["logistics"] = tracing.submit_in_context(self._pool, self.logistics.run, state)
         for name in ("catalog", "faq", "logistics"):
             if name not in jobs:
                 continue

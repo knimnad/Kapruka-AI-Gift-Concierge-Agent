@@ -1,0 +1,42 @@
+{
+  "note": "Labelled queries for the CRAG weak thresholds (Phase 3 design §5.4). answerable = the crawled catalog / FAQ pages can answer it. Measured in notebooks/04_orchestration_and_reflection.ipynb.",
+  "catalog": [
+    {"q": "chocolate birthday cake", "label": "answerable"},
+    {"q": "red roses bouquet", "label": "answerable"},
+    {"q": "fruit basket for my mother", "label": "answerable"},
+    {"q": "teddy bear soft toy", "label": "answerable"},
+    {"q": "men's wrist watch", "label": "answerable"},
+    {"q": "perfume for women", "label": "answerable"},
+    {"q": "Hilton cake", "label": "answerable"},
+    {"q": "anniversary flowers", "label": "answerable"},
+    {"q": "chocolate gift box", "label": "answerable"},
+    {"q": "saree for my mother", "label": "answerable"},
+    {"q": "gift hamper with tea", "label": "answerable"},
+    {"q": "Sinhala story book for kids", "label": "answerable"},
+    {"q": "PlayStation 5 console", "label": "not_answerable"},
+    {"q": "second hand car tyres", "label": "not_answerable"},
+    {"q": "life insurance policy", "label": "not_answerable"},
+    {"q": "airline ticket to Dubai", "label": "not_answerable"},
+    {"q": "puppy for adoption", "label": "not_answerable"},
+    {"q": "land for sale in Kandy", "label": "not_answerable"},
+    {"q": "car rental with driver", "label": "not_answerable"},
+    {"q": "mobile phone reload card", "label": "not_answerable"}
+  ],
+  "faq": [
+    {"q": "can I pay cash on delivery", "label": "answerable"},
+    {"q": "what is your refund policy", "label": "answerable"},
+    {"q": "how do I track my order", "label": "answerable"},
+    {"q": "do you deliver outside Colombo", "label": "answerable"},
+    {"q": "how can I contact Kapruka customer service", "label": "answerable"},
+    {"q": "can I order a cake for same day delivery", "label": "answerable"},
+    {"q": "which credit cards do you accept", "label": "answerable"},
+    {"q": "can I add a message card to my gift", "label": "answerable"},
+    {"q": "do you deliver to the Maldives by drone", "label": "not_answerable"},
+    {"q": "what is the CEO's salary", "label": "not_answerable"},
+    {"q": "can I pay with Bitcoin", "label": "not_answerable"},
+    {"q": "do you offer a student loan", "label": "not_answerable"},
+    {"q": "is your office open on Mars", "label": "not_answerable"},
+    {"q": "what is the weather in Galle today", "label": "not_answerable"},
+    {"q": "how many employees does Kapruka have in Japan", "label": "not_answerable"}
+  ]
+}

@@ -230,11 +230,16 @@ class Orchestrator:
         # delivery per product when the user asked about delivery or gave a date
         params = state.route.params if state.route else None
         if state.catalog and state.catalog.hits and (want_logistics or (params and params.delivery_date)):
+            t0 = time.perf_counter()
             try:
                 per = self.logistics.check_products(state, state.catalog.hits[:MAX_DELIVERY_CHECKS])
                 state.logistics = (state.logistics or LogisticsResult()).model_copy(update={"per_product": per})
+                if not want_logistics:  # the general check already sent its own event
+                    ok = sum(1 for d in per.values() if d.feasible)
+                    steps.add("logistics", "ok", f"{ok}/{len(per)} product(s) can arrive in time", t0)
             except Exception as exc:
                 logger.error("per-product delivery check failed: {}", exc)
+                steps.add("logistics", "error", "delivery check unavailable", t0)
 
     def _scores(self, state: AgentState) -> None:
         if state.faq is not None:

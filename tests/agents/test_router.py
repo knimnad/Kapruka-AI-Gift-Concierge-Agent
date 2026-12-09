@@ -76,6 +76,7 @@ def test_prompt_has_today_and_earlier_allergy():
     _, fake = run({"intents": ["catalog_search"], "confidence": 0.9}, turns=turns)
     text = "\n".join(m["content"] for m in fake.messages)
     assert "2026-12-09" in text and "Wednesday" in text
+    assert '"Sunday": "2026-12-13"' in text  # the next 7 days, so "this Sunday" is a lookup, not arithmetic
     assert "allergic to sesame" in text and "Choco Cake" in text
 
 

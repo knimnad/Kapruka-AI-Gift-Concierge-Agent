@@ -51,12 +51,12 @@ catalog_search:
   branches: {text: true, image: true, sparse: true}
   result_cache_ttl_s: 600
 crag:
-  catalog_min_score: 0.30
+  catalog_min_score: 0.68   # best text cosine (bge-small); calibrated in notebook 04 on eval/crag_calibration.json
   catalog_min_results: 3
   catalog_retry_k: 15
   catalog_relax_steps: [budget, category, colours]   # order of soft relaxations (safety is never relaxed)
   budget_relax_pct: 20
-  faq_min_score: 0.55
+  faq_min_score: 0.70       # top FAQ chunk cosine; calibrated in notebook 04 (groups overlap: leans to "weak")
   faq_retry_k: 10
 cag:
   threshold: 0.90

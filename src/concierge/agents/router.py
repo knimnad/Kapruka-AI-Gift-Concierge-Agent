@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from loguru import logger
@@ -128,8 +128,10 @@ class Router:
     def run(self, message: str, recall: RecallResult, profile: UserProfile | None, turns: list[Turn],
             now: datetime) -> RouteDecision:
         local = now.replace(tzinfo=COLOMBO) if now.tzinfo is None else now.astimezone(COLOMBO)
+        days = {(local.date() + timedelta(days=i)).strftime("%A"): (local.date() + timedelta(days=i)).isoformat()
+                for i in range(1, 8)}
         body = json.dumps({"today": local.date().isoformat(), "weekday": local.strftime("%A"),
-                           "time": local.strftime("%H:%M"), "message": message}, ensure_ascii=False)
+                           "time": local.strftime("%H:%M"), "next_7_days": days, "message": message}, ensure_ascii=False)
         messages = [{"role": "system", "content": get_prompt_text(PROMPT_NAME)},
                     {"role": "user", "content": f"{body}\nMEMORY: {memory_brief(recall, profile, turns)}"}]
         try:

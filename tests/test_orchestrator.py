@@ -211,3 +211,12 @@ def test_second_turn_waits_for_slow_distill(tmp_path):
 def test_reflect_slot_passes():
     r = reflect(None, Draft(answer="x"))
     assert r.passed and r.violations == []
+
+
+def test_delivery_date_without_logistics_intent_checks_products(tmp_path):
+    decision = {"intents": ["catalog_search"], "confidence": 0.9, "params": {"delivery_date": "2026-12-13"}}
+    orch, parts = make(tmp_path, decision)
+    r = orch.run_turn("u1", "s1", "a cake for Sunday", now=NOW)
+    assert parts["logistics"].product_calls == 1 and parts["logistics"].calls == 0
+    assert [e.step for e in r.events][3:5] == ["catalog", "logistics"]
+    orch.close()

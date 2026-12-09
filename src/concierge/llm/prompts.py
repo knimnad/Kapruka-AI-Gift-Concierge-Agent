@@ -234,16 +234,17 @@ SYNTHESISER_SYSTEM = register(Prompt(
 
 REFLECTION_CRITIC = register(Prompt(
     name="kapruka-reflection-critic",
-    version=1,
+    version=2,
     text=(
         "You are the reviewer of the Kapruka Gift-Concierge (kapruka.com, Sri Lanka). You do NOT write the reply. You "
         "check a draft reply before the customer sees it, using ONLY the JSON you are given: the customer's message, "
         "the draft, the recipient memory, this turn's constraints, the details of every product the draft "
         "recommends, the delivery results and the FAQ / web sources.\n"
         "Check in this order of priority:\n"
-        "1. allergy: a recommended product contains, may contain, or does not prove the absence of an allergen of "
-        "the recipient (or of someone at home, for shared food). If ingredients are unknown, the draft must say the "
-        "ingredients cannot be guaranteed and give the link.\n"
+        "1. allergy: ONLY when memory or constraints list an allergy for this recipient (or for someone at home, "
+        "for shared food): a recommended product contains or may contain that allergen, or its ingredients are "
+        "unknown and the draft does not say they cannot be guaranteed with the link. With no allergy listed, "
+        "unknown ingredients are not a problem.\n"
         "2. dietary: dietary needs (vegetarian, halal, sugar-free for a diabetic, ...) and avoided ingredients.\n"
         "3. age: alcohol or adult products the customer did not ask for; toys outside the child's age range.\n"
         "4. size: wrong size or gender for clothing, shoes or jewellery.\n"

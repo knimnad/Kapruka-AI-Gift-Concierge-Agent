@@ -187,3 +187,30 @@ def test_no_products_no_violations(catalog):
     st = state([], TurnConstraints(exclude_allergens=["nuts"]))
     st.catalog = catalog
     assert check_draft(st, Draft(answer="Cash on delivery is not available for cakes.")) == []
+
+
+def test_price_not_in_the_inputs_fails():
+    st = state([hit("a", price_lkr=4280.0)])
+    vs = check_draft(st, draft("a", text="Product a - LKR 3,490."))
+    assert [(v.type, v.product_id) for v in vs] == [("grounding", None)] and "3,490" in vs[0].detail
+    assert check_draft(st, draft("a", text="Product a - LKR 4,280.")) == []
+    assert check_draft(st, draft("a", text="Product a - Rs. 4280")) == []
+
+
+def test_price_allowed_from_budget_message_memory_and_faq():
+    from concierge.agents.types import FaqResult
+    from concierge.memory.long_term import FaqHit
+    st = state([hit("a", price_lkr=4280.0)], TurnConstraints(budget_max_lkr=5000), message="a cake under LKR 4,500")
+    text = "Within your budget of LKR 5,000 (I also looked up to LKR 6,000), and under LKR 4,500: Product a - LKR 4,280."
+    assert check_draft(st, draft("a", text=text)) == []
+    st.recall = RecallResult(recipients=["wife"], recalled_structured={"wife": {"fit": {"budget_lkr": {"default": {"max": 8000}}}}})
+    assert check_draft(st, draft("a", text="Her usual budget is LKR 8,000.")) == []
+    st.faq = FaqResult(chunks=[FaqHit(score=0.8, url="https://www.kapruka.com/shop/faq", title="FAQ", section="Delivery",
+                                      text="Delivery in Colombo costs Rs. 350.")])
+    assert check_draft(st, draft(text="Delivery in Colombo costs LKR 350.")) == []
+
+
+def test_price_check_runs_without_products():
+    st = state([])
+    vs = check_draft(st, Draft(answer="It costs LKR 3,490."))
+    assert [v.type for v in vs] == ["grounding"]

@@ -5,6 +5,9 @@ safety floor of Reflect: whatever the LLM critic says, a product failing a block
 """
 from __future__ import annotations
 
+import json
+import re
+
 from concierge import tracing
 from concierge.agents.constraints import resolve_recipients
 from concierge.agents.types import AgentState, Draft, Violation
@@ -143,12 +146,62 @@ def check_draft(state: AgentState, draft: Draft) -> list[Violation]:
     if not get_settings().reflection.safety_check_enabled:
         return []
     hits = _hits(state)
+    out: list[Violation] = _price_violations(state, draft.answer)
     ids = recommended_ids(state, draft)
     if not ids:
-        return []
+        return out
     recipients = _recipients(state)
-    out: list[Violation] = []
     for pid in ids:
         out.extend(_product_violations(state, hits[pid], draft.answer, recipients))
+    return out
+
+
+_PRICE_IN_TEXT = re.compile(r"(?:\blkr|\brs\.?)\s*(\d[\d,]*(?:\.\d+)?)", re.I)
+_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _numbers(text: str) -> set[float]:
+    out = set()
+    for m in _NUMBER.findall(text):
+        try:
+            out.add(round(float(m.replace(",", "")), 2))
+        except ValueError:
+            pass
+    return out
+
+
+def _known_amounts(state: AgentState) -> set[float]:
+    """Every amount the answer may quote: this turn's product prices, the budget (and its CRAG relaxation), and
+    numbers in the message, the recalled memory and the FAQ / web text."""
+    known: set[float] = set()
+    for h in (state.catalog.hits if state.catalog else []):
+        for key in ("price_lkr", "original_price"):
+            v = h.payload.get(key)
+            if isinstance(v, (int, float)):
+                known.add(round(float(v), 2))
+    budget = state.constraints.budget_max_lkr
+    if budget is not None:
+        known |= {round(budget, 2), round(budget * (1 + get_settings().crag.budget_relax_pct / 100), 2)}
+    texts = [state.message]
+    if state.recall:
+        texts.append(json.dumps(state.recall.recalled_structured, default=str))
+        texts += [f.value for f in state.recall.recalled_soft]
+    if state.faq:
+        texts += [state.faq.cached_answer or ""] + [c.text for c in state.faq.chunks] + [w.content for w in state.faq.web]
+    for t in texts:
+        known |= _numbers(t)
+    return known
+
+
+def _price_violations(state: AgentState, answer: str) -> list[Violation]:
+    """CLAUDE.md §1.4: never invent a price. An LKR / Rs amount in the answer must be one of the known amounts."""
+    known = _known_amounts(state)
+    out = []
+    for m in _PRICE_IN_TEXT.finditer(answer):
+        amount = round(float(m.group(1).replace(",", "")), 2)
+        if amount not in known:
+            out.append(Violation(type="grounding", source="safety_check",
+                                 detail=f"the answer says LKR {amount:,.0f}, which is not a price or amount from "
+                                        "this turn's products, budget, message, memory or sources"))
     return out
 

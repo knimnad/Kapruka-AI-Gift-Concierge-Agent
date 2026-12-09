@@ -275,3 +275,29 @@ def test_fallback_ends_with_the_question_after_warnings():
     assert d.answer.rstrip().endswith(FALLBACK_QUESTION)
     assert UNVERIFIED_INGREDIENTS_WARNING.format(url=unverified.payload["url"]) in d.answer
     assert d.product_ids == ["u"] and "Almond" not in d.answer
+
+
+def test_critic_tag_claim_on_code_passed_product_does_not_block():
+    wrong = CriticVerdict.model_validate({"pass": False, "violations": [
+        {"product_id": "safe", "type": "allergy", "detail": "contains gluten, dairy and eggs"}]})
+    r, cf, rf = reflector(critic_outs=(wrong,))
+    out = r.run(state(), SAFE_DRAFT)
+    assert out.passed and out.iterations == 1 and rf.calls == [] and out.by_critic == 0
+    over = [v for v in out.violations if v.source == "critic"]
+    assert len(over) == 1 and not over[0].blocking and over[0].detail.startswith("(overruled by the code check)")
+
+
+def test_critic_tag_claim_on_code_failed_product_still_blocks():
+    right = CriticVerdict.model_validate({"pass": False, "violations": [
+        {"product_id": "nut", "type": "allergy", "detail": "contains nuts"}]})
+    r, cf, rf = reflector(critic_outs=(right, CriticVerdict(passed=True)), revise_outs=(SAFE_DRAFT,))
+    out = r.run(state(), NUT_DRAFT)
+    assert out.passed and out.by_critic == 1 and out.by_safety_check == 1 and out.missed_by_critic == 0
+
+
+def test_critic_occasion_claim_on_code_passed_product_blocks():
+    occ = CriticVerdict.model_validate({"pass": False, "violations": [
+        {"product_id": "safe", "type": "occasion", "detail": "a party cake for a funeral"}]})
+    r, cf, rf = reflector(critic_outs=(occ, CriticVerdict(passed=True)), revise_outs=(SAFE_DRAFT,))
+    out = r.run(state(), SAFE_DRAFT)
+    assert out.iterations == 2 and out.by_critic == 1

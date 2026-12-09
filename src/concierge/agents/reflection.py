@@ -129,6 +129,8 @@ NEED_WORDS = {"allergy": "allergies", "dietary": "dietary needs", "age": "age", 
               "stock": "stock", "delivery": "the delivery date", "warning": "unverified ingredients",
               "grounding": "facts I could not confirm", "preference": "their tastes", "occasion": "the occasion",
               "size": "sizes"}
+# Critic claims the code check decides exactly from the product's tags (see _overrule_tag_claims).
+TAG_TYPES = {"allergy", "dietary", "budget", "stock"}
 # Fixed by rewording (a missing warning line, a wrong price or fact), not by removing the product.
 KEEP_PRODUCT_TYPES = {"warning", "grounding"}
 FALLBACK_QUESTION = "Would you like me to look for a different kind of gift, or change the budget or date?"
@@ -193,6 +195,19 @@ def _with_notes(draft: Draft, notes: list[Violation]) -> Draft:
     return draft.model_copy(update={"answer": answer})
 
 
+def _overrule_tag_claims(critic: list[Violation], code: list[Violation], products: set[str]) -> list[Violation]:
+    """A critic claim about a product's tags (allergens, diet, budget, stock) on a product the code check passed
+    does not block: both read the same tags, and the code reads them exactly (gpt-4o-mini called a verified nut-free
+    cake unsafe because it "contains gluten, dairy and eggs"). It stays in the record, marked as overruled."""
+    failed = {v.product_id for v in code if v.blocking}
+    out = []
+    for v in critic:
+        if v.type in TAG_TYPES and v.product_id in products and v.product_id not in failed:
+            v = v.model_copy(update={"blocking": False, "detail": f"(overruled by the code check) {v.detail}"})
+        out.append(v)
+    return out
+
+
 class Reflector:
     """Draft → Reflect (critic + code safety check) → Revise, at most `reflection.max_iterations` Reflect rounds."""
 
@@ -245,6 +260,7 @@ class Reflector:
                 if not verdict.passed:
                     critic = [Violation(product_id=v.product_id, type=v.type, detail=v.detail, source="critic")
                               for v in verdict.violations]
+                    critic = _overrule_tag_claims(critic, code, set(_hit_map(state)))
             blocking = [v for v in code + critic if v.blocking]
             every.extend(code + critic)
             by_code += sum(v.source == "safety_check" for v in blocking)

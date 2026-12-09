@@ -117,6 +117,19 @@ class CriticVerdict(BaseModel):
     error: str | None = None  # set by code when the critic LLM failed; never by the LLM
 
 
+class ReflectOutcome(BaseModel):
+    """What the Reflect/Revise loop returns to the orchestrator (Phase 4 design §4.6)."""
+
+    draft: Draft
+    passed: bool
+    iterations: int
+    violations: list[Violation] = []   # every violation of every round
+    by_critic: int = 0                 # blocking violations found by the LLM critic (all rounds)
+    by_safety_check: int = 0           # blocking violations found by the code safety check (all rounds)
+    missed_by_critic: int = 0          # code-check violations the critic did not flag on the same product
+    critic_errors: int = 0
+
+
 class AgentState(BaseModel):
     """Everything one turn knows. Memory is read once in Recall; specialists only read it from here."""
 

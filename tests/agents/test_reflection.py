@@ -116,3 +116,134 @@ def test_reviser_adds_warning_through_enforce_rules():
 def test_reviser_llm_error_returns_old_draft():
     old = Draft(answer="old", product_ids=["nut"])
     assert Reviser(chat_json_fn=Fake(LLMError("down"))).run(state(), old, CRITIQUE, ["safe"]) == old
+
+
+# ---------- the loop ----------
+
+from concierge.agents.reflection import Reflector  # noqa: E402
+from concierge.config import get_settings  # noqa: E402
+
+
+def reflector(critic_outs=(CriticVerdict(passed=True),), revise_outs=(None,), critic_enabled=True, max_iter=3):
+    s = get_settings()
+    s = s.model_copy(update={"reflection": s.reflection.model_copy(
+        update={"critic_enabled": critic_enabled, "max_iterations": max_iter})})
+    cf, rf = Fake(*critic_outs), Fake(*revise_outs)
+    return Reflector(critic=Critic(chat_json_fn=cf), reviser=Reviser(chat_json_fn=rf), settings=s), cf, rf
+
+
+SAFE_DRAFT = Draft(answer="The Simple Joy Chocolate Cake - LKR 4,280 - has no nuts.", product_ids=["safe"])
+NUT_DRAFT = Draft(answer="Try the Crunchy Almond Gateau - LKR 4,280.", product_ids=["nut"])
+
+
+def test_nut_cake_caught_by_code_and_replaced():
+    r, cf, rf = reflector(revise_outs=(SAFE_DRAFT,))
+    out = r.run(state(), NUT_DRAFT)
+    assert out.passed and out.iterations == 2
+    assert "Almond" not in out.draft.answer and out.draft.product_ids == ["safe"]
+    assert out.by_safety_check == 1 and out.by_critic == 0 and out.missed_by_critic == 1
+    assert [p["id"] for p in user_json(rf)["products"]] == ["safe"]
+
+
+def test_unsafe_product_kept_every_round_never_reaches_answer():
+    r, cf, rf = reflector(revise_outs=(NUT_DRAFT,))
+    out = r.run(state(), NUT_DRAFT)
+    assert not out.passed and out.iterations == 3 and len(rf.calls) == 2
+    assert "Almond" not in out.draft.answer and "nut" not in out.draft.product_ids
+    assert out.draft.asked_question and out.draft.from_fallback
+    assert out.draft.product_ids == ["safe"] and "Simple Joy Chocolate Cake" in out.draft.answer
+
+
+RED = hit("red", "Red Rose Bouquet", family="flowers_plants", contains_food=False, allergens=[], colours=["red"])
+WHITE = hit("white", "White Rose Bouquet", family="flowers_plants", contains_food=False, allergens=[], colours=["white"])
+
+
+def test_critic_preference_violation_fixed_in_round_two():
+    bad = CriticVerdict.model_validate({"pass": False, "violations": [
+        {"product_id": "red", "type": "preference", "detail": "she dislikes red roses"}]})
+    r, cf, rf = reflector(critic_outs=(bad, CriticVerdict(passed=True)),
+                          revise_outs=(Draft(answer="The White Rose Bouquet - LKR 4,280.", product_ids=["white"]),))
+    out = r.run(state([RED, WHITE], TurnConstraints(), "roses for my wife"),
+                Draft(answer="The Red Rose Bouquet - LKR 4,280.", product_ids=["red"]))
+    assert out.passed and out.iterations == 2 and out.by_critic == 1 and out.by_safety_check == 0
+    assert out.draft.product_ids == ["white"] and user_json(rf)["critique"][0]["source"] == "critic"
+
+
+def test_pass_first_round_no_revise_call():
+    r, cf, rf = reflector()
+    out = r.run(state(), SAFE_DRAFT)
+    assert out.passed and out.iterations == 1 and rf.calls == [] and len(cf.calls) == 1
+    assert out.draft.answer == SAFE_DRAFT.answer
+
+
+def test_critic_error_still_runs_code_check():
+    r, cf, rf = reflector(critic_outs=(LLMError("down"),), revise_outs=(SAFE_DRAFT,))
+    out = r.run(state(), NUT_DRAFT)
+    assert out.passed and out.iterations == 2 and out.critic_errors == 2 and out.by_safety_check == 1
+    assert out.missed_by_critic == 0  # a critic that did not run cannot miss anything
+
+
+def test_research_called_once_and_filtered():
+    hazel = hit("hazel", "Hazelnut Praline Cake", allergens=["nuts"])
+    fresh = hit("fresh", "Fresh Fruit Gateau")
+    calls = []
+
+    def research(st, removed):
+        calls.append(set(removed))
+        return [NUT_CAKE, hazel, fresh]
+
+    r, cf, rf = reflector(revise_outs=(NUT_DRAFT,))
+    out = r.run(state([NUT_CAKE]), NUT_DRAFT, research=research)
+    assert calls == [{"nut"}]
+    assert all([p["id"] for p in user_json(rf, i)["products"]] == ["fresh"] for i in range(len(rf.calls)))
+    assert not out.passed and out.draft.product_ids == ["fresh"] and "Hazelnut" not in out.draft.answer
+
+
+def test_no_products_draft_passes_without_loop():
+    r, cf, rf = reflector()
+    st = state([])
+    st.catalog = None
+    out = r.run(st, Draft(answer="Cash on delivery is not available for cakes."))
+    assert out.passed and out.iterations == 1 and out.violations == [] and rf.calls == []
+
+
+def test_events_and_scores_per_round(monkeypatch):
+    from concierge import tracing
+    scores, events = {}, []
+    monkeypatch.setattr(tracing, "score_trace", lambda name, value, **kw: scores.__setitem__(name, value))
+    r, cf, rf = reflector(revise_outs=(SAFE_DRAFT,))
+    r.run(state(), NUT_DRAFT, emit=lambda step, status, summary, t0: events.append((step, status, summary)))
+    assert [(s, st) for s, st, _ in events] == [("reflect", "error"), ("revise", "ok"), ("reflect", "ok")]
+    assert "safety check" in events[0][2] and "removed" in events[1][2]
+    assert scores == {"reflection_pass": 1.0, "reflection_iterations": 2.0, "violations_caught_by_critic": 0.0,
+                      "violations_caught_by_safety_check": 1.0, "violations_missed_by_critic": 1.0}
+
+
+def test_intolerance_note_added_on_pass():
+    mum = UserProfile.model_validate({"recipients": {"mother": {"relation": "mother", "safety": {
+        "intolerances": [F("lactose")]}}}})
+    milk = hit("milk", "Milk Toffee Box", allergens=["dairy"])
+    st = state([milk], TurnConstraints(), "sweets for my mother")
+    st.profile = mum
+    st.route = RouteDecision.model_validate({"intents": ["catalog_search"], "confidence": 0.9,
+                                             "params": {"recipient": "mother"}})
+    r, cf, rf = reflector()
+    out = r.run(st, Draft(answer="The Milk Toffee Box - LKR 4,280.", product_ids=["milk"]))
+    assert out.passed and "lactose" in out.draft.answer.lower()
+    again = r.run(st, out.draft)
+    assert again.draft.answer.lower().count("lactose") == 1
+
+
+def test_critic_disabled_skips_llm():
+    r, cf, rf = reflector(critic_enabled=False, revise_outs=(SAFE_DRAFT,))
+    out = r.run(state(), NUT_DRAFT)
+    assert cf.calls == [] and out.passed and out.by_safety_check == 1 and out.missed_by_critic == 0
+
+
+def test_grounding_violation_rewords_but_keeps_the_product():
+    wrong = CriticVerdict.model_validate({"pass": False, "violations": [
+        {"product_id": "safe", "type": "grounding", "detail": "price is LKR 4,280, not LKR 3,490"}]})
+    r, cf, rf = reflector(critic_outs=(wrong, CriticVerdict(passed=True)), revise_outs=(SAFE_DRAFT,))
+    out = r.run(state(), Draft(answer="The Simple Joy Chocolate Cake - LKR 3,490.", product_ids=["safe"]))
+    assert out.passed and out.iterations == 2
+    assert "safe" in [p["id"] for p in user_json(rf)["products"]]

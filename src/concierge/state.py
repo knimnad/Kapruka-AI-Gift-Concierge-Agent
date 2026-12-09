@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Intent = Literal["catalog_search", "faq", "logistics_check", "preference_update", "direct"]
 
@@ -50,6 +50,11 @@ class TurnConstraints(BaseModel):
         return bool(self.exclude_allergens or self.exclude_allergens_strict or self.household_exclude_allergens)
 
 
+# RouteParams keys that are not TurnConstraints fields (`occasion` is both, so it stays where it was given).
+_PARAM_KEYS = ("recipient", "district", "delivery_date", "search_text", "time_sensitive", "repeat_past_gift",
+               "perishable")
+
+
 class RouteParams(BaseModel):
     """What the router extracts for this turn only (CLAUDE.md Phase 3). Never saved directly."""
 
@@ -62,6 +67,17 @@ class RouteParams(BaseModel):
     time_sensitive: bool = False
     repeat_past_gift: bool = False
     perishable: bool | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _lift_misplaced(cls, data: object) -> object:
+        """gpt-4o-mini sometimes nests these turn params inside `constraints` (which forbids extra keys): move
+        them up instead of failing the whole route. A value already given at the top level wins."""
+        if isinstance(data, dict) and isinstance(data.get("constraints"), dict):
+            cons = dict(data["constraints"])
+            lifted = {k: cons.pop(k) for k in _PARAM_KEYS if k in cons}
+            data = {**lifted, **data, "constraints": cons}
+        return data
 
 
 class RouteDecision(BaseModel):

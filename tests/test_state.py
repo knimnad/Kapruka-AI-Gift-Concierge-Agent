@@ -25,3 +25,15 @@ def test_route_decision_validates():
 def test_agent_types_import():
     from concierge.agents.types import AgentState, CatalogResult, Draft, StepEvent, TurnResult  # noqa: F401
     assert Draft(answer="hi", product_ids=[]).asked_question is False
+
+
+def test_route_params_moved_out_of_constraints():
+    """gpt-4o-mini sometimes nests turn params inside constraints; they are moved up instead of failing the route."""
+    d = RouteDecision.model_validate({"intents": ["catalog_search"], "confidence": 0.9, "params": {
+        "constraints": {"repeat_past_gift": True, "time_sensitive": False, "perishable": True,
+                        "delivery_date": "2026-12-13", "exclude_allergens": ["nuts"]}}})
+    assert d.params.repeat_past_gift and d.params.perishable and str(d.params.delivery_date) == "2026-12-13"
+    assert d.params.constraints.exclude_allergens == ["nuts"]
+    kept = RouteDecision.model_validate({"intents": ["catalog_search"], "confidence": 0.9, "params": {
+        "repeat_past_gift": False, "constraints": {"repeat_past_gift": True}}})
+    assert kept.params.repeat_past_gift is False  # the top-level value wins

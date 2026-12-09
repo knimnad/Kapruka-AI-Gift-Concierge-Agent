@@ -1,7 +1,7 @@
 # Phase 3 — Specialist Orchestration: Design
 
 **Date:** 2026-12-09
-**Status:** draft, for user approval (builder check done 2026-12-09; its 4 questions are answered in §5.3 and §5.4 as decisions)
+**Status:** approved by the user 2026-12-09 (builder check done the same day; its 4 questions are answered in §5.3 and §5.4 as decisions)
 **Binding spec:** the local build guide `CLAUDE.md` §6 (architecture: orchestrator loop, retrieval paths, RAG/CRAG/CAG, tracing) and §7 Phase 3, plus §8 (coding standards, required tests). This document does not repeat those sections; it records the decisions they leave open, the interfaces to the Phase 2 code, and the order of work. Where this document and the guide disagree, the guide wins unless a line here says "decision" and gives a reason.
 
 ## 1. Intent
@@ -226,4 +226,4 @@ Routing product vs FAQ (fake LLM); router JSON validation and fallbacks; search_
 
 ## 11. Open questions for the user
 
-- None for the design itself. Separate pending items: (a) bouquets without named flowers counted as pet-safe; (b) whether the crawler may click Kapruka's "I'm over 18" button to crawl liquor.
+- None. Resolved 2026-12-09: bouquets without named flowers count as pet-safe (user); the liquor age button hides no products (Kapruka sells no alcohol; README).

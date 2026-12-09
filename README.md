@@ -55,10 +55,12 @@ src/concierge/llm/       chat(), chat_json(), embed(), prompt registry
 src/concierge/crawler/   Phase 1: discover, listings, products, images, vision reads, FAQ, report
 src/concierge/ingest/    Phase 2a/b: taxonomy, tag rules, enrichment, FAQ chunks, Qdrant indexer, alignment
 src/concierge/memory/    Phase 2b-d: Qdrant search, short-term sessions, recipient profiles, fact cache, Recall, Distill
-src/concierge/agents/    Phase 3: router, constraint builder, catalog / logistics / FAQ / direct agents, synthesiser, reflect slot
+src/concierge/agents/    Phase 3: router, constraint builder, catalog / logistics / FAQ / direct agents, synthesiser
+                         Phase 4: safety_check.py (code safety check), reflection.py (critic, revise, Reflect loop)
 src/concierge/tools/     Phase 3: catalog search + CRAG, delivery check, CAG cache, FAQ search, Tavily (kapruka.com only)
 src/concierge/orchestrator.py  Phase 3: one user turn in plain Python
-notebooks/               submission notebooks (00 setup, 01 crawler, 02 ingest + RAG, 03 memory, 04 orchestration)
+notebooks/               submission notebooks (00 setup, 01 crawler, 02 ingest + RAG, 03 memory, 04 orchestration + reflection)
+eval/                    CRAG calibration set, critic_check.py (labelled check of the Reflect critic)
 tests/                   pytest suite
 ```
 
@@ -70,7 +72,7 @@ tests/                   pytest suite
 | 1 | Playwright crawler → `catalog.json` | done |
 | 2 | 3-tier memory (short-term, Qdrant LT-RAG, recipient profiles) | done |
 | 3 | Router + catalog / logistics / FAQ agents | done |
-| 4 | Reflection loop | |
+| 4 | Reflection loop (LLM critic + code safety check, Revise, safe fallback) | done |
 | 5 | Evaluation + report | |
 | 6 | Concierge UI (bonus) | |
 
@@ -127,8 +129,7 @@ demo recipient profiles. See `notebooks/02_ingest_and_rag.ipynb` and `notebooks/
 One user turn runs in plain Python (`src/concierge/orchestrator.py`, no agent framework): Recall → Router (one LLM
 call, a validated `RouteDecision`) → build turn constraints (router + profile, using `config/profile_mapping.yaml`)
 → the needed specialists in parallel (Catalog, Logistics, FAQ; Direct for greetings, memory questions and
-preference updates) → Synthesiser (one LLM call, then code rules) → Reflect slot (passes in Phase 3; Phase 4 adds
-the critic and the safety check) → answer → save to short-term memory → CAG save (FAQ only) → Distill in the
+preference updates) → Synthesiser (one LLM call, then code rules) → Reflect / Revise (Phase 4, below) → answer → save to short-term memory → CAG save (FAQ only) → Distill in the
 background. Every step sends a `StepEvent` (step, status, summary, latency) for the Phase 6 UI; each turn is one
 LangFuse trace with scores (`router_confidence`, `cag_hit`, `catalog_crag_triggered`, `faq_crag_triggered`,
 `tavily_called`).
@@ -151,6 +152,38 @@ the FAQ path (FAQ RAG → CAG cache hit → Tavily), a product turn that never c
 | FAQ CRAG | weak = top chunk cosine < 0.70 (the word "Kapruka" is removed before the FAQ search: every page has it, so it only inflated scores); one query rewrite, then Tavily on kapruka.com |
 | Calibration | `eval/crag_calibration.json`: 20 catalog + 15 FAQ queries labelled answerable / not; every "not answerable" one is judged weak |
 | Tests | 523 unit tests, no network; `make check` passes with all 5 notebooks |
+
+## Phase 4: the reflection loop
+
+Every draft goes through **Reflect** before the user sees it (`src/concierge/agents/reflection.py`), following the
+course's Reflection pattern (Draft → Reflect → Revise):
+
+- **LLM critic** (`reflection_critic`): reads the message, the draft, this turn's recipients' memory, the
+  constraints and every recommended product's details (allergens, diet, price, delivery, the code check's result)
+  and returns `{"pass", "violations", "preference_score", "suggestions"}`.
+- **Code safety check** (`agents/safety_check.py`, no LLM, span `safety_check`): allergens (+ "may contain" for a
+  severe allergy), household allergies on shared food, the "can't guarantee the ingredients" line for unverified
+  products, diet (diabetic → sugar-free), avoided ingredients, pets, pollen, age-restricted items, toy age, avoided
+  categories, budget, stock, per-product delivery, intolerances (a note, never a block), and **every LKR price in
+  the text** (it must be a real price, the budget, or a number from the message, memory or sources). Products named
+  only in the text are checked too.
+- Reflect passes only if both pass. **Revise** (`reflection_revise`) fixes the draft using only the products still
+  allowed; if a product was removed and too few remain, the catalog is searched once more (k = 15) with the same
+  constraints. At most `reflection.max_iterations` (3) Reflect rounds; then a **safe fallback** built by code says
+  what could not be met and asks one question. A product that fails the code check never reaches the user.
+- Each round sends `reflect` / `revise` events; each turn's trace gets `reflection_pass`, `reflection_iterations`,
+  `violations_caught_by_critic`, `violations_caught_by_safety_check` and `violations_missed_by_critic`.
+- Switches in `config/settings.yaml`: `reflection.safety_check_enabled`, `reflection.critic_enabled` (for the
+  Phase 5 comparison), `reflection.research_top_k`.
+
+`python eval/critic_check.py` runs the critic on 6 good and 6 bad labelled drafts (about 12 LLM calls).
+
+| What | Result (2026-12-09) |
+|---|---|
+| Critic alone (`gpt-4o-mini`) | wrongly failed 3–4 of 6 good drafts (e.g. "contains gluten, dairy, eggs" for a nut allergy); caught 6 of 6 bad ones |
+| Critic inside Reflect | 0 of 6 good drafts failed, 5 of 6 bad drafts caught by the critic; the 6th (a wrong price) is caught by the code price check |
+| Notebook 04 | a real nut cake injected for the nut-allergic wife is caught (by both checks) and replaced in round 2; birthday flowers for a funeral are caught by the critic only; with a Revise that never fixes anything, the unsafe cake still never reaches the answer |
+| Tests | 590 unit tests, no network |
 
 ## Assumptions
 
@@ -211,6 +244,11 @@ the FAQ path (FAQ RAG → CAG cache hit → Tavily), a product turn that never c
 - **Several recipients in one message:** the safety rules of all of them apply (allergies, diets, pets…); budget,
   gender and colours come from the main recipient. When no recipient is found, other recipients' allergies are not
   used as filters; the answer asks who the gift is for when it is food.
+- **Reflect (Phase 4).** The code safety check has the last word on facts it reads from the product tags
+  (allergens, diet, budget, stock): a critic claim of that kind on a product the code check passed is kept in the
+  record but does not block, because both read the same tags and gpt-4o-mini often misread them. The critic still
+  blocks on wrong prices or facts, occasion, delivery promises, taste, size and age. `max_iterations: 3` counts
+  Reflect rounds (so at most 2 revisions).
 - **Price bands** (LKR, `config/taxonomy.yaml`): budget < 3,000 ≤ mid < 10,000 ≤ premium < 25,000 ≤ luxury.
 - **Qdrant runs in local mode** (`qdrant_data/`, one process at a time): close the notebook kernel or the API
   before running `make ingest`, or set `QDRANT_MODE=url` and `QDRANT_URL` (Docker / Cloud) to share it. Local mode ignores

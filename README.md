@@ -132,7 +132,13 @@ demo recipient profiles. See `notebooks/02_ingest_and_rag.ipynb` and `notebooks/
   wines), so `link_l1_patterns: {liquor: liqu}` selects those links, and the products were added with
   `--stage products --add-l1 liquor` (the other 2,000 selected products did not change). All 3 were sold out on
   the crawl day. They map to `wine_spirits` (always `age_restricted`), so the agent can show the age rule and
-  answer a whisky request honestly.
+  answer a whisky request honestly. The user then allowed clicking the age button, but a check of every liquor
+  page (Sri Lanka and international) found nothing behind it: Kapruka shows "Alcoholic products are not available
+  at Kapruka to be purchased within Sri Lanka" and "All items in this category are sold out" (0 products), and
+  the "I am above 21" pop-up only appears when products load. The menu counts ("Wine (52)") are out of date.
+- **Bouquets that do not name their flowers count as pet-safe** (user decision, 2026-12-09). `toxic_to_pets` is
+  set only when a known toxic plant (lilies, sago palm, aloe…, from `tag_rules.yaml`) is named in the product text
+  or seen in the photo read; a cat owner is not shown a bouquet whose text or photo mentions lilies.
 - **Images** belong to Kapruka: they are kept locally only (`data/images/`, not in git); the UI shows the
   original `image_url`.
 - **Vision model:** `qwen2.5vl:3b` through Ollama (free, local). On an RTX 3050 (4 GB) it runs about 9 s per

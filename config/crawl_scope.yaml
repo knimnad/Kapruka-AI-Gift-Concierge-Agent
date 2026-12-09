@@ -57,6 +57,9 @@ feed_l1_patterns: {}
 # L1s whose listing pages show no product cards until the "are you over 18?" click, which the bot never
 # makes. A few of their products are still linked in the page: links whose id contains the text are selected.
 # Liquor (2026-12-09): 17 pages, 0 cards, 3 linked products (all sold out on the crawl day).
+# The user later allowed clicking the age button, but there is nothing to click: every liquor page (lk and
+# international) says "Alcoholic products are not available at Kapruka to be purchased within Sri Lanka" and
+# "All items in this category are sold out" (0 products); the "above 21" pop-up only appears when products load.
 link_l1_patterns:
   liquor: liqu
 

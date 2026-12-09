@@ -107,8 +107,12 @@ def _http_post(url: str, payload: dict[str, Any], timeout: float) -> httpx.Respo
 
 class VisionReader:
     def __init__(self, settings: Settings, sdk_client: Any = None, *, http_get: HttpGet = _http_get,
-                 http_post: HttpPost = _http_post, timeout_s: float = 120.0):
+                 http_post: HttpPost = _http_post, timeout_s: float = 120.0,
+                 sampling: dict[str, float] | None = None):
         env = settings.env
+        # default: deterministic (temperature 0, MAX_TOKENS); the retry pass for invalid reads samples with a
+        # repeat penalty, because a looping answer repeats itself at temperature 0 (crawl_scope.yaml vision.retry)
+        self.sampling: dict[str, float] = {"temperature": 0, "max_tokens": MAX_TOKENS, **(sampling or {})}
         self.provider = env.vision_provider
         self.model = env.vision_model
         self.host = env.ollama_host.rstrip("/")
@@ -189,7 +193,7 @@ class VisionReader:
             for attempt in range(2):
                 extra: dict[str, Any] = {"response_format": {"type": "json_object"}} if self.json_mode else {}
                 resp = self._client().chat.completions.create(
-                    model=self.model, messages=messages, temperature=0, max_tokens=MAX_TOKENS, **extra,
+                    model=self.model, messages=messages, **self.sampling, **extra,
                 )
                 raw = resp.choices[0].message.content or ""
                 if getattr(resp, "usage", None):
@@ -279,9 +283,12 @@ def _resolve(path: str) -> Path:
 
 
 def read_images(
-    reader: VisionReader, image_records: Iterable[dict[str, Any]], cache: ImageReadCache, scope: CrawlScope
+    reader: VisionReader, image_records: Iterable[dict[str, Any]], cache: ImageReadCache, scope: CrawlScope,
+    *, retry_invalid: bool = False, attempts: int = 1,
 ) -> VisionStats:
-    """Read every product's main image (and the extra ones if `read_extra_images`), once per hash."""
+    """Read every product's main image (and the extra ones if `read_extra_images`), once per hash.
+
+    With `retry_invalid`, photos whose cached read is `invalid` are read again, up to `attempts` times each."""
     jobs: dict[str, str] = {}
     for rec in image_records:
         pairs = list(zip(rec.get("image_hashes") or [], rec.get("image_paths") or []))
@@ -293,7 +300,8 @@ def read_images(
     stats = VisionStats()
     todo = []
     for sha, path in jobs.items():
-        if cache.get(sha) is not None:
+        entry = cache.get(sha)
+        if entry is not None and not (retry_invalid and entry.get("status") == "invalid"):
             stats.cached += 1
         else:
             todo.append((sha, path))
@@ -318,7 +326,12 @@ def read_images(
     for i, (sha, path) in enumerate(todo, 1):
         t0 = time.monotonic()
         try:
-            result = reader.read(_resolve(path).read_bytes())
+            jpeg = _resolve(path).read_bytes()
+            result = reader.read(jpeg)
+            for _ in range(max(1, attempts) - 1):
+                if result is not None:
+                    break
+                result = reader.read(jpeg)
         except Exception as err:  # noqa: BLE001 - a slow or crashed model must not stop the crawl
             errors_in_a_row += 1
             stats.pending += 1

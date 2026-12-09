@@ -101,19 +101,33 @@ async def stage_listings(state: State, scope: CrawlScope, tree_path: Path) -> No
         logger.info("listings fetch stats: {}", f.stats.as_dict())
 
 
-def selected_urls(state: State, scope: CrawlScope, tree_path: Path, sample: int | None) -> list[str]:
-    """The product selection is made once and saved, so a resumed crawl keeps the same products."""
+def selected_urls(state: State, scope: CrawlScope, tree_path: Path, sample: int | None,
+                  add_l1: list[str] | None = None) -> list[str]:
+    """The product selection is made once and saved, so a resumed crawl keeps the same products.
+
+    `add_l1` appends the products of L1s added to the scope later (their own caps), and keeps the rest."""
+    feed = json.loads(state.feed.read_text(encoding="utf-8")) if state.feed.exists() else []
     if state.selected.exists():
         urls = json.loads(state.selected.read_text(encoding="utf-8"))
+        if add_l1:
+            sub = scope.model_copy(update={"include_l1": list(add_l1),
+                                           "feed_l1_patterns": {k: v for k, v in scope.feed_l1_patterns.items()
+                                                                if k in add_l1}})
+            new = [u for u in select_products(state.listings.records(), load_tree(tree_path), sub, feed)
+                   if u not in set(urls)]
+            if new:
+                urls = urls + new
+                write_json_atomic(state.selected, urls)
+                logger.info("selection: {} products added for {}", len(new), ", ".join(add_l1))
     else:
-        feed = json.loads(state.feed.read_text(encoding="utf-8")) if state.feed.exists() else []
         urls = select_products(state.listings.records(), load_tree(tree_path), scope, feed)
         write_json_atomic(state.selected, urls)
     return urls[:sample] if sample else urls
 
 
-async def stage_products(state: State, scope: CrawlScope, tree_path: Path, sample: int | None) -> None:
-    urls = selected_urls(state, scope, tree_path, sample)
+async def stage_products(state: State, scope: CrawlScope, tree_path: Path, sample: int | None,
+                         add_l1: list[str] | None = None) -> None:
+    urls = selected_urls(state, scope, tree_path, sample, add_l1)
     async with PoliteFetcher(scope, _robots(state, scope)) as f:
         await crawl_products(f, urls, scope, state.products)
         logger.info("products fetch stats: {}", f.stats.as_dict())
@@ -132,9 +146,12 @@ async def stage_images(state: State, scope: CrawlScope, tree_path: Path, sample:
         logger.info("images fetch stats: {}", f.stats.as_dict())
 
 
-def stage_vision(state: State, scope: CrawlScope) -> None:
-    reader = VisionReader(get_settings(), timeout_s=scope.vision.timeout_s)
-    stats = read_images(reader, state.images.records(), ImageReadCache(state.reads), scope)
+def stage_vision(state: State, scope: CrawlScope, retry_invalid: bool = False) -> None:
+    retry = scope.vision.retry if retry_invalid else None
+    reader = VisionReader(get_settings(), timeout_s=scope.vision.timeout_s,
+                          sampling=retry.sampling() if retry else None)
+    stats = read_images(reader, state.images.records(), ImageReadCache(state.reads), scope,
+                        retry_invalid=retry is not None, attempts=retry.attempts if retry else 1)
     logger.info("vision: {}", stats)
 
 
@@ -186,7 +203,7 @@ def stage_report(state: State, scope: CrawlScope, tree_path: Path, catalog_path:
 
 
 def run(stage: str, *, sample: int | None = None, state: State | None = None, scope: CrawlScope | None = None,
-        tree_path: Path = TREE_PATH) -> None:
+        tree_path: Path = TREE_PATH, add_l1: list[str] | None = None, retry_invalid: bool = False) -> None:
     state = state or State()
     scope = scope or load_scope()
     for name in (ALL_ORDER if stage == "all" else (stage,)):
@@ -199,11 +216,11 @@ def run(stage: str, *, sample: int | None = None, state: State | None = None, sc
         elif name == "listings":
             asyncio.run(stage_listings(state, scope, tree_path))
         elif name == "products":
-            asyncio.run(stage_products(state, scope, tree_path, sample))
+            asyncio.run(stage_products(state, scope, tree_path, sample, add_l1))
         elif name == "images":
             asyncio.run(stage_images(state, scope, tree_path, sample))
         elif name == "vision":
-            stage_vision(state, scope)
+            stage_vision(state, scope, retry_invalid)
         elif name == "catalog":
             stage_catalog(state, tree_path)
         elif name == "report":
@@ -217,6 +234,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--stage", choices=(*STAGES, "all"), default="all")
     ap.add_argument("--sample", type=int, default=None, help="only the first N selected products")
     ap.add_argument("--fresh", action="store_true", help="delete data/crawl_state/ first (asks yes/no)")
+    ap.add_argument("--add-l1", nargs="+", default=None, metavar="L1",
+                    help="products stage: add the products of these L1s to the saved selection")
+    ap.add_argument("--retry-invalid", action="store_true",
+                    help="vision stage: read the photos whose read was invalid again (vision.retry settings)")
     args = ap.parse_args(argv)
 
     state = State()
@@ -230,7 +251,7 @@ def main(argv: list[str] | None = None) -> int:
     logger.add(state.log, level="INFO", encoding="utf-8", enqueue=False)
     _keep_awake(True)
     try:
-        run(args.stage, sample=args.sample, state=state)
+        run(args.stage, sample=args.sample, state=state, add_l1=args.add_l1, retry_invalid=args.retry_invalid)
     except KeyboardInterrupt:
         logger.warning("stopped by the user; run the same command again to resume")
         return 130

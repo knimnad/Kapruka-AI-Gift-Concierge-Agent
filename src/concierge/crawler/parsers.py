@@ -413,6 +413,7 @@ class ListingPage(BaseModel):
     cards: list[ListingCard]
     menu_names: dict[str, str]
     breadcrumb: list[str]
+    product_links: list[str] = []   # product links outside the cards (e.g. behind an age pop-up)
 
 
 def parse_listing(html: str, page_url: str) -> ListingPage:
@@ -436,6 +437,13 @@ def parse_listing(html: str, page_url: str) -> ListingPage:
             image_url=(img.attrs.get("src") or img.attrs.get("data-src") or None) if img else None,
         ))
 
+    links: list[str] = []
+    for a in doc.find_all("a", pred=lambda n: "buyonline/" in n.attrs.get("href", "")):
+        url = canonical_product_url(urljoin(page_url, a.attrs["href"]))
+        if url and url not in seen:
+            seen.add(url)
+            links.append(url)
+
     def in_breadcrumb(n: Node) -> bool:
         return "BreadcrumbList" in n.attrs.get("itemtype", "")
 
@@ -455,4 +463,4 @@ def parse_listing(html: str, page_url: str) -> ListingPage:
             t = _clean(el.text())
             if t and t.lower() != "home":
                 crumbs.append(t)
-    return ListingPage(cards=cards, menu_names=menu, breadcrumb=crumbs)
+    return ListingPage(cards=cards, menu_names=menu, breadcrumb=crumbs, product_links=links)

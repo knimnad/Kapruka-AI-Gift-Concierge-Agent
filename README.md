@@ -120,14 +120,19 @@ demo recipient profiles. See `notebooks/02_ingest_and_rag.ipynb` and `notebooks/
 
 ## Assumptions
 
-- **Scope:** 19 gift categories (cakes, flowers, chocolates, fruit baskets, combo gifts, gift sets, soft toys,
+- **Scope:** 20 categories (cakes, flowers, chocolates, fruit baskets, combo gifts, gift sets, soft toys,
   toys, perfumes, cosmetics, jewellery, personalized gifts, baby, clothing, fashion, electronics,
-  books, home & lifestyle, gift vouchers). Caps: 40 products per leaf category, 150 per top category,
+  books, home & lifestyle, gift vouchers, liquor). Caps: 40 products per leaf category, 150 per top category,
   2,000 in total (sized for an 8-hour crawl: about 10 s per listing page and 9 s per product).
-- **Food and liquor are not in the catalog** (user decision, 2026-12-08). Kapruka's food page has no products
-  and no sub-categories; cakes, chocolates and fruit baskets cover food gifts. Liquor pages ask "are you over
-  18?", which the crawler never clicks, and Kapruka's product feed lists no liquor products. The agent's
-  age-restricted rule still exists; with no liquor in the catalog, a whisky request gets an honest "not available".
+- **Food is not in the catalog** (user decision, 2026-12-08). Kapruka's food page has no products and no
+  sub-categories; cakes, chocolates and fruit baskets cover food gifts.
+- **Liquor: only what is visible without the age pop-up** (user decision, 2026-12-09). Liquor pages ask "are you
+  over 18?", which the crawler **never clicks**, and show no product cards before that click; Kapruka's product
+  feeds list no liquor products. The 17 liquor pages still link 3 products in their HTML (a whisky and two
+  wines), so `link_l1_patterns: {liquor: liqu}` selects those links, and the products were added with
+  `--stage products --add-l1 liquor` (the other 2,000 selected products did not change). All 3 were sold out on
+  the crawl day. They map to `wine_spirits` (always `age_restricted`), so the agent can show the age rule and
+  answer a whisky request honestly.
 - **Images** belong to Kapruka: they are kept locally only (`data/images/`, not in git); the UI shows the
   original `image_url`.
 - **Vision model:** `qwen2.5vl:3b` through Ollama (free, local). On an RTX 3050 (4 GB) it runs about 9 s per

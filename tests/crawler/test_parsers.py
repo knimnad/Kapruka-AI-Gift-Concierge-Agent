@@ -137,6 +137,15 @@ def test_parse_listing():
     assert page.breadcrumb == ["cakes", "kapruka cakes"]
 
 
+def test_parse_listing_keeps_product_links_outside_cards():
+    html = ('<html><body><div class="catalogueV2Repeater"><a href="/lk/buyonline/c/kid/cake1">C</a></div>'
+            '<a href="/lk/buyonline/old-keg/kid/ef_pc_liqu0v713pod00053">Old Keg</a>'
+            '<a href="/lk/buyonline/c/kid/cake1">again</a><a href="/lk/online/liquor">menu</a></body></html>')
+    page = parse_listing(html, LISTING_URL)
+    assert [c.product_id for c in page.cards] == ["cake1"]
+    assert page.product_links == [f"{BASE}/lk/buyonline/old-keg/kid/ef_pc_liqu0v713pod00053"]
+
+
 def test_parse_listing_empty_page():
     page = parse_listing("<html><body><p>Please confirm your age</p></body></html>", LISTING_URL)
     assert page.cards == [] and page.menu_names == {}

@@ -226,4 +226,31 @@ def test_select_feed_l1_uses_feed_urls(scope):
 
 
 def test_scope_feed_patterns_loaded(scope):
-    assert scope.feed_l1_patterns == {}  # user decision 2026-12-08: no liquor (the feed has no liquor ids)
+    assert scope.feed_l1_patterns == {}  # the product feeds hold no liquor ids
+    assert scope.link_l1_patterns == {"liquor": "liqu"}  # user decision 2026-12-09: liquor without the age click
+
+
+def test_select_link_l1_uses_matching_page_links(scope):
+    liquor = f"{BASE}/lk/online/liquor"
+    tree = build_tree([CAKES, f"{liquor}/price/wine", f"{liquor}/price/beer"])
+    s = scope.model_copy(update={"include_l1": ["cakes", "liquor"], "leaf_cap": 40, "max_products_per_l1": 150,
+                                 "feed_l1_patterns": {}, "link_l1_patterns": {"liquor": "liqu"}})
+    whisky = f"{BASE}/lk/buyonline/old-keg/kid/ef_pc_liqu0v713pod00053"
+    merlot = f"{BASE}/lk/buyonline/merlot/kid/ef_pc_liqu0v713pod00173"
+    records = [rec("cakes", [1]),
+               {**rec("liquor", []), "product_links": [whisky, pid(9)]},         # parent page counts too
+               {**rec("liquor/wine", []), "product_links": [merlot, whisky]},
+               {**rec("liquor/beer", []), "product_links": [f"{BASE}/lk/buyonline/x/kid/cake55"]}]
+    # only ids with the pattern: a cake link shown on a liquor page is not liquor
+    assert select_products(records, tree, s) == [pid(1), whisky, merlot]
+
+
+def test_crawl_listings_stores_product_links(tmp_path, tree, small_scope):
+    extra = '<a href="/lk/buyonline/gin/kid/ef_pc_liqu0v713pod00070">Gin</a>'
+    pages = {CAKES: page([1]), KC: page([1]).replace("</body>", extra + "</body>"), BDAY: page([2]),
+             LOVE: page([3]), FLOWERS: page([4])}
+    ck = JsonlCheckpoint(tmp_path / "l.jsonl")
+    asyncio.run(crawl_listings(fake_fetcher(pages, small_scope), tree, small_scope, ck))
+    by_id = {r["listing_id"]: r for r in ck.records()}
+    assert by_id["cakes/kapruka_cakes"]["product_links"] == [f"{BASE}/lk/buyonline/gin/kid/ef_pc_liqu0v713pod00070"]
+    assert by_id["cakes"]["product_links"] == []

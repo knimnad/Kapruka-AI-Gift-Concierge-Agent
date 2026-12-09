@@ -202,3 +202,38 @@ def test_failing_reads_are_pending_not_cached(tmp_path, scope):
     r._http_post = Posts()
     stats = read_images(r, img_records(tmp_path, 5), cache, scope)
     assert stats.pending == 5 and stats.invalid == 0 and cache.all() == {}  # tried again next run
+
+
+# ---------- retry of invalid reads ----------
+
+RETRY = {"temperature": 0.5, "frequency_penalty": 1.5, "presence_penalty": 1.0, "max_tokens": 500}
+
+
+def test_sampling_options_go_to_the_model():
+    sdk = FakeSDK([GOOD])
+    r = VisionReader(get_settings(), sdk_client=sdk, http_get=tags_ok(), sampling=RETRY)
+    r.read(b"x")
+    assert sdk.last_kwargs["temperature"] == 0.5 and sdk.last_kwargs["max_tokens"] == 500
+    assert sdk.last_kwargs["frequency_penalty"] == 1.5 and sdk.last_kwargs["presence_penalty"] == 1.0
+
+
+def test_retry_invalid_reads_again_until_valid(tmp_path, scope):
+    cache = ImageReadCache(tmp_path / "reads.json")
+    read_images(reader(["bad", "bad again"])[0], img_records(tmp_path, 1), cache, scope)
+    assert cache.get("h0")["status"] == "invalid"
+    # a normal run never retries a cached invalid read
+    r0, sdk0 = reader([])
+    assert read_images(r0, img_records(tmp_path, 1), cache, scope).cached == 1 and sdk0.calls == 0
+    # the retry run tries up to `attempts` times (each read = 2 answers: the answer + one invalid-JSON retry)
+    r, sdk = reader(["bad", "bad", "bad", "bad", GOOD])
+    stats = read_images(r, img_records(tmp_path, 1), cache, scope, retry_invalid=True, attempts=3)
+    assert stats.read == 1 and stats.invalid == 0 and sdk.calls == 5
+    assert ImageReadCache(tmp_path / "reads.json").get("h0")["status"] == "ok"
+
+
+def test_retry_invalid_keeps_invalid_after_all_attempts(tmp_path, scope):
+    cache = ImageReadCache(tmp_path / "reads.json")
+    read_images(reader(["bad", "bad"])[0], img_records(tmp_path, 1), cache, scope)
+    r, sdk = reader(["bad"] * 6)
+    stats = read_images(r, img_records(tmp_path, 1), cache, scope, retry_invalid=True, attempts=3)
+    assert stats.invalid == 1 and sdk.calls == 6 and cache.get("h0")["status"] == "invalid"

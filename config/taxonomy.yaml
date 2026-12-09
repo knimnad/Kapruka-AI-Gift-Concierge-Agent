@@ -178,6 +178,13 @@ category_rules:
   - {prefix: "Giftset > Gift Sets For Mom", family: hampers_combos, gender: female}
   - {prefix: "Giftset > Gift Sets For Kids", family: hampers_combos, age_group: kids}
   - {prefix: "Giftset > Gift Sets For Couples", family: hampers_combos, occasion: anniversary}
+  - {prefix: "Liquor", family: wine_spirits}
+  - {prefix: "Liquor > Wine", family: wine_spirits, product_type: wine}
+  - {prefix: "Liquor > Beer", family: wine_spirits, product_type: beer}
+  - {prefix: "Liquor > Whisky And Brandy", family: wine_spirits, product_type: spirits}
+  - {prefix: "Liquor > Local Liquor", family: wine_spirits, product_type: spirits}
+  - {prefix: "Liquor > Champaign And Vodka", family: wine_spirits, product_type: spirits}
+  - {prefix: "Liquor > Gift Set", family: wine_spirits, product_type: gift_set}
   - {prefix: "Clothing", family: clothing}
   - {prefix: "Clothing > Womens Clothing", family: clothing, gender: female}
   - {prefix: "Clothing > Saree", family: clothing, gender: female, product_type: saree}

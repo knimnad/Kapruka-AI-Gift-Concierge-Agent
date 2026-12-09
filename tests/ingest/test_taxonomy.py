@@ -96,3 +96,11 @@ def test_product_type_must_belong_to_family():
     assert cake.family == "cakes_bakery" and cake.product_type == "cake"
     bar = map_product(p(["Chocolates"], name="Galaxy Smooth Milk Chocolate 110g"))
     assert bar.product_type != "mobile_phone"
+
+
+def test_liquor_paths_are_wine_spirits_with_drink_type():
+    whisky = map_product(p(["Liquor", "Local Liquor"], name="OLD KEG Whisky 750ML"))
+    wine = map_product(p(["Liquor", "Wine", "International"], name="Jacobs Creek Merlot 750ml"))
+    assert (whisky.family, whisky.product_type) == ("wine_spirits", "spirits")
+    assert (wine.family, wine.product_type) == ("wine_spirits", "wine")
+    assert wine.source["family"] == "breadcrumb"

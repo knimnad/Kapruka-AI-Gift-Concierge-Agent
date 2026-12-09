@@ -64,6 +64,7 @@ async def crawl_listings(
             "listing_name": listing_name(tree, node.id),
             "cards": [],
             "menu_names": {},
+            "product_links": [],
             "error": None,
         }
         try:
@@ -71,6 +72,7 @@ async def crawl_listings(
             page = parse_listing(html, node.url)
             record["cards"] = [c.model_dump() for c in page.cards]
             record["menu_names"] = page.menu_names
+            record["product_links"] = page.product_links
         except FetchError as err:
             record["error"] = f"{err.status or ''} {err.reason}".strip()
             logger.warning("listing {} failed: {}", node.url, record["error"])
@@ -142,6 +144,12 @@ def _leaf_groups(
     if pattern:
         feed = [u for u in (canonical_product_url(f) for f in feed_urls) if u and pattern in u.rsplit("/", 1)[-1]]
         groups.append(list(dict.fromkeys(feed))[: scope.leaf_cap])
+    link_pattern = scope.link_l1_patterns.get(l1)
+    if link_pattern:
+        pages = [r for lid, r in sorted(latest.items()) if lid.split("/", 1)[0] == l1 and not r.get("error")]
+        links = [u for r in pages for u in (canonical_product_url(x) for x in r.get("product_links") or [])
+                 if u and link_pattern in u.rsplit("/", 1)[-1]]
+        groups.append(list(dict.fromkeys(links))[: scope.leaf_cap])
     return groups
 
 

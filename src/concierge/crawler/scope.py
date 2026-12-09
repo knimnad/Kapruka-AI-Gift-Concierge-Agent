@@ -21,10 +21,23 @@ class _Frozen(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
+class VisionRetry(_Frozen):
+    temperature: float
+    frequency_penalty: float
+    presence_penalty: float
+    max_tokens: int
+    attempts: int
+
+    def sampling(self) -> dict[str, float]:
+        return {"temperature": self.temperature, "frequency_penalty": self.frequency_penalty,
+                "presence_penalty": self.presence_penalty, "max_tokens": self.max_tokens}
+
+
 class VisionScope(_Frozen):
     enabled: bool
     read_extra_images: bool
     timeout_s: float
+    retry: VisionRetry | None = None
 
 
 class CrawlScope(_Frozen):
@@ -48,13 +61,16 @@ class CrawlScope(_Frozen):
     # L1s whose listing pages hide products (liquor: "are you over 18?" pop-up, which the bot
     # never clicks). Their products come from the product-feed sitemap: ids containing the text.
     feed_l1_patterns: dict[str, str] = {}
+    # L1s whose listing pages show no product cards until the over-18 click (never made), but still
+    # link a few of their products in the page: those links whose id contains the text are selected.
+    link_l1_patterns: dict[str, str] = {}
 
     @field_validator("include_l1", "skip_l1")
     @classmethod
     def _normalize(cls, v: list[str]) -> list[str]:
         return [normalize_l1(s) for s in v]
 
-    @field_validator("feed_l1_patterns")
+    @field_validator("feed_l1_patterns", "link_l1_patterns")
     @classmethod
     def _normalize_keys(cls, v: dict[str, str]) -> dict[str, str]:
         return {normalize_l1(k): p.lower() for k, p in v.items()}
@@ -64,9 +80,10 @@ class CrawlScope(_Frozen):
         both = sorted(set(self.include_l1) & set(self.skip_l1))
         if both:
             raise ValueError(f"categories both included and skipped: {', '.join(both)}")
-        extra = sorted(set(self.feed_l1_patterns) - set(self.include_l1))
-        if extra:
-            raise ValueError(f"feed_l1_patterns for categories not included: {', '.join(extra)}")
+        for name in ("feed_l1_patterns", "link_l1_patterns"):
+            extra = sorted(set(getattr(self, name)) - set(self.include_l1))
+            if extra:
+                raise ValueError(f"{name} for categories not included: {', '.join(extra)}")
         return self
 
 

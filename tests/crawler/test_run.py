@@ -66,3 +66,20 @@ def test_stage_report_and_minutes(tmp_path, scope):
     assert r["catalog_products"] == 1 and r["total_seconds"] == 2550.0
     assert r["robots"]["content_signal"]["ai-train"] == "no"
     assert json.loads((tmp_path / "crawl_report.json").read_text(encoding="utf-8"))["stage_minutes"]["products"] == 30.0
+
+
+def test_add_l1_extends_a_saved_selection_without_changing_it(tmp_path, scope):
+    # user decision 2026-12-09: add the liquor products that are visible without the age pop-up
+    state = State(tmp_path / "crawl_state")
+    tree_path = tmp_path / "taxonomy_raw.json"
+    liquor = CAKES.replace("/cakes", "/liquor")
+    save_tree(build_tree([f"{CAKES}/price/a", f"{liquor}/price/wine"]), tree_path)
+    state.listings.append(rec("cakes/a", [1, 2, 3]), key="cakes/a")
+    s = scope.model_copy(update={"include_l1": ["cakes"], "feed_l1_patterns": {}})
+    before = selected_urls(state, s, tree_path, sample=None)
+    state.listings.append(rec("liquor/wine", [71, 72]), key="liquor/wine")
+    s2 = s.model_copy(update={"include_l1": ["cakes", "liquor"]})
+    after = selected_urls(state, s2, tree_path, sample=None, add_l1=["liquor"])
+    assert after[:3] == before and len(after) == 5 and all("/id7" in u for u in after[3:])
+    assert json.loads(state.selected.read_text(encoding="utf-8")) == after
+    assert selected_urls(state, s2, tree_path, sample=None, add_l1=["liquor"]) == after  # no duplicates

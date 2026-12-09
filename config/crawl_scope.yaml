@@ -32,16 +32,18 @@ include_l1:
   - books
   - home_lifestyle
   - giftvouchers
+  # User decision (2026-12-09): liquor too, but only the few products its pages show WITHOUT the
+  # "are you over 18?" pop-up (the bot never clicks it). Added after the main crawl with
+  # `--stage products --add-l1 liquor`, so the other 2,000 selected products did not change.
+  - liquor
 
 # Never crawled (not gifts, or not suitable for a gift agent).
 # Other L1s not chosen (occasion pages, groceries, ...) are simply left out:
 #   ayurvedic, bicycles, curd, greetingcards, grocery, party, pet, pirikara, childrens,
 #   schoolpride, sports, vegetables, household, ornaments, promotions, occasion pages
 #   (birthday, christmas, valentine, ...).
-#   User decision (2026-12-08): food and liquor are left out. Kapruka's food page has no products
-#   and no sub-categories; Kapruka's product feed lists no liquor products, and liquor pages need
-#   the "over 18" click the bot never makes. Their products still get listing names
-#   when they also appear in a crawled category.
+#   User decision (2026-12-08): food is left out: Kapruka's food page has no products and no
+#   sub-categories. Kapruka's product feeds list no liquor products (checked again 2026-12-09).
 skip_l1:
   - services
   - intimate_essentials
@@ -49,9 +51,14 @@ skip_l1:
   - pharmacy
   - realestate
 
-# Listing pages of these L1s hide products behind an "are you over 18?" pop-up. The bot never
-# clicks it: their products come from the product-feed sitemap (product ids containing the text).
-feed_l1_patterns: {}   # none today (liquor would be `liquor: liqu`, but the feed has no liquor ids)
+# L1s whose products come from the product-feed sitemap (product ids containing the text) instead of
+# listing pages. None today: the feeds hold no liquor ids, so liquor is listing-crawled (no clicks).
+feed_l1_patterns: {}
+# L1s whose listing pages show no product cards until the "are you over 18?" click, which the bot never
+# makes. A few of their products are still linked in the page: links whose id contains the text are selected.
+# Liquor (2026-12-09): 17 pages, 0 cards, 3 linked products (all sold out on the crawl day).
+link_l1_patterns:
+  liquor: liqu
 
 # Size of the catalog
 leaf_cap: 40                # products per leaf category (a listing page shows at most 30)
@@ -69,3 +76,11 @@ vision:
   enabled: true
   read_extra_images: false  # read only the main image of each product
   timeout_s: 120
+  # `--stage vision --retry-invalid` reads the photos whose read was invalid again. At temperature 0 a looping
+  # answer loops again, so the retry samples with a repeat penalty (spike 2026-12-09: 2 of 4 fixed per try).
+  retry:
+    temperature: 0.5
+    frequency_penalty: 1.5
+    presence_penalty: 1.0
+    max_tokens: 500
+    attempts: 3             # full reads per photo before it stays invalid

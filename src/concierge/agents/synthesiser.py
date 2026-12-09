@@ -1,0 +1,145 @@
+"""Synthesiser (design §5.8): one LLM call writes the draft from the tool results and recalled memory only.
+
+Code after the LLM enforces what must not depend on a prompt: only this turn's products, at most
+`synthesiser.max_products`, and the fixed unverified-ingredients warning + link for allergic recipients.
+"""
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+
+from loguru import logger
+
+from concierge.agents.types import AgentState, Draft
+from concierge.config import Settings, get_settings
+from concierge.llm.client import LLMError, chat_json
+from concierge.llm.prompts import UNVERIFIED_INGREDIENTS_WARNING, get_prompt_text
+from concierge.memory.long_term import CatalogHit
+from concierge.memory.short_term import ShownProduct
+
+PROMPT_NAME = "kapruka-synthesiser-system"
+MAX_PRODUCTS_IN_PROMPT = 8
+
+
+def _hits(state: AgentState) -> dict[str, CatalogHit]:
+    return {h.id: h for h in (state.catalog.hits if state.catalog else [])}
+
+
+def _price(p: dict) -> str:
+    v = p.get("price_lkr")
+    return f"LKR {v:,.0f}" if isinstance(v, (int, float)) else "price not listed"
+
+
+def shown_products(draft: Draft, state: AgentState) -> list[ShownProduct]:
+    hits = _hits(state)
+    out = []
+    for pid in draft.product_ids:
+        if pid in hits:
+            p = hits[pid].payload
+            out.append(ShownProduct(id=pid, name=p.get("name") or pid, family=p.get("family"),
+                                    price_lkr=p.get("price_lkr"), url=p.get("url")))
+    return out
+
+
+def _needs_warning(hit: CatalogHit, state: AgentState) -> bool:
+    if hit.ingredients_verified:
+        return False
+    c = state.constraints
+    if c.exclude_allergens or c.exclude_allergens_strict:
+        return True
+    return bool(c.household_exclude_allergens and hit.payload.get("contains_food"))
+
+
+class Synthesiser:
+    def __init__(self, chat_json_fn: Callable[..., Draft] = chat_json, settings: Settings | None = None) -> None:
+        self.chat_json_fn, self.settings = chat_json_fn, settings
+
+    @property
+    def max_products(self) -> int:
+        return (self.settings or get_settings()).synthesiser.max_products
+
+    def _inputs(self, state: AgentState) -> dict:
+        data: dict = {"message": state.message, "today": state.now.date().isoformat()}
+        if state.route:
+            data["route"] = {"intents": state.route.intents, "params": state.route.params.model_dump(
+                mode="json", exclude={"constraints"}), "clarify": state.route.clarify}
+        data["constraints"] = state.constraints.model_dump(mode="json", exclude_defaults=True)
+        if state.recall:
+            r = state.recall
+            data["memory"] = {
+                "recipients": r.recipients, "summary_mode": r.summary_mode, "structured": r.recalled_structured,
+                "taste": [f"{f.recipient}: {f.field} = {f.value}" for f in r.recalled_soft],
+                "recent_turns": [{"user": t.user, "assistant": t.assistant[:300]} for t in r.recalled_st[-3:]],
+            }
+            if r.stale_facts:
+                data["confirm_hint"] = ("Ask ONE short question to confirm this old fact: " +
+                                        "; ".join(f"{f.recipient} {f.field} = {f.value}" for f in r.stale_facts[:1]))
+        if state.catalog:
+            c = state.catalog
+            per = state.logistics.per_product if state.logistics else {}
+            data["products"] = [{
+                "id": h.id, "name": h.payload.get("name"), "price": _price(h.payload),
+                "availability": h.payload.get("availability"), "url": h.payload.get("url"),
+                "family": h.payload.get("family"), "ingredients_verified": h.ingredients_verified,
+                "allergens": h.payload.get("allergens"), "may_contain": h.payload.get("may_contain_allergens"),
+                "delivery": per[h.id].reason if h.id in per else None,
+            } for h in c.hits[:MAX_PRODUCTS_IN_PROMPT]]
+            data["catalog_notes"] = {"weak": c.weak, "relaxed": c.relaxations, "error": c.error}
+            if c.past_gift:
+                data["past_gift"] = c.past_gift.model_dump(mode="json")
+        if state.logistics:
+            g = state.logistics.general
+            data["delivery"] = g.model_dump(mode="json") if g else {"error": state.logistics.error}
+        if state.faq:
+            f = state.faq
+            data["faq"] = {"cached_answer": f.cached_answer,
+                           "chunks": [{"section": x.section, "text": x.text[:1200], "url": x.url} for x in f.chunks[:4]],
+                           "web": [{"title": w.title, "content": w.content[:1200], "url": w.url} for w in f.web],
+                           "sources": f.sources, "may_be_incomplete": f.incomplete, "error": f.error}
+        if state.direct:
+            data["direct_note"] = state.direct.note
+        return data
+
+    def run(self, state: AgentState) -> Draft:
+        messages = [{"role": "system", "content": get_prompt_text(PROMPT_NAME)},
+                    {"role": "user", "content": json.dumps(self._inputs(state), ensure_ascii=False, default=str)}]
+        try:
+            draft = self.chat_json_fn(messages, Draft, name="synthesiser")
+        except LLMError as exc:
+            logger.warning("synthesiser failed, using the plain fallback: {}", exc)
+            draft = self.fallback(state)
+        return self.enforce_rules(draft, state)
+
+    def enforce_rules(self, draft: Draft, state: AgentState) -> Draft:
+        hits = _hits(state)
+        ids = [pid for pid in dict.fromkeys(draft.product_ids) if pid in hits][: self.max_products]
+        answer = draft.answer.rstrip()
+        for pid in ids:
+            h = hits[pid]
+            url = h.payload.get("url") or ""
+            if _needs_warning(h, state) and url and UNVERIFIED_INGREDIENTS_WARNING.format(url=url) not in answer:
+                answer += f"\n\n{h.payload.get('name') or pid}: " + UNVERIFIED_INGREDIENTS_WARNING.format(url=url)
+        return Draft(answer=answer, product_ids=ids, asked_question=draft.asked_question)
+
+    def fallback(self, state: AgentState) -> Draft:
+        """A plain answer built by code from the tool results, so the user still gets real data."""
+        parts: list[str] = []
+        ids: list[str] = []
+        if state.catalog and state.catalog.hits:
+            lines = []
+            for h in state.catalog.hits[: self.max_products]:
+                ids.append(h.id)
+                lines.append(f"- {h.payload.get('name') or h.id}: {_price(h.payload)} {h.payload.get('url') or ''}".rstrip())
+            parts.append("Here is what I found on Kapruka:\n" + "\n".join(lines))
+        elif state.catalog and state.catalog.error:
+            parts.append("Sorry, product search is not available right now.")
+        if state.logistics and state.logistics.general:
+            parts.append(f"Delivery: {state.logistics.general.reason}.")
+        if state.faq:
+            if state.faq.cached_answer:
+                parts.append(state.faq.cached_answer)
+            elif state.faq.chunks:
+                parts.append(state.faq.chunks[0].text[:600] + f"\nSource: {state.faq.chunks[0].url}")
+        if not parts:
+            parts.append("Sorry, I could not prepare an answer right now. Could you try again?")
+        return Draft(answer="\n\n".join(parts), product_ids=ids)

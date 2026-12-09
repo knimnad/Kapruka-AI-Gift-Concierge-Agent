@@ -1,0 +1,104 @@
+"""Synthesiser + Direct agent (design §5.7-5.8). Fake chat_json only."""
+from __future__ import annotations
+
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
+from concierge.agents.direct_agent import DirectAgent
+from concierge.agents.synthesiser import Synthesiser, shown_products
+from concierge.agents.types import AgentState, CatalogResult, Draft, PastGiftOutcome
+from concierge.llm.client import LLMError
+from concierge.llm.prompts import UNVERIFIED_INGREDIENTS_WARNING
+from concierge.memory.long_term import CatalogHit
+from concierge.memory.recall import RecallResult, UsedFact
+from concierge.memory.semantic import UserProfile
+from concierge.state import RouteDecision, TurnConstraints
+
+NOW = datetime(2026, 12, 9, 9, tzinfo=ZoneInfo("Asia/Colombo"))
+WARN = UNVERIFIED_INGREDIENTS_WARNING.split("{url}")[0].strip()
+
+
+def hit(pid, verified=True, name=None, price=4500.0, food=True):
+    return CatalogHit(id=pid, score=0.9, ingredients_verified=verified,
+                      payload={"id": pid, "name": name or f"Cake {pid}", "price_lkr": price, "family": "cakes_bakery",
+                               "url": f"https://www.kapruka.com/p/{pid}", "availability": "in_stock",
+                               "contains_food": food, "allergens": ["unknown"] if not verified else ["gluten"]})
+
+
+def state(hits, constraints=None, past=None, stale=None) -> AgentState:
+    return AgentState(user_id="u", session_id="s", message="a cake for my wife", now=NOW,
+                      route=RouteDecision.model_validate({"intents": ["catalog_search"], "confidence": 0.9}),
+                      constraints=constraints or TurnConstraints(),
+                      catalog=CatalogResult(hits=hits, past_gift=past),
+                      recall=RecallResult(recipients=["wife"], stale_facts=stale or []))
+
+
+class Fake:
+    def __init__(self, out):
+        self.out, self.messages = out, None
+
+    def __call__(self, messages, schema, **kw):
+        self.messages, self.kw = messages, kw
+        if isinstance(self.out, Exception):
+            raise self.out
+        return self.out
+
+
+def test_unknown_id_dropped_and_max_products():
+    s = Synthesiser(chat_json_fn=Fake(None))
+    d = s.enforce_rules(Draft(answer="x", product_ids=["a", "ghost", "b", "c", "d"]), state([hit(x) for x in "abcd"]))
+    assert d.product_ids == ["a", "b", "c"]
+
+
+def test_unverified_warning_once_with_url():
+    st = state([hit("u1", verified=False)], TurnConstraints(exclude_allergens=["nuts"]))
+    s = Synthesiser(chat_json_fn=Fake(None))
+    d = s.enforce_rules(Draft(answer="Try Cake u1.", product_ids=["u1"]), st)
+    assert d.answer.count(WARN) == 1 and "https://www.kapruka.com/p/u1" in d.answer
+    again = s.enforce_rules(d, st)
+    assert again.answer.count(WARN) == 1
+
+
+def test_no_warning_without_allergen_constraints():
+    d = Synthesiser(chat_json_fn=Fake(None)).enforce_rules(Draft(answer="Try it.", product_ids=["u1"]),
+                                                          state([hit("u1", verified=False)]))
+    assert WARN not in d.answer
+
+
+def test_household_allergy_warns_only_for_food():
+    c = TurnConstraints(household_exclude_allergens=["nuts"])
+    s = Synthesiser(chat_json_fn=Fake(None))
+    assert WARN in s.enforce_rules(Draft(answer="a", product_ids=["f"]), state([hit("f", verified=False)], c)).answer
+    assert WARN not in s.enforce_rules(Draft(answer="a", product_ids=["t"]), state([hit("t", verified=False, food=False)], c)).answer
+
+
+def test_fallback_uses_real_products_only():
+    st = state([hit("a", name="Simple Joy Chocolate Cake", price=5640), hit("b", name="Ribbon Cake", price=3200)])
+    d = Synthesiser(chat_json_fn=Fake(LLMError("down"))).run(st)
+    assert "Simple Joy Chocolate Cake" in d.answer and "LKR 5,640" in d.answer and "Ribbon Cake" in d.answer
+    assert d.product_ids == ["a", "b"]
+
+
+def test_prompt_has_past_gift_reason_and_stale_hint():
+    fake = Fake(Draft(answer="ok", product_ids=["a"]))
+    past = PastGiftOutcome(product_id="n1", name="Opera Cake", status="unsafe", detail="contains nuts")
+    stale = [UsedFact(recipient="wife", field="sizes", value="M", how="exact")]
+    Synthesiser(chat_json_fn=fake).run(state([hit("a")], past=past, stale=stale))
+    text = "\n".join(m["content"] for m in fake.messages)
+    assert "contains nuts" in text and "Opera Cake" in text and "sizes" in text and "confirm" in text.lower()
+    assert fake.kw["name"] == "synthesiser"
+
+
+def test_shown_products():
+    st = state([hit("a", name="Choco", price=1000)])
+    sp = shown_products(Draft(answer="x", product_ids=["a"]), st)
+    assert sp[0].id == "a" and sp[0].name == "Choco" and sp[0].price_lkr == 1000 and sp[0].url.endswith("/a")
+
+
+def test_direct_agent_lists_past_gifts():
+    profile = UserProfile.model_validate({"recipients": {"mother": {"relation": "mother", "past_gifts": [
+        {"product_id": "f1", "name": "Rose Basket", "occasion": "birthday", "date": "2025-12-01", "outcome": "loved"}]}}})
+    st = AgentState(user_id="u", session_id="s", message="what did I send my mother last time?", now=NOW, profile=profile,
+                    recall=RecallResult(recipients=["mother"]))
+    note = DirectAgent().run(st).note
+    assert "Rose Basket" in note and "2025-12-01" in note

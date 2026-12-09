@@ -1,0 +1,121 @@
+"""build_constraints: router constraints + recalled profile → one TurnConstraints (design §5.3)."""
+from __future__ import annotations
+
+from concierge.agents.constraints import build_constraints, resolve_recipients
+from concierge.memory.recall import RecallResult
+from concierge.memory.semantic import UserProfile
+from concierge.state import RouteDecision
+
+
+def F(value: str, **kw) -> dict:
+    return {"value": value, "source": "user_stated", "added_at": "2026-01-01", "last_confirmed": "2026-01-01", **kw}
+
+
+def profile(**recipients: dict) -> UserProfile:
+    return UserProfile.model_validate({"recipients": {k: {"relation": k, **v} for k, v in recipients.items()}})
+
+
+def route(recipient: str | None = None, constraints: dict | None = None, occasion: str | None = None) -> RouteDecision:
+    return RouteDecision.model_validate({"intents": ["catalog_search"], "confidence": 0.9,
+                                         "params": {"recipient": recipient, "occasion": occasion,
+                                                    "constraints": constraints or {}}})
+
+
+def build(p: UserProfile, recipient: str | None = "wife", recalled: list[str] | None = None, **kw):
+    return build_constraints(route(recipient, **kw), RecallResult(recipients=recalled or []), p)
+
+
+def test_allergy_severity():
+    p = profile(wife={"safety": {"allergies": [F("nuts", severity="severe"), F("sesame"), F("eggs", severity="mild")]}})
+    c = build(p)
+    assert set(c.exclude_allergens) == {"nuts", "sesame", "eggs"}
+    assert set(c.exclude_allergens_strict) == {"nuts", "sesame"}
+
+
+def test_household_allergy_is_separate():
+    c = build(profile(wife={"safety": {"household_allergies": [F("nuts", member="son", severity="severe")]}}))
+    assert c.household_exclude_allergens == ["nuts"] and "nuts" not in c.exclude_allergens
+
+
+def test_avoid_alcohol_excludes_wine_spirits():
+    c = build(profile(wife={"safety": {"avoid_ingredients": [F("alcohol")]}}))
+    assert "alcohol" in c.exclude_ingredients and "wine_spirits" in c.exclude_families
+
+
+def test_health_flags():
+    assert "sugar_free" in build(profile(wife={"safety": {"health_flags": [F("diabetic")]}})).dietary
+    c = build(profile(wife={"safety": {"health_flags": [F("pregnant")]}}))
+    assert "alcohol" in c.exclude_ingredients and "wine_spirits" in c.exclude_families
+
+
+def test_pollen_sensitive():
+    c = build(profile(wife={"safety": {"pollen_or_fragrance_sensitive": True}}))
+    assert c.exclude_fragrant and "flowers_plants" in c.exclude_families
+
+
+def test_pets_colours_dietary_avoid_families():
+    c = build(profile(wife={"safety": {"pets": [F("cat")], "dietary": [F("vegetarian")]},
+                            "fit": {"disliked_colours": [F("black")], "avoid_families": [F("electronics")]}}))
+    assert c.exclude_toxic_to_pets == ["cat"] and c.exclude_colours == ["black"]
+    assert c.dietary == ["vegetarian"] and c.exclude_families == ["electronics"]
+
+
+def test_age_restricted_only_for_adults():
+    kid = profile(son={"age_group": "kids"})
+    assert build(kid, "son", constraints={"allow_age_restricted": True}).allow_age_restricted is False
+    adult = profile(wife={"age_group": "adult"})
+    assert build(adult, constraints={"allow_age_restricted": True}).allow_age_restricted is True
+    assert build(kid, "son").age_group == "kids"
+
+
+def test_gender_from_profile():
+    assert build(profile(wife={"gender": "female"})).gender == "female"
+    assert build(profile(wife={"gender": "other"})).gender is None
+
+
+def test_occasion_budget():
+    p = profile(wife={"fit": {"budget_lkr": {"default": {"max": 8000}, "birthday": {"max": 10000}}}})
+    assert build(p, occasion="birthday").budget_max_lkr == 10000
+    assert build(p, occasion="anniversary").budget_max_lkr == 8000
+    assert build(p, occasion="birthday", constraints={"budget_max_lkr": 6000}).budget_max_lkr == 6000
+
+
+def test_language_mapped_to_catalog_value():
+    assert build(profile(wife={"fit": {"language": "si"}})).language == "sinhala"
+
+
+def test_sizes_not_a_filter():
+    c = build(profile(wife={"fit": {"sizes": {"clothing": F("M")}}}))
+    assert c.sizes == {}
+
+
+def test_two_recipients_union():
+    p = profile(wife={"gender": "female", "age_group": "adult", "safety": {"allergies": [F("nuts", severity="severe")]},
+                      "fit": {"budget_lkr": {"default": {"max": 9000}}}},
+                son={"gender": "male", "age_group": "kids", "safety": {"allergies": [F("sesame", severity="mild"), F("nuts", severity="mild")]},
+                     "fit": {"budget_lkr": {"default": {"max": 2000}}}})
+    c = build(p, "wife", recalled=["wife", "son"])
+    assert set(c.exclude_allergens) == {"nuts", "sesame"}
+    assert c.exclude_allergens_strict == ["nuts"]
+    assert c.age_group == "kids" and c.gender == "female" and c.budget_max_lkr == 9000
+
+
+def test_unknown_recipient_gives_router_constraints_only():
+    p = profile(wife={"safety": {"allergies": [F("nuts", severity="severe")]}})
+    c = build(p, "sister", recalled=[], constraints={"families": ["cakes_bakery"]})
+    assert c.families == ["cakes_bakery"] and c.exclude_allergens == []
+
+
+def test_allergen_stated_this_turn_survives():
+    p = profile(wife={"safety": {"allergies": [F("eggs", severity="mild")]}})
+    c = build(p, constraints={"exclude_allergens": ["nuts"]})
+    assert {"nuts", "eggs"} <= set(c.exclude_allergens)
+
+
+def test_resolve_recipients_by_alias_then_recall():
+    p = profile(mother={"aliases": ["amma"], "name": "Kamala"}, wife={})
+    rec = RecallResult(recipients=["wife", "mother"])
+    assert resolve_recipients(route("Amma"), rec, p) == ["mother", "wife"]
+    assert resolve_recipients(route("kamala"), RecallResult(), p) == ["mother"]
+    assert resolve_recipients(route("sister"), RecallResult(), p) == []
+    assert resolve_recipients(route(None), rec, None) == []

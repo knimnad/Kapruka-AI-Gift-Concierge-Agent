@@ -373,7 +373,21 @@
    "data/images/babypack001006_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A package of Velona Cuddles Lital Swimmers Baby Swimming Pants.",
+   "visible_items": [
+    "package",
+    "swimming pants",
+    "boy and girl illustration"
+   ],
+   "colours": [
+    "blue, yellow, green"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "baby_mother",
   "product_type": "diapers",
   "vendor": null,
@@ -802,7 +816,22 @@
    "data/images/babypack001041_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A package of Velona Cuddles Ezy Pants in size M for ages between 6-11 kg.",
+   "visible_items": [
+    "velona",
+    "cuddles",
+    "M (6-11kg)",
+    "# velonacuddleseypants"
+   ],
+   "colours": [
+    "orange, white, blue"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "baby_mother",
   "product_type": "diapers",
   "vendor": null,
@@ -1082,7 +1111,20 @@
    "data/images/babypack001055_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A set of baby bibs hanging from hangers.",
+   "visible_items": [
+    "{'name': '', 'image_url': ''}"
+   ],
+   "colours": [
+    "#87CEEB",
+    "#E6EAED"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "baby_mother",
   "product_type": null,
   "vendor": null,
@@ -2101,7 +2143,21 @@
    "data/images/babypack001095_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A package of Lody baby diapers in size 5.",
+   "visible_items": [
+    "Lody Baby",
+    "Made in Turkey",
+    "24 pieces"
+   ],
+   "colours": [
+    "light blue, green"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "{\"en\":\"Baby Diapers\",\"fr\":\"Couches Bébé\",\"de\":\"Windeln für Babys\", \"zh\": \"婴儿纸尿裤\"}",
+   "style": [],
+   "confidence": 1.0
+  },
   "family": "baby_mother",
   "product_type": "diapers",
   "vendor": null,
@@ -2215,7 +2271,21 @@
    "data/images/babypack00139_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A pink and white baby playpen featuring a teddy bear theme.",
+   "visible_items": [
+    "baby playpen",
+    "teddy bears"
+   ],
+   "colours": [
+    "pink",
+    "white"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "baby_mother",
   "product_type": null,
   "vendor": null,
@@ -4348,7 +4418,29 @@
    "data/images/babypack00963_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A colorful baby mobile featuring five hanging animal figures.",
+   "visible_items": [
+    "star-shaped toy",
+    "green elephant",
+    "pink hippo",
+    "orange monkey",
+    "blue bear"
+   ],
+   "colours": [
+    "yellow (arm)",
+    "#00fffe (sky blue)",
+    "#4682b4 (light blue)",
+    "#e6f5dc (baby pink)",
+    "#7db91e (orange)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [
+    "cartoon"
+   ],
+   "confidence": 0.9
+  },
   "family": "baby_mother",
   "product_type": null,
   "vendor": null,
@@ -4948,7 +5040,22 @@
    "data/images/babypack00971_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A colorful toy box labeled 'FANCY CUBE' by HUANGER.",
+   "visible_items": [
+    "{'name': 'Green', 'location': [374, 168, 759, 502]}",
+    "{'name': ['Red', 'Blue'], 'location': [374, 168, 759, 502], 'details': [{'color_name': ['balloon']}]}",
+    "{'name': ['Yellow'], 'location': [374, 168, 759, 502]}",
+    "{'name': ['Orange', 'Blue'], 'location': [374, 168, 759, 502], 'details': [{'color_name': ['ice cream']}]}",
+    "{'name': ['Green', '', ''], 'location': [374, 168, 759, 502]}",
+    "{'name': ['Red', ''], 'location': [374, 168, 759, 502]}"
+   ],
+   "colours": [],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 1.0
+  },
   "family": "baby_mother",
   "product_type": null,
   "vendor": null,
@@ -5393,7 +5500,18 @@
    "data/images/babypack00976_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Baby Care Set",
+   "visible_items": [
+    "scissors",
+    "nail clipper"
+   ],
+   "colours": [],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "baby_mother",
   "product_type": null,
   "vendor": null,
@@ -6737,7 +6855,21 @@
    "data/images/book001062_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Grade 5 Environmental Studies book cover",
+   "visible_items": [
+    "{'name': ['children playing in a park']}",
+    "{'name': ['#NewSyllabus-2020', '#MasterGuidoPublication', '#EnvironmentalStudies']}"
+   ],
+   "colours": [
+    "#FFD7E6",
+    "#41B883"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "books_stationery",
   "product_type": "book",
   "vendor": null,
@@ -9135,7 +9267,24 @@
    "data/images/book001776_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A book titled 'Who Are These People?' by Leena Nandan.",
+   "visible_items": [
+    "book cover",
+    "title text",
+    "author's name"
+   ],
+   "colours": [
+    "black background",
+    "white title text"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "A gripping tribute to the fight against terror, and a thrilling glimpse into the lives of Indian civil servants. —Vikas Swarup Leena Nandan",
+   "style": [
+    "modern book cover with dramatic imagery"
+   ],
+   "confidence": 0.9
+  },
   "family": "books_stationery",
   "product_type": "book",
   "vendor": null,
@@ -15501,7 +15650,19 @@
    "data/images/book00966_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A stack of children's storybooks featuring fairy tales.",
+   "visible_items": [
+    "{'name': '', 'description': ''}"
+   ],
+   "colours": [
+    "#003967"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "books_stationery",
   "product_type": "book",
   "vendor": null,
@@ -19556,7 +19717,18 @@
    "data/images/cake00ka002216_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A close-up of a dessert with whipped cream and chocolate chips.",
+   "visible_items": [
+    "{'type': 'whipped cream', 'colour': ['white', '#f4faee']}",
+    "{'type': ['chocolate chips'], 'colour': ['dark brown', '#3a150c']}"
+   ],
+   "colours": [],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "cakes_bakery",
   "product_type": "cake",
   "vendor": "Kapruka",
@@ -19718,7 +19890,20 @@
    "data/images/cake00ka002246_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A gold-colored 'Happy New Year' sign placed on a cake covered in small golden decorations.",
+   "visible_items": [
+    "gold-colored 'Happy New Year' sign",
+    "cake"
+   ],
+   "colours": [
+    "gold"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "'Happy New Year'",
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "cakes_bakery",
   "product_type": "ribbon_cake",
   "vendor": "Kapruka",
@@ -23999,7 +24184,22 @@
    "data/images/cakecg00221_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A festive chocolate ornament featuring red and white round candies adorned with gold leaves and red cherries.",
+   "visible_items": [
+    "chocolate ornaments",
+    "gold leaf decorations"
+   ],
+   "colours": [
+    "red",
+    "white",
+    "#f3f3f3"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "cakes_bakery",
   "product_type": "cake",
   "vendor": "Cinnamon Grand",
@@ -30265,7 +30465,23 @@
    "data/images/cakehtn00279_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A rectangular cake decorated with gold leaves and colorful macarons.",
+   "visible_items": [
+    "{'type': 'cake', 'color': ['white', '#FFD700']}",
+    "{'type': '', 'color': []}"
+   ],
+   "colours": [
+    "#FFFFFF",
+    "#948356"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [
+    "elegance"
+   ],
+   "confidence": 0.5
+  },
   "family": "cakes_bakery",
   "product_type": "ribbon_cake",
   "vendor": "Colombo Hilton",
@@ -31327,7 +31543,25 @@
    "data/images/cakejava00194_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A chocolate cake decorated with heart-shaped decorations and a golden 'love' sign.",
+   "visible_items": [
+    "chocolate cake",
+    "heart-shaped decorations",
+    "gold-colored 'love' sign"
+   ],
+   "colours": [
+    "brown (cake)",
+    "#FF6B35 (pinkish base of the cake)",
+    "#E07A5F, #D1482C, and #9ACD32 (various shades of chocolate and red for decorations)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [
+    "festive"
+   ],
+   "confidence": 0.9
+  },
   "family": "cakes_bakery",
   "product_type": "cake",
   "vendor": "Java",
@@ -37237,7 +37471,20 @@
    "data/images/chocolates001581_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A festive chocolate advent calendar surrounded by Christmas decorations.",
+   "visible_items": [
+    "{'name': 'Chocolates', 'location': [248, 439, 635, 827]}"
+   ],
+   "colours": [
+    "{'main_colour': '#FF0000'}",
+    "{'secondary_colours': ['#FFFFFF', '#CFCFCE']}"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "chocolates_sweets",
   "product_type": "chocolate_box",
   "vendor": "Java",
@@ -37551,7 +37798,24 @@
    "data/images/chocolates001642_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Kandos Mint Cream Dark Chocolate",
+   "visible_items": [
+    "dark chocolate",
+    "mint cream centre"
+   ],
+   "colours": [
+    "green",
+    "#ff6f18 (red)",
+    "#2e4053 (black)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "{'name': '% Cocoa Dark Chocolate with Mint Cream Centre', 'confidence_level': [1]}",
+   "style": [
+    "product packaging"
+   ],
+   "confidence": 0.5
+  },
   "family": "chocolates_sweets",
   "product_type": "chocolates",
   "vendor": null,
@@ -40391,7 +40655,23 @@
    "data/images/chocolates002002_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Back view of a chocolate bar packaging",
+   "visible_items": [
+    "Ingredients list",
+    "Nutrition information",
+    "Barcode"
+   ],
+   "colours": [
+    "Brown"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [
+    "product_info"
+   ],
+   "confidence": 0.9
+  },
   "family": "chocolates_sweets",
   "product_type": "chocolates",
   "vendor": null,
@@ -41205,7 +41485,20 @@
    "data/images/chocolates002054_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A bag of Christmas-themed sugar cookies in festive packaging.",
+   "visible_items": [
+    "bag",
+    "cookies"
+   ],
+   "colours": [
+    "yellow"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "chocolates_sweets",
   "product_type": "biscuits",
   "vendor": null,
@@ -41357,7 +41650,21 @@
    "data/images/chocolates002055_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Christmas-themed cookie gift basket in a red tray.",
+   "visible_items": [
+    "cookies",
+    "mug",
+    "christmas tree decorations"
+   ],
+   "colours": [
+    "red, white, green"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "{'text_content': 'Merry Christmas'} {'text_content': 'Smart Cookies'}",
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "hampers_combos",
   "product_type": "hamper",
   "vendor": null,
@@ -41492,7 +41799,22 @@
    "data/images/chocolates002059_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Christmas Ginger Cookies in a clear plastic bag tied with a red ribbon and snowflake tag.",
+   "visible_items": [
+    "ginger cookies",
+    "red ribbon",
+    "snowflake tag"
+   ],
+   "colours": [
+    "brown (cookies)",
+    "#FF6B35 (ribbon)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "chocolates_sweets",
   "product_type": "biscuits",
   "vendor": null,
@@ -42000,7 +42322,24 @@
    "data/images/chocolates00709_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A box of chocolates in a gift box with 'BE MERRY' written on it.",
+   "visible_items": [
+    "Gourmet Chocolates",
+    "A variety of chocolate pieces inside the box"
+   ],
+   "colours": [
+    "#FFD700",
+    "#8B4513",
+    "#C24F1E"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "BE MERRY",
+   "style": [
+    "gift box with chocolates, decorative ribbon"
+   ],
+   "confidence": 0.9
+  },
   "family": "chocolates_sweets",
   "product_type": "chocolate_box",
   "vendor": "Gerard Mendis Chocolatier",
@@ -42151,7 +42490,19 @@
    "data/images/chocolates00760_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A box of assorted chocolates in a white and gold gift box.",
+   "visible_items": [
+    "{'item_type': '', 'colour': ''}"
+   ],
+   "colours": [
+    "[]"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "chocolates_sweets",
   "product_type": "chocolates",
   "vendor": null,
@@ -45640,7 +45991,21 @@
    "data/images/chocolates00ka00235_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A box of assorted colorful cookies in a festive gift box.",
+   "visible_items": [
+    "cookies",
+    "red and white gifts",
+    "Christmas tree decoration"
+   ],
+   "colours": [
+    "red, green, gold"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "chocolates_sweets",
   "product_type": "chocolates",
   "vendor": "Kapruka",
@@ -45653,6 +46018,7 @@
    "Chocolates > Kapruka Chocolates"
   ],
   "allergens": [
+   "gluten",
    "unknown"
   ],
   "may_contain_allergens": [],
@@ -45692,7 +46058,7 @@
    "product_type": "name",
    "vendor": "breadcrumb",
    "occasions": "name",
-   "allergens": "default",
+   "allergens": "image",
    "dietary": "default",
    "ingredient_flags": "default",
    "toxic_to_pets": "not_applicable",
@@ -45701,7 +46067,7 @@
    "same_day_available": "default",
    "flavours": "bullets"
   },
-  "tag_confidence": 0.683
+  "tag_confidence": 0.692
  },
  {
   "id": "chocolates00ka00236",
@@ -45769,7 +46135,23 @@
    "data/images/chocolates00ka00236_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A festive chocolate box filled with various treats and a decorative '2021' design.",
+   "visible_items": [
+    "chocolates",
+    "nuts",
+    "candies"
+   ],
+   "colours": [
+    "brown",
+    "red",
+    "gold"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.9
+  },
   "family": "chocolates_sweets",
   "product_type": "chocolates",
   "vendor": "Kapruka",
@@ -49832,7 +50214,22 @@
    "data/images/combochtefl15_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A bouquet of flowers in a mug next to a box of chocolates and a greeting card.",
+   "visible_items": [
+    "bouquet",
+    "mug",
+    "chocolates",
+    "greeting_card"
+   ],
+   "colours": [
+    "pink, red, orange, white"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -50118,7 +50515,22 @@
    "data/images/combochtefl21_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A Father's Day gift set featuring a mug with 'DAD' written on it and a chocolate bar in a box.",
+   "visible_items": [
+    "mug",
+    "chocolate bar",
+    "card"
+   ],
+   "colours": [
+    "white",
+    "#65102b"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "{'item': 'mug', 'text': 'DAD'} {'item': 'chocolate bar', 'text': ''}",
+   "style": [],
+   "confidence": 1.0
+  },
   "family": "hampers_combos",
   "product_type": "combo",
   "vendor": null,
@@ -50255,7 +50667,23 @@
    "data/images/combochtefl29_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A bouquet of roses and chocolates wrapped in brown paper next to a bottle of champagne.",
+   "visible_items": [
+    "bouquet",
+    "chocolates",
+    "candle"
+   ],
+   "colours": [
+    "red (roses)",
+    "brown (paper)",
+    "green (chocolate balls)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.9
+  },
   "family": "hampers_combos",
   "product_type": "combo",
   "vendor": null,
@@ -54974,7 +55402,23 @@
    "data/images/comboflfa21_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Enchanteur Romantic body care set with a bouquet of flowers.",
+   "visible_items": [
+    "Enchanteur lotion",
+    "Roll-on deodorant",
+    "Body wash"
+   ],
+   "colours": [
+    "Pink, white"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "{'product_name': 'Lotion', 'brand': 'Enchanteur'} {'product_name': 'Deo Roll On', 'brand': 'Enchanteur'} {'product_name': 'Body Wash', 'brand': 'Enchanteur'}",
+   "style": [
+    "Romantic and elegant"
+   ],
+   "confidence": 0.9
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -56759,7 +57203,21 @@
    "data/images/combogick53_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A plush Santa Claus toy next to a small Christmas tree.",
+   "visible_items": [
+    "plush Santa Claus",
+    "Christmas tree"
+   ],
+   "colours": [
+    "red",
+    "white"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.95
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -57465,7 +57923,20 @@
    "data/images/combogifl102_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A bouquet of flowers and a card that reads 'Best Teacher Ever'.",
+   "visible_items": [
+    "{'bbox_2d': [309, 418, 567, 632], 'label': ''}"
+   ],
+   "colours": [
+    "#FECBFF",
+    "#EAEAEA"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "hampers_combos",
   "product_type": "combo",
   "vendor": null,
@@ -58046,7 +58517,22 @@
    "data/images/combogifl95_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A teddy bear next to a bouquet of roses and chocolates.",
+   "visible_items": [
+    "teddy bear",
+    "bouquet of roses",
+    "chocolates"
+   ],
+   "colours": [
+    "pink",
+    "#FF69B4"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 1.0
+  },
   "family": "hampers_combos",
   "product_type": "combo",
   "vendor": null,
@@ -59073,7 +59559,23 @@
    "data/images/combogite18_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A collection of skincare and beauty products including Vaseline, a hair spray bottle labeled 'Cinderella', Sunsilk shampoo, and Prevense Skincare lip balm.",
+   "visible_items": [
+    "{'type': 'Vaseline', 'position_x': [35, 296], 'size_x': [241, 780]}",
+    "{'type': '<br>Cinderella<br>', 'position_y': [-159, -204], 'size_y': [368, 735]}",
+    "{'type': '<br>Sunsilk Onion & Jojoba Oil Hair Fall Resist Shampoo', 'position_x': [429, 160], 'size_x': [582, 740]}",
+    "{'type': '<br>Prevense Skincare<br>', 'position_y': [-385, -195], 'size_y': [673, 721]}"
+   ],
+   "colours": [
+    "#FFA0DD",
+    "#E4DCCB"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "Cinderella <br>ONION & JOJOBA OIL<br>Hair Fall Resist SHAMPOO",
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "hampers_combos",
   "product_type": "hamper",
   "vendor": null,
@@ -59193,7 +59695,20 @@
    "data/images/combogite19_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Faber-Castell Bi-Colour Pencils in a package and Atlas Dino Pastels.",
+   "visible_items": [
+    "Bi-Colour Pencils",
+    "Pastels"
+   ],
+   "colours": [
+    "Red, yellow, green, blue"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "FABER-CASTELL Bi-Colour Pencils - Made with lead and wood None",
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "hampers_combos",
   "product_type": "combo",
   "vendor": null,
@@ -59654,7 +60169,15 @@
    "data/images/combokcg15_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "DIY knitting machine toy set in packaging",
+   "visible_items": [],
+   "colours": [],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.0
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -59766,7 +60289,24 @@
    "data/images/combokcg18_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "SpongeBob plush toy surrounded by baby care products",
+   "visible_items": [
+    "{'name': 'SpongeBob plush toy', 'position': [59, 78, 694, 523]}",
+    "{'name': '<i>Khomba Baby</i> Shampoo', 'position': [140, 431, 280, 791]}",
+    "{'name': '<i>Khomba Baby</i> Cologne', 'position': [265, 523, 459, 836]}",
+    "{'name': '<i>Khomba Baby</i> Soap', 'position': [470, 471, 768, 712]}",
+    "{'name': '<i>Khomba Baby</i> Cream', 'position': [695, 530, 851, 829]}"
+   ],
+   "colours": [
+    "{'name': 'SpongeBob plush toy', 'colour': 'Yellow'}",
+    "{'name': '<i>Khomba Baby</i> Shampoo', 'colour': '/'}"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "Herbal None None",
+   "style": [],
+   "confidence": 0.9
+  },
   "family": "hampers_combos",
   "product_type": "combo",
   "vendor": null,
@@ -66116,7 +66656,21 @@
    "data/images/cosmetics001710_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Fairever Beauty Lift Face Cream packaging and tube",
+   "visible_items": [
+    "Face cream",
+    "Box",
+    "Tube"
+   ],
+   "colours": [
+    "Purple, Pink, White"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "beauty_fragrance",
   "product_type": "skincare",
   "vendor": null,
@@ -79506,7 +80060,26 @@
    "data/images/customgift00340_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A Christmas-themed mug featuring Santa Claus, a reindeer, and a snowman.",
+   "visible_items": [
+    "Christmas tree",
+    "Santa Claus",
+    "reindeer",
+    "snowman"
+   ],
+   "colours": [
+    "red handle with heart shape",
+    "#ffffff (inside)",
+    "#0c2e43 (christmas tree)",
+    "#d95f6a (santa hat)",
+    "#beccb2 (background)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 1.0
+  },
   "family": "personalized_gifts",
   "product_type": "mug",
   "vendor": null,
@@ -84226,7 +84799,23 @@
    "data/images/customgree00225_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A personalized Christmas card featuring a couple in front of a scenic mountain backdrop.",
+   "visible_items": [
+    "couple",
+    "mountain",
+    "card"
+   ],
+   "colours": [
+    "white (dress)",
+    "#808080 (shirt)",
+    "#32CD32 (background)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 1.0
+  },
   "family": "personalized_gifts",
   "product_type": "greeting_card",
   "vendor": null,
@@ -84271,7 +84860,8 @@
   "dimensions": null,
   "colours": [
    "gold",
-   "green"
+   "green",
+   "white"
   ],
   "personalization_type": null,
   "tag_source": {
@@ -86336,7 +86926,22 @@
    "data/images/ef_pc_book0v2404p00409_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A collection of Dork Diaries books arranged in a row.",
+   "visible_items": [
+    "{'position_x': [259, 306], 'position_y': [184, -30]}",
+    "{'position_x': [378, 297], 'position_y': [-154.6]}"
+   ],
+   "colours": [
+    "#FADADD",
+    "#ECECDA",
+    "#BDD9D4"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "Rachel Renée Russell Dork diaries",
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "books_stationery",
   "product_type": "book",
   "vendor": null,
@@ -88309,7 +88914,24 @@
    "data/images/ef_pc_book0v2909p00317_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Two posters depicting themes of sex and guilt.",
+   "visible_items": [
+    "{'item_type': ['sex'], 'description': ['high heel', 'penis', '@']}",
+    "{'item_type': ['guilt'], 'description': ['@', '#']}"
+   ],
+   "colours": [
+    "{'colour_name_or_hex_code': '#f0e6d2'}",
+    "{'colour_name_or_hex_code': '#847c9a'}"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [
+    "cartoon",
+    "@"
+   ],
+   "confidence": 0.5
+  },
   "family": "books_stationery",
   "product_type": "book",
   "vendor": null,
@@ -91427,7 +92049,22 @@
    "data/images/ef_pc_choc0v2505pod00153_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A red KitKat pouch containing individually wrapped chocolate bars.",
+   "visible_items": [
+    "{'name': 'KitKat', 'position': [610, 234]}",
+    "{'name': '<NAME>', 'position': [598, 317]}"
+   ],
+   "colours": [
+    "red"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [
+    "packaging"
+   ],
+   "confidence": 0.9
+  },
   "family": "chocolates_sweets",
   "product_type": "chocolates",
   "vendor": null,
@@ -93179,7 +93816,23 @@
    "data/images/ef_pc_choc0v5150pod00008p_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A dark and white chocolate brownie in a foil tray next to its packaging.",
+   "visible_items": [
+    "brownie",
+    "chocolate chips",
+    "foil tray"
+   ],
+   "colours": [
+    "dark brown (brownie)",
+    "#ff0026 (red)",
+    "#f5a81b (silver)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "chocolates_sweets",
   "product_type": "chocolates",
   "vendor": null,
@@ -95088,7 +95741,21 @@
    "data/images/ef_pc_choc0v571pod00024_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A selection of chocolate bars and a small teddy bear in colorful packaging.",
+   "visible_items": [
+    "Dairy Milk",
+    "Marshmallows",
+    "Teddy Bear"
+   ],
+   "colours": [
+    "Purple, Pink, Green, Yellow"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "chocolates_sweets",
   "product_type": "chocolates",
   "vendor": null,
@@ -112334,7 +113001,20 @@
    "data/images/ef_pc_cosm0v18pod00033p_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A pink manicure kit in a leather case.",
+   "visible_items": [
+    "scissors",
+    "manicure set"
+   ],
+   "colours": [
+    "pink"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "beauty_fragrance",
   "product_type": null,
   "vendor": null,
@@ -112470,7 +113150,21 @@
    "data/images/ef_pc_cosm0v2033p00003_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A makeup bag containing various skincare and beauty products.",
+   "visible_items": [
+    "Dior Prestige",
+    "Rose in Woman's Land",
+    "Eyebrow pencil"
+   ],
+   "colours": [
+    "beige, black, white"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "beauty_fragrance",
   "product_type": "makeup",
   "vendor": null,
@@ -113344,7 +114038,21 @@
    "data/images/ef_pc_cosm0v2364pod00050_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A black electric wine bottle opener with various ingredient icons and descriptions.",
+   "visible_items": [
+    "{'item_type': ['black electric wine bottle opener'], 'location': [364, 142, 537, 630]}",
+    "{'item_type': ['natural carbon', 'amla oil extract', 'bahera oil extract'], 'location': [89, 527, 190, 652], 'confidence': [1.0]}"
+   ],
+   "colours": [
+    "{'text_on_product': None}",
+    "{'text_on_product': ['black', 'orange']}"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "beauty_fragrance",
   "product_type": null,
   "vendor": null,
@@ -113361,7 +114069,7 @@
   ],
   "may_contain_allergens": [],
   "ingredients_verified": false,
-  "contains_food": false,
+  "contains_food": true,
   "dietary": [],
   "ingredient_flags": [],
   "toxic_to_pets": [],
@@ -118998,7 +119706,21 @@
    "data/images/ef_pc_cust0v44pod00001_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A white pillow with a colorful 'Happy Birthday' message and an area for personalization.",
+   "visible_items": [
+    "pillow",
+    "text"
+   ],
+   "colours": [
+    "white",
+    "#4286f4"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "'your image here'",
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "personalized_gifts",
   "product_type": null,
   "vendor": null,
@@ -119039,7 +119761,9 @@
   "gift_suitable": true,
   "material": [],
   "dimensions": null,
-  "colours": [],
+  "colours": [
+   "white"
+  ],
   "personalization_type": null,
   "tag_source": {
    "family": "breadcrumb",
@@ -119051,9 +119775,10 @@
    "age_restricted": "default",
    "recipient_fit.gender": "bullets",
    "is_perishable": "breadcrumb",
-   "same_day_available": "default"
+   "same_day_available": "default",
+   "colours": "image"
   },
-  "tag_confidence": 0.825
+  "tag_confidence": 0.795
  },
  {
   "id": "ef_pc_cust0v44pod00005",
@@ -119434,7 +120159,21 @@
    "data/images/ef_pc_cust0v44pod00023_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Three Christmas-themed mugs with a personalized photo frame hanging above them.",
+   "visible_items": [
+    "Christmas ornaments",
+    "holly leaves",
+    "snowflakes"
+   ],
+   "colours": [
+    "red, white, blue"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "personalized_gifts",
   "product_type": "mug",
   "vendor": null,
@@ -119483,7 +120222,8 @@
   "colours": [
    "white",
    "red",
-   "green"
+   "green",
+   "blue"
   ],
   "personalization_type": null,
   "tag_source": {
@@ -119698,7 +120438,20 @@
    "data/images/ef_pc_cust0v44pod00025_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A Spider-Man pillow featuring a festive Christmas design.",
+   "visible_items": [
+    "Spider-Man holding a Starbucks cup",
+    "Christmas decorations around him"
+   ],
+   "colours": [
+    "Red, white, and green"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "personalized_gifts",
   "product_type": null,
   "vendor": null,
@@ -119739,7 +120492,11 @@
   "gift_suitable": true,
   "material": [],
   "dimensions": null,
-  "colours": [],
+  "colours": [
+   "red",
+   "white",
+   "green"
+  ],
   "personalization_type": null,
   "tag_source": {
    "family": "breadcrumb",
@@ -119751,9 +120508,10 @@
    "age_restricted": "default",
    "recipient_fit.gender": "name",
    "is_perishable": "breadcrumb",
-   "same_day_available": "default"
+   "same_day_available": "default",
+   "colours": "image"
   },
-  "tag_confidence": 0.83
+  "tag_confidence": 0.8
  },
  {
   "id": "ef_pc_cust0v44pod00035",
@@ -121371,7 +122129,20 @@
    "data/images/ef_pc_elec0v1768pod00019_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A handheld gaming console displaying a vibrant game library.",
+   "visible_items": [
+    "handheld gaming console",
+    "display screen"
+   ],
+   "colours": [
+    "white, black, green and blue lights"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "electronics",
   "product_type": null,
   "vendor": null,
@@ -121414,7 +122185,12 @@
   "power_w": null,
   "capacity": null,
   "connectivity": [],
-  "colours": [],
+  "colours": [
+   "white",
+   "black",
+   "green",
+   "blue"
+  ],
   "tag_source": {
    "family": "breadcrumb",
    "allergens": "not_applicable",
@@ -121423,9 +122199,10 @@
    "toxic_to_pets": "not_applicable",
    "age_restricted": "default",
    "is_perishable": "breadcrumb",
-   "same_day_available": "default"
+   "same_day_available": "default",
+   "colours": "image"
   },
-  "tag_confidence": 0.838
+  "tag_confidence": 0.8
  },
  {
   "id": "ef_pc_elec0v1876pod00201",
@@ -122576,7 +123353,21 @@
    "data/images/ef_pc_elec0v1905pod00703p_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Innovative Lockable Mount for BMAX MaxMini B6 Plus monitor",
+   "visible_items": [
+    "lockable mount",
+    "BMAX MaxMini B6 Plus monitor"
+   ],
+   "colours": [
+    "grey",
+    "#b5b5b5"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "electronics",
   "product_type": null,
   "vendor": null,
@@ -122626,7 +123417,9 @@
    "wi-fi",
    "bluetooth"
   ],
-  "colours": [],
+  "colours": [
+   "grey"
+  ],
   "tag_source": {
    "family": "breadcrumb",
    "allergens": "not_applicable",
@@ -122638,9 +123431,10 @@
    "same_day_available": "default",
    "warranty_months": "specs",
    "capacity": "specs",
-   "connectivity": "description"
+   "connectivity": "description",
+   "colours": "image"
   },
-  "tag_confidence": 0.845
+  "tag_confidence": 0.817
  },
  {
   "id": "ef_pc_elec0v1954pod00016",
@@ -136175,7 +136969,21 @@
    "data/images/ef_pc_fashion0v1954pod00003_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A grey backpack open to reveal a variety of items including books and electronic devices.",
+   "visible_items": [
+    "books",
+    "wireless earbuds"
+   ],
+   "colours": [
+    "grey",
+    "#1e3a45"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "fashion_accessories",
   "product_type": null,
   "vendor": null,
@@ -136218,7 +137026,8 @@
   "karat": null,
   "gemstone": [],
   "colours": [
-   "black"
+   "black",
+   "grey"
   ],
   "tag_source": {
    "family": "breadcrumb",
@@ -139467,7 +140276,19 @@
    "data/images/ef_pc_fashion0v2310p00059_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A cute pink bunny hat.",
+   "visible_items": [
+    "bunny hat"
+   ],
+   "colours": [
+    "pink"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.8
+  },
   "family": "fashion_accessories",
   "product_type": null,
   "vendor": null,
@@ -142672,7 +143493,20 @@
    "data/images/ef_pc_fashion0v3146p00002_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A necklace made from various spices and seeds arranged in an artistic manner.",
+   "visible_items": [
+    "{'item_type': '', 'image_url': ''}"
+   ],
+   "colours": [
+    "['#FFD032', '#F5E64C']",
+    "['#B1AF90', '#A8743C']"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "fashion_accessories",
   "product_type": null,
   "vendor": null,
@@ -143122,7 +143956,22 @@
    "data/images/ef_pc_fashion0v4625p00014_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A set of colorful hair clips featuring various cartoon characters and shapes.",
+   "visible_items": [
+    "Unicorn",
+    "Butterfly",
+    "Heart-shaped clip"
+   ],
+   "colours": [
+    "Pink",
+    "#FFC147"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "fashion_accessories",
   "product_type": null,
   "vendor": null,
@@ -143413,7 +144262,23 @@
    "data/images/ef_pc_fashion0v4625p00018_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A set of colorful hair clips featuring various cartoon characters.",
+   "visible_items": [
+    "{'position': [73, 280], 'size': [154, 659]}",
+    "{'position': [240, 286], 'size': [375, 671]}",
+    "{'position': [439, 291], 'size': [580, 680]}",
+    "{'position': [714, 299], 'size': [854, 670]}"
+   ],
+   "colours": [
+    "pink",
+    "blue"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 1.0
+  },
   "family": "fashion_accessories",
   "product_type": null,
   "vendor": null,
@@ -153522,7 +154387,20 @@
    "data/images/ef_pc_gift0v1133pod00025_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A gift box containing various items like black tea, roasted almonds, and a lip balm.",
+   "visible_items": [
+    "{'name': '', 'image_url': ''}"
+   ],
+   "colours": [
+    "#FF6B35",
+    "#E01A24"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "black tea",
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -154829,7 +155707,21 @@
    "data/images/ef_pc_gift0v1133pod00068_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A box containing various items including Adidas perfume and Pringles.",
+   "visible_items": [
+    "Adidas perfume",
+    "Pringles chips",
+    "Kisses chocolate"
+   ],
+   "colours": [
+    "black, red, blue"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -155478,7 +156370,23 @@
    "data/images/ef_pc_gift0v1133pod00076_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Heart-shaped gift box filled with various beauty and grooming products.",
+   "visible_items": [
+    "{'type': 'KitKat', 'position': [128, 140, 367, 395]}",
+    "{'type': ['mint charcoal', 'wokasi wax'], 'position': [267, 140, 485, 460]}",
+    "{'type': ['OREO', '<NAME>', '<NAME>'], 'position': [359, 139, 687, 502]}",
+    "{'type': ['<NAME>', 'Gentleman'], 'position': [404, 126, 814, 637]}"
+   ],
+   "colours": [
+    "red",
+    "blue"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.9
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -155786,7 +156694,23 @@
    "data/images/ef_pc_gift0v1133pod00079_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A gift box containing a crochet teddy bear holding a heart, a mug with 'You are my happy place' written on it, pistachios in an envelope labeled 'Nuts About You', and other small items.",
+   "visible_items": [
+    "{'name': 'Crochet teddy bear', 'position': [542, 196], 'color': ['brown', '#e0ebf3']}",
+    "{'name': 'Heart-shaped pillow', 'position': [578, 349], 'color': ['red', '#d2b1ff'], 'possible_allergens': ['']}",
+    "{'name': \"'You are my happy place'\", 'position': [607, 436], 'text_on_product': None}",
+    "{'name': ['Pistachios', '#e2dab5'], 'position': [189, 491], 'colour': ['#e2dab5']}"
+   ],
+   "colours": [
+    "#f0f0f0",
+    "#b367ff"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -156287,7 +157211,24 @@
    "data/images/ef_pc_gift0v1133pod00086_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A gift box containing various items including a bottle of perfume, chocolates, and makeup products.",
+   "visible_items": [
+    "Bottle of perfume",
+    "Chocolate bar",
+    "Makeup palette",
+    "Macaron cookies"
+   ],
+   "colours": [
+    "Purple (box)",
+    "#FFC107 (makeup palette)",
+    "#E69F00 (macarons)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -156301,6 +157242,7 @@
    "Giftset > Gift Sets For Her > Anniversary"
   ],
   "allergens": [
+   "gluten",
    "unknown"
   ],
   "may_contain_allergens": [],
@@ -156339,7 +157281,7 @@
    "family": "breadcrumb",
    "product_type": "name",
    "occasions": "listing",
-   "allergens": "default",
+   "allergens": "image",
    "dietary": "default",
    "ingredient_flags": "default",
    "toxic_to_pets": "not_applicable",
@@ -156349,7 +157291,7 @@
    "same_day_available": "default",
    "flavours": "bullets"
   },
-  "tag_confidence": 0.688
+  "tag_confidence": 0.696
  },
  {
   "id": "ef_pc_gift0v1133pod00087",
@@ -156428,7 +157370,26 @@
    "data/images/ef_pc_gift0v1133pod00087_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A heart-shaped box filled with various snacks and treats.",
+   "visible_items": [
+    "{'name': 'Kinder Bueno', 'position': [78, 124, 356, 329]}",
+    "{'name': '', 'position': [107, 146, 425, 380]}",
+    "{'name': '', 'position': [287, 198, 456, 379]}",
+    "{'name': '', 'position': [301, 126, 425, 260]}",
+    "{'name': '', 'position': [458, 217, 589, 309]}",
+    "{'name': '', 'position': [734, 201, 816, 326]}",
+    "{'name': '', 'position': [545, -1], 'text_on_product': None}"
+   ],
+   "colours": [
+    "#FFD7A9",
+    "#E0C0B4"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -156752,7 +157713,24 @@
    "data/images/ef_pc_gift0v1133pod00090_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A gift box filled with various items including chocolates, a mug, and other small gifts.",
+   "visible_items": [
+    "chocolates",
+    "mug",
+    "nail polish",
+    "soap bar"
+   ],
+   "colours": [
+    "pink",
+    "#800724",
+    "#D9365E"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 1.0
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -157260,7 +158238,20 @@
    "data/images/ef_pc_gift0v1133pod00138_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A gift box containing a pink towel with a silver bow, various bath items such as bath salts and soap bars.",
+   "visible_items": [
+    "{'name': '', 'image_url': ''}"
+   ],
+   "colours": [
+    "#FF69B4",
+    "#E0E0E0"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "AURELIA SOAPWORKS",
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -157762,7 +158753,26 @@
    "data/images/ef_pc_gift0v1133pod00146_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A gift box containing various items including a drink bottle, deodorant, wax paste, cookies n' cream bars, and snack mix.",
+   "visible_items": [
+    "drink bottle",
+    "deodorant",
+    "wax paste",
+    "cookies n' cream bars",
+    "snack mix"
+   ],
+   "colours": [
+    "black (drink bottle)",
+    "#2E5C80 (blue deodorant)",
+    "#0D1F3B (dark blue wax paste)",
+    "#4A97FF (teal cookies wrapper)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 1.0
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -159760,7 +160770,24 @@
    "data/images/ef_pc_gift0v1133pod00240_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A festive gift box filled with various chocolate and snack items.",
+   "visible_items": [
+    "{'name': 'Ferrero Rocher', 'position': [158, 146, 539, 472]}",
+    "{'name': '[Torent] Carré Wafers', 'position': [106, 398, 320, 725]}",
+    "{'name': '[Scrumptious] Rich Cake', 'position': [304, 469, 518, 739]}",
+    "{'name': '[Totally Baked] Butter Cookies', 'position': [622, 178, 805, 410]}",
+    "{'name': \"[Baker's Delight] Kinder Bueno\", 'position': [539, 497, 783, 749]}"
+   ],
+   "colours": [
+    "['gold', '#FFD26F']",
+    "['red', '#EF0101']"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "{'[Torent] Carré Wafers': None, '[Scrumptious] Rich Cake': None}",
+   "style": [],
+   "confidence": 0.95
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -160031,7 +161058,27 @@
    "data/images/ef_pc_gift0v1133pod00249_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A festive gift box filled with various Christmas-themed treats.",
+   "visible_items": [
+    "{'name': 'Melbourne Instant Oats', 'location': [184, 203, 459, 567]}",
+    "{'name': '', 'location': [97, 168, 223, 518]}",
+    "{'name': '', 'location': [304, 168, 439, 550]}",
+    "{'name': '', 'location': [477, 169, 623, 527]}",
+    "{'name': '', 'location': [580, 168, 739, 432]}",
+    "{'name': '', 'location': [547, 168, 740, 529]}"
+   ],
+   "colours": [
+    "#BBDDEE",
+    "#F6FAFD",
+    "#C0CAFF",
+    "#A3D3AF"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 1.0
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -160609,7 +161656,20 @@
    "data/images/ef_pc_gift0v164pod00041_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A variety of children's stationery and toys arranged neatly.",
+   "visible_items": [
+    "{'name': '', 'type': ''}"
+   ],
+   "colours": [
+    "Ń˖",
+    "Ń˧"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -162306,7 +163366,20 @@
    "data/images/ef_pc_gift0v2450pod00305_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A box filled with various items including a plush toy and stationery.",
+   "visible_items": [
+    "{'name': '', 'description': ''}"
+   ],
+   "colours": [
+    "#008463",
+    "#B2B2FF"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -162562,7 +163635,26 @@
    "data/images/ef_pc_gift0v2450pod00325_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A gift box filled with various items such as scrunchies, a plush toy, and other decorative objects.",
+   "visible_items": [
+    "{'name': 'Plush Toy', 'position': [495, 342, 670, 518]}",
+    "{'name': 'Scrunched Items', 'position': [69, 472, 417, 698]}",
+    "{'name': 'Lip Balm', 'position': [350, 378, 510, 698]}",
+    "{'name': 'Candle', 'position': [241, 469, 375, 697]}"
+   ],
+   "colours": [
+    "['Yellow']",
+    "['Orange']",
+    "['Blue']"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "Happy Birthday lovely yellow",
+   "style": [
+    "Cartoon"
+   ],
+   "confidence": 0.8
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -163496,7 +164588,29 @@
    "data/images/ef_pc_gift0v2616pod00128_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A Christmas-themed gift box filled with various items.",
+   "visible_items": [
+    "{'item_type': 'Santa Claus mug', 'color': '#F6D821'}",
+    "{'item_type': [\"Raspberry & Goji Hershey's Chocolate\"], 'colour': '#C43750'}",
+    "{'item_type': ['Tic-Tac-Toe game set'], 'colour': ['#FDF9D8', '#E2B6A1', '#FFBEAD', '#FDCAAF']}",
+    "{'item_type': ['Scented candle with floral design'], 'color': ['#FFE4EC']}",
+    "{'item_type': ['Christmas-themed soap bar'], 'colour': ['#F6D821', '#C79E0B']}",
+    "{'item_type': ['Scarf and bow tie gift set'], 'color': ['#FFA500', '#FFE4EC']}"
+   ],
+   "colours": [
+    "#F6D821",
+    "#C79E0B",
+    "#FEFCFA",
+    "#FFBEAD"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [
+    "Christmas gift box"
+   ],
+   "confidence": 0.5
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -163895,7 +165009,22 @@
    "data/images/ef_pc_gift0v2616pod00131_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A white box containing various beauty products.",
+   "visible_items": [
+    "Tipsy Lips Moisturizing Balm",
+    "Grape Mask Sheet",
+    "Wanderlust Body Oil"
+   ],
+   "colours": [
+    "purple",
+    "#FFC147"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "{'product_name': 'Fresh To Go Grape Mask Sheet'} {'product_name': 'Tipsy Lips Moisturizing Balm'}",
+   "style": [],
+   "confidence": 0.9
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -164206,7 +165335,24 @@
    "data/images/ef_pc_gift0v2624pod00141p_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A gift box containing various items including Adidas deodorant, Pringles chips, Hershey's chocolate bars, and a Merry Christmas card.",
+   "visible_items": [
+    "Adidas Dynamic Pulse Deodorant",
+    "Pringles Original Can",
+    "Hershey's Butterscotch Delight Chocolate Bar",
+    "Christmas Card"
+   ],
+   "colours": [
+    "Blue (deodorant)",
+    "Orange (chocolate bar)",
+    "#8B008B (black wallet with red details)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "Adidas Dynamic Pulse Eau de Toilette None None None",
+   "style": [],
+   "confidence": 1.0
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -164350,7 +165496,23 @@
    "data/images/ef_pc_gift0v2624pod00142p_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A collection of items including a bar of Oreo chocolate, a bottle of Nivea Men Fresh Clean deodorant, and other personal care products.",
+   "visible_items": [
+    "OREO",
+    "NIVEA MEN FRESH CLEAN DEODORANT",
+    "WOKAIL WAX",
+    "CALMING WAVES SOAP"
+   ],
+   "colours": [
+    "blue",
+    "#0476bd"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "None None",
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -168460,7 +169622,21 @@
    "data/images/ef_pc_gift0v571pod00371_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A graduation-themed bouquet featuring a teddy bear dressed in a gown and cap surrounded by red roses.",
+   "visible_items": [
+    "teddy bear wearing graduation attire",
+    "red roses",
+    "black gift wrap"
+   ],
+   "colours": [
+    "red, black, gold"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "hampers_combos",
   "product_type": "gift_set",
   "vendor": null,
@@ -170173,7 +171349,20 @@
    "data/images/ef_pc_home0v18pod00066p_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A collage of four images showing a white portable table in various settings.",
+   "visible_items": [
+    "{'type': '', 'description': ''}"
+   ],
+   "colours": [
+    "['white', '']",
+    "['beige', '']"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "home_lifestyle",
   "product_type": "laptop_stand",
   "vendor": null,
@@ -170215,7 +171404,9 @@
    "steel"
   ],
   "dimensions": null,
-  "colours": [],
+  "colours": [
+   "white"
+  ],
   "personalization_type": null,
   "tag_source": {
    "family": "breadcrumb",
@@ -170227,9 +171418,10 @@
    "age_restricted": "default",
    "is_perishable": "breadcrumb",
    "same_day_available": "default",
-   "material": "bullets"
+   "material": "bullets",
+   "colours": "image"
   },
-  "tag_confidence": 0.825
+  "tag_confidence": 0.795
  },
  {
   "id": "ef_pc_home0v18pod00155p",
@@ -176893,7 +178085,21 @@
    "data/images/ef_pc_home0v2686pod00016_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A set of USB accessories including a wireless adapter and two charging cables.",
+   "visible_items": [
+    "wireless adapter",
+    "USB cable",
+    "charging cable"
+   ],
+   "colours": [
+    "blue"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "home_lifestyle",
   "product_type": null,
   "vendor": null,
@@ -176932,7 +178138,9 @@
   "gift_suitable": true,
   "material": [],
   "dimensions": null,
-  "colours": [],
+  "colours": [
+   "blue"
+  ],
   "personalization_type": null,
   "tag_source": {
    "family": "breadcrumb",
@@ -176942,9 +178150,10 @@
    "toxic_to_pets": "not_applicable",
    "age_restricted": "default",
    "is_perishable": "breadcrumb",
-   "same_day_available": "default"
+   "same_day_available": "default",
+   "colours": "image"
   },
-  "tag_confidence": 0.838
+  "tag_confidence": 0.8
  },
  {
   "id": "ef_pc_home0v2686pod00024",
@@ -178485,7 +179694,20 @@
    "data/images/ef_pc_home0v2686pod00252_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A five-tier shoe rack filled with various pairs of shoes.",
+   "visible_items": [
+    "{'type': 'shoes', 'color': ['white', '#FF0014', '#E53935', '#C72F6B']}"
+   ],
+   "colours": [
+    "{'name': '', 'hexcode_16bit_rgb_value_list': []}",
+    "{'name': '', 'hexcode_16bit_rgb_value_list': ['#FF0014', '#E53935', '#C72F6B']}"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "home_lifestyle",
   "product_type": null,
   "vendor": null,
@@ -180652,7 +181874,20 @@
    "data/images/ef_pc_home0v3833pod00007_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Three-tiered black metal fruit basket with wooden handles and wire baskets for holding fruits.",
+   "visible_items": [
+    "{'item_type': ['fruits'], 'count': [7]}"
+   ],
+   "colours": [
+    "{'colour_name': ['black']}",
+    "{'colour_name': ['wooden handle', None, None], '#_of_objects_in_grouping_with_same_colour_or_text_value': [2]}"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "home_lifestyle",
   "product_type": null,
   "vendor": null,
@@ -180697,7 +181932,9 @@
    "wooden"
   ],
   "dimensions": null,
-  "colours": [],
+  "colours": [
+   "black"
+  ],
   "personalization_type": null,
   "tag_source": {
    "family": "breadcrumb",
@@ -180708,9 +181945,10 @@
    "age_restricted": "default",
    "is_perishable": "breadcrumb",
    "same_day_available": "default",
-   "material": "name"
+   "material": "name",
+   "colours": "image"
   },
-  "tag_confidence": 0.672
+  "tag_confidence": 0.655
  },
  {
   "id": "ef_pc_home0v4463pod00014fdp",
@@ -183538,7 +184776,24 @@
    "data/images/ef_pc_home0v5460pod00010_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A four-panel canvas artwork depicting a majestic sailing ship against a backdrop of blue sky and sea.",
+   "visible_items": [
+    "canvas",
+    "sailing ship",
+    "blue sky",
+    "sea"
+   ],
+   "colours": [
+    "blue (sky)",
+    "#2876dd (ship sails)",
+    "#4169e1 (ship hull)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "home_lifestyle",
   "product_type": null,
   "vendor": null,
@@ -185960,7 +187215,21 @@
    "data/images/ef_pc_jewe0v2216p00166_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A close-up of a rugged black watch with blue accents.",
+   "visible_items": [
+    "watch face",
+    "text on watch"
+   ],
+   "colours": [
+    "black",
+    "#2876dd (blue)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "jewellery_watches",
   "product_type": "watch",
   "vendor": null,
@@ -189183,7 +190452,21 @@
    "data/images/ef_pc_jewe0v4625p00073_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A set of gold heart-themed jewelry displayed in a luxurious setting.",
+   "visible_items": [
+    "gold bracelet",
+    "heart-shaped earrings",
+    "necklace"
+   ],
+   "colours": [
+    "gold"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "jewellery_watches",
   "product_type": null,
   "vendor": null,
@@ -193742,7 +195025,25 @@
    "data/images/ef_pc_kids0v2686pod00208_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A set of colorful alloy racing car toys arranged in a display box.",
+   "visible_items": [
+    "48 Alloy Racing Car Toys"
+   ],
+   "colours": [
+    "Red, Blue, Yellow, Green",
+    "#0c2d5f",
+    "#e6194b",
+    "#3cb371"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "{'text': '[Kapruka]', 'confidence_score': 1} {'text': '[48 Alloy Racing Car Toys]', 'confidence_score': 0.95}",
+   "style": [
+    "Product Display",
+    "#6d7c3b"
+   ],
+   "confidence": 0.5
+  },
   "family": "toys_kids",
   "product_type": "model_car",
   "vendor": null,
@@ -196967,7 +198268,21 @@
    "data/images/ef_pc_kids0v711p00044_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A Funko Pop! figurine of Kakashi Hatake from Naruto.",
+   "visible_items": [
+    "Kakashi Hatake",
+    "Funko Pop! box"
+   ],
+   "colours": [
+    "blue",
+    "#45B7D1"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "toys_kids",
   "product_type": null,
   "vendor": null,
@@ -197163,6 +198478,365 @@
    "size_cm": "name"
   },
   "tag_confidence": 0.845
+ },
+ {
+  "id": "ef_pc_liqu0v713pod00053",
+  "sku": "EF_PC_LIQU0V713POD00053",
+  "name": "OLD KEG Whisky 750ML",
+  "url": "https://www.kapruka.com/lk/buyonline/old-keg-whisky-750ml/kid/ef_pc_liqu0v713pod00053",
+  "category_path": [
+   "Liquor",
+   "Local Liquor"
+  ],
+  "category": "Liquor",
+  "subcategory": "Local Liquor",
+  "sub_subcategory": null,
+  "brand": "Rockland",
+  "seller": "Wine-World-PVT-Ltd",
+  "google_product_category_id": "417",
+  "item_group": "LIQUOR",
+  "price": {
+   "amount": 7500.0,
+   "currency": "LKR"
+  },
+  "price_lkr": 7500.0,
+  "original_price": null,
+  "discount_pct": null,
+  "availability": "out_of_stock",
+  "description": "Liquor items are not available for sale in Sri Lanka",
+  "bullets": [],
+  "specs": {},
+  "qa": [],
+  "rating": 5.0,
+  "review_count": 54,
+  "image_url": "https://static2.kapruka.com/product-image/width=700,quality=93,f=auto/https://partnercentral.kapruka.com/kapruka-pc/assets/images/product/pc00405/liqu0v713p00053/liqu0v713p00053_2.jpg",
+  "image_urls": [
+   "https://static2.kapruka.com/product-image/width=700,quality=93,f=auto/https://partnercentral.kapruka.com/kapruka-pc/assets/images/product/pc00405/liqu0v713p00053/liqu0v713p00053_2.jpg",
+   "https://static2.kapruka.com/product-image/width=700,quality=93,f=auto/https://partnercentral.kapruka.com/kapruka-pc/assets/images/product/pc00405/liqu0v713p00053/liqu0v713p00053_3.jpg",
+   "https://static2.kapruka.com/product-image/width=700,quality=93,f=auto/https://partnercentral.kapruka.com/kapruka-pc/assets/images/product/pc00405/liqu0v713p00053/liqu0v713p00053_1.jpg",
+   "https://partnercentral.kapruka.com/kapruka-pc/assets/images/product/pc00405/liqu0v713p00053/liqu0v713p00053_1.jpg"
+  ],
+  "image_alt": "OLD KEG Whisky 750ML",
+  "weight": null,
+  "age_restricted": true,
+  "scraped_at": "2026-12-09T04:23:46+00:00",
+  "listing_memberships": [],
+  "image_paths": [
+   "data/images/ef_pc_liqu0v713pod00053_0.jpg",
+   "data/images/ef_pc_liqu0v713pod00053_1.jpg"
+  ],
+  "image_status": "ok",
+  "image_read": {
+   "caption": "A bottle of Old Keg Whisky",
+   "visible_items": [
+    "bottle",
+    "label"
+   ],
+   "colours": [
+    "gold",
+    "#FFB6C1"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "{'@type_name': None, '@content_type_name': None} {'@type_name': None, '@content_type_name': ['Шено', 'Fine Superior Whisky']}",
+   "style": [
+    "product"
+   ],
+   "confidence": 0.5
+  },
+  "family": "wine_spirits",
+  "product_type": "spirits",
+  "vendor": null,
+  "occasions": [],
+  "collections": [],
+  "category_prefixes": [
+   "Liquor",
+   "Liquor > Local Liquor"
+  ],
+  "allergens": [],
+  "may_contain_allergens": [],
+  "ingredients_verified": true,
+  "contains_food": false,
+  "dietary": [],
+  "ingredient_flags": [
+   "alcohol"
+  ],
+  "toxic_to_pets": [],
+  "fragrant": null,
+  "recipient_fit": {
+   "gender": [
+    "any"
+   ],
+   "age_group": [
+    "any"
+   ],
+   "relations": [
+    "any"
+   ]
+  },
+  "price_band": "mid",
+  "is_physical": true,
+  "is_perishable": false,
+  "needs_fast_delivery": false,
+  "same_day_available": false,
+  "personalizable": false,
+  "gift_suitable": true,
+  "drink_type": "spirits",
+  "volume_ml": 750.0,
+  "abv": null,
+  "tag_source": {
+   "family": "breadcrumb",
+   "product_type": "breadcrumb",
+   "allergens": "not_applicable",
+   "dietary": "not_applicable",
+   "ingredient_flags": "breadcrumb",
+   "toxic_to_pets": "not_applicable",
+   "age_restricted": "breadcrumb",
+   "is_perishable": "breadcrumb",
+   "same_day_available": "default",
+   "drink_type": "breadcrumb",
+   "volume_ml": "name"
+  },
+  "tag_confidence": 0.9
+ },
+ {
+  "id": "ef_pc_liqu0v713pod00173",
+  "sku": "EF_PC_LIQU0V713POD00173",
+  "name": "Jacobs Creek Merlot 750ml",
+  "url": "https://www.kapruka.com/lk/buyonline/jacobs-creek-merlot-750ml/kid/ef_pc_liqu0v713pod00173",
+  "category_path": [
+   "Liquor",
+   "Wine",
+   "International"
+  ],
+  "category": "Liquor",
+  "subcategory": "Wine",
+  "sub_subcategory": "International",
+  "brand": "Rockland",
+  "seller": "Wine-World-PVT-Ltd",
+  "google_product_category_id": "421",
+  "item_group": "LIQUOR",
+  "price": {
+   "amount": 9000.0,
+   "currency": "LKR"
+  },
+  "price_lkr": 9000.0,
+  "original_price": null,
+  "discount_pct": null,
+  "availability": "out_of_stock",
+  "description": "Liquor items are not available for sale in Sri Lanka",
+  "bullets": [],
+  "specs": {},
+  "qa": [],
+  "rating": 4.1,
+  "review_count": 37,
+  "image_url": "https://static2.kapruka.com/product-image/width=700,quality=93,f=auto/https://partnercentral.kapruka.com/kapruka-pc/assets/images/product/pc00405/liqu0v713p00173/liqu0v713p00173_2.jpg",
+  "image_urls": [
+   "https://static2.kapruka.com/product-image/width=700,quality=93,f=auto/https://partnercentral.kapruka.com/kapruka-pc/assets/images/product/pc00405/liqu0v713p00173/liqu0v713p00173_2.jpg",
+   "https://static2.kapruka.com/product-image/width=700,quality=93,f=auto/https://partnercentral.kapruka.com/kapruka-pc/assets/images/product/pc00405/liqu0v713p00173/liqu0v713p00173_3.jpg",
+   "https://static2.kapruka.com/product-image/width=700,quality=93,f=auto/https://partnercentral.kapruka.com/kapruka-pc/assets/images/product/pc00405/liqu0v713p00173/liqu0v713p00173_1.jpg",
+   "https://partnercentral.kapruka.com/kapruka-pc/assets/images/product/pc00405/liqu0v713p00173/liqu0v713p00173_1.jpg"
+  ],
+  "image_alt": "Jacobs Creek Merlot 750ml",
+  "weight": null,
+  "age_restricted": true,
+  "scraped_at": "2026-12-09T04:23:49+00:00",
+  "listing_memberships": [],
+  "image_paths": [
+   "data/images/ef_pc_liqu0v713pod00173_0.jpg",
+   "data/images/ef_pc_liqu0v713pod00173_1.jpg"
+  ],
+  "image_status": "ok",
+  "image_read": {
+   "caption": "A bottle of Jacob's Creek Merlot wine from Australia.",
+   "visible_items": [
+    "{'item_name': \"Jacob's Creek Merlot\", 'colour1': '#F0B238', 'colour2': '#E69C47'}"
+   ],
+   "colours": [
+    "#F0B238",
+    "#E69C47"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "{'text_content': ''} Jacob's Creek Merlot Australia",
+   "style": [],
+   "confidence": 0.5
+  },
+  "family": "wine_spirits",
+  "product_type": "wine",
+  "vendor": null,
+  "occasions": [],
+  "collections": [],
+  "category_prefixes": [
+   "Liquor",
+   "Liquor > Wine",
+   "Liquor > Wine > International"
+  ],
+  "allergens": [
+   "unknown"
+  ],
+  "may_contain_allergens": [],
+  "ingredients_verified": false,
+  "contains_food": true,
+  "dietary": [],
+  "ingredient_flags": [
+   "alcohol"
+  ],
+  "toxic_to_pets": [],
+  "fragrant": null,
+  "recipient_fit": {
+   "gender": [
+    "any"
+   ],
+   "age_group": [
+    "any"
+   ],
+   "relations": [
+    "any"
+   ]
+  },
+  "price_band": "mid",
+  "is_physical": true,
+  "is_perishable": false,
+  "needs_fast_delivery": false,
+  "same_day_available": false,
+  "personalizable": false,
+  "gift_suitable": true,
+  "drink_type": "wine",
+  "volume_ml": 750.0,
+  "abv": null,
+  "tag_source": {
+   "family": "breadcrumb",
+   "product_type": "breadcrumb",
+   "allergens": "default",
+   "dietary": "default",
+   "ingredient_flags": "breadcrumb",
+   "toxic_to_pets": "not_applicable",
+   "age_restricted": "breadcrumb",
+   "is_perishable": "breadcrumb",
+   "same_day_available": "default",
+   "drink_type": "breadcrumb",
+   "volume_ml": "name"
+  },
+  "tag_confidence": 0.791
+ },
+ {
+  "id": "ef_pc_liqu0v713pod00174",
+  "sku": "EF_PC_LIQU0V713POD00174",
+  "name": "Jacobs Creek Pinot Grigio 750ml",
+  "url": "https://www.kapruka.com/lk/buyonline/jacobs-creek-pinot-grigio-750ml/kid/ef_pc_liqu0v713pod00174",
+  "category_path": [
+   "Liquor",
+   "Wine",
+   "International"
+  ],
+  "category": "Liquor",
+  "subcategory": "Wine",
+  "sub_subcategory": "International",
+  "brand": "Rockland",
+  "seller": "Wine-World-PVT-Ltd",
+  "google_product_category_id": "421",
+  "item_group": "LIQUOR",
+  "price": {
+   "amount": 9600.0,
+   "currency": "LKR"
+  },
+  "price_lkr": 9600.0,
+  "original_price": null,
+  "discount_pct": null,
+  "availability": "out_of_stock",
+  "description": "Liquor items are not available for sale in Sri Lanka",
+  "bullets": [],
+  "specs": {},
+  "qa": [],
+  "rating": 4.5,
+  "review_count": 43,
+  "image_url": "https://static2.kapruka.com/product-image/width=700,quality=93,f=auto/https://partnercentral.kapruka.com/kapruka-pc/assets/images/product/pc00405/liqu0v713p00174/liqu0v713p00174_2.jpg",
+  "image_urls": [
+   "https://static2.kapruka.com/product-image/width=700,quality=93,f=auto/https://partnercentral.kapruka.com/kapruka-pc/assets/images/product/pc00405/liqu0v713p00174/liqu0v713p00174_2.jpg",
+   "https://static2.kapruka.com/product-image/width=700,quality=93,f=auto/https://partnercentral.kapruka.com/kapruka-pc/assets/images/product/pc00405/liqu0v713p00174/liqu0v713p00174_3.jpg",
+   "https://static2.kapruka.com/product-image/width=700,quality=93,f=auto/https://partnercentral.kapruka.com/kapruka-pc/assets/images/product/pc00405/liqu0v713p00174/liqu0v713p00174_1.jpg",
+   "https://partnercentral.kapruka.com/kapruka-pc/assets/images/product/pc00405/liqu0v713p00174/liqu0v713p00174_1.jpg"
+  ],
+  "image_alt": "Jacobs Creek Pinot Grigio 750ml",
+  "weight": null,
+  "age_restricted": true,
+  "scraped_at": "2026-12-09T04:23:52+00:00",
+  "listing_memberships": [],
+  "image_paths": [
+   "data/images/ef_pc_liqu0v713pod00174_0.jpg",
+   "data/images/ef_pc_liqu0v713pod00174_1.jpg"
+  ],
+  "image_status": "ok",
+  "image_read": {
+   "caption": "A bottle of Jacob's Creek Pinot Grigio wine.",
+   "visible_items": [
+    "Jacob's Creek Pinot Grigio"
+   ],
+   "colours": [
+    "green",
+    "#82b17a"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "{'_type_': '', '_value_': ''} {'_type_': '', '_value_': 'Pinot Grigio', 'confidence': 0.95}",
+   "style": [],
+   "confidence": 1.0
+  },
+  "family": "wine_spirits",
+  "product_type": "wine",
+  "vendor": null,
+  "occasions": [],
+  "collections": [],
+  "category_prefixes": [
+   "Liquor",
+   "Liquor > Wine",
+   "Liquor > Wine > International"
+  ],
+  "allergens": [
+   "unknown"
+  ],
+  "may_contain_allergens": [],
+  "ingredients_verified": false,
+  "contains_food": true,
+  "dietary": [],
+  "ingredient_flags": [
+   "alcohol"
+  ],
+  "toxic_to_pets": [],
+  "fragrant": null,
+  "recipient_fit": {
+   "gender": [
+    "any"
+   ],
+   "age_group": [
+    "any"
+   ],
+   "relations": [
+    "any"
+   ]
+  },
+  "price_band": "mid",
+  "is_physical": true,
+  "is_perishable": false,
+  "needs_fast_delivery": false,
+  "same_day_available": false,
+  "personalizable": false,
+  "gift_suitable": true,
+  "drink_type": "wine",
+  "volume_ml": 750.0,
+  "abv": null,
+  "tag_source": {
+   "family": "breadcrumb",
+   "product_type": "breadcrumb",
+   "allergens": "default",
+   "dietary": "default",
+   "ingredient_flags": "breadcrumb",
+   "toxic_to_pets": "not_applicable",
+   "age_restricted": "breadcrumb",
+   "is_perishable": "breadcrumb",
+   "same_day_available": "default",
+   "drink_type": "breadcrumb",
+   "volume_ml": "name"
+  },
+  "tag_confidence": 0.791
  },
  {
   "id": "ef_pc_moth0v1141p00025",
@@ -201265,7 +202939,21 @@
    "data/images/ef_pc_moth0v2686pod00196_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Large Capacity Diaper Bag",
+   "visible_items": [
+    "{'name': 'Diaper bag', 'colour': '#FFCC66'}",
+    "{'name': '', '_type_': ''}",
+    "{'_type_': ''}"
+   ],
+   "colours": [
+    "#FFCC66"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "baby_mother",
   "product_type": "diapers",
   "vendor": null,
@@ -201725,7 +203413,22 @@
    "data/images/ef_pc_moth0v2686pod00221_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A baby activity gym in a box.",
+   "visible_items": [
+    "baby activity gym",
+    "boxed"
+   ],
+   "colours": [
+    "red",
+    "white",
+    "#0f4d73"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "Piano Fitness Rack",
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "baby_mother",
   "product_type": null,
   "vendor": null,
@@ -202454,7 +204157,20 @@
    "data/images/ef_pc_moth0v2686pod00254_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A baby wearing a colorful head support cushion.",
+   "visible_items": [
+    "baby",
+    "head support cushion"
+   ],
+   "colours": [
+    "red, blue, green"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "baby_mother",
   "product_type": null,
   "vendor": null,
@@ -202711,7 +204427,22 @@
    "data/images/ef_pc_moth0v2686pod00326_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A black and white baby bassinet with a mesh canopy.",
+   "visible_items": [
+    "bassinet",
+    "canopy"
+   ],
+   "colours": [
+    "black",
+    "#042735",
+    "#98D1E6"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "baby_mother",
   "product_type": null,
   "vendor": null,
@@ -218932,7 +220663,20 @@
    "data/images/elec00a6075_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A Sanford SF3328EK Electric Kettle in red color.",
+   "visible_items": [
+    "electric kettle",
+    "red color"
+   ],
+   "colours": [
+    "red"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "Sanford",
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "electronics",
   "product_type": null,
   "vendor": null,
@@ -218975,7 +220719,9 @@
   "power_w": null,
   "capacity": "1.7l",
   "connectivity": [],
-  "colours": [],
+  "colours": [
+   "red"
+  ],
   "tag_source": {
    "family": "breadcrumb",
    "allergens": "not_applicable",
@@ -218985,9 +220731,10 @@
    "age_restricted": "default",
    "is_perishable": "breadcrumb",
    "same_day_available": "default",
-   "capacity": "name"
+   "capacity": "name",
+   "colours": "image"
   },
-  "tag_confidence": 0.833
+  "tag_confidence": 0.8
  },
  {
   "id": "elec00a6081",
@@ -225143,7 +226890,23 @@
    "data/images/fashion0010783_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A display of skincare products from Janet Ayurveda featuring orange and almond scents.",
+   "visible_items": [
+    "lip balm",
+    "body spray",
+    "eyetreatment serum",
+    "under eye dark circle remover cream",
+    "face wash"
+   ],
+   "colours": [
+    "orange, brown, white"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "{'_type_': 'product_name', '_value_': 'Janet Ayurveda'} {'_type_': 'brand', '_value_': ' Janet Ayurveda'}",
+   "style": [],
+   "confidence": 0.9
+  },
   "family": "fashion_accessories",
   "product_type": "wallet",
   "vendor": null,
@@ -225159,6 +226922,7 @@
   ],
   "allergens": [
    "nuts",
+   "dairy",
    "unknown"
   ],
   "may_contain_allergens": [],
@@ -225193,7 +226957,9 @@
   "gemstone": [],
   "colours": [
    "brown",
-   "orange"
+   "orange",
+   "cream",
+   "white"
   ],
   "tag_source": {
    "family": "breadcrumb",
@@ -225274,7 +227040,23 @@
    "data/images/fashion0010789_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A set of men's accessories including a wallet, belt, and tie.",
+   "visible_items": [
+    "{'name': 'Wallet', 'location': [72, 538, 354, 786]}",
+    "{'name': 'Belt', 'location': [379, 590, 629, 864]}",
+    "{'name': 'Tie', 'location': [681, 475, 807, 792]}"
+   ],
+   "colours": [
+    "{'name': 'Wallet', 'color': 'black'}",
+    "{'name': 'Belt', 'color': [{'name': 'Black'}, {'name': 'Brown'}]}",
+    "{'name': 'Tie', 'colour': ['blue']}"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.95
+  },
   "family": "fashion_accessories",
   "product_type": null,
   "vendor": null,
@@ -231937,7 +233719,20 @@
    "data/images/flowers00t2146_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A bouquet of flowers wrapped in purple paper and tied with a white ribbon.",
+   "visible_items": [
+    "{'type': 'flowers', 'description': ['various types of flowers', '#purple, #pink']}"
+   ],
+   "colours": [
+    "#purple",
+    "#pink"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "flowers_plants",
   "product_type": "bouquet",
   "vendor": null,
@@ -234432,7 +236227,20 @@
    "data/images/flowers00t2211_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A bouquet of roses in a red container with 'LOVE' written on it.",
+   "visible_items": [
+    "{'type': 'flowers', 'colorful_elements': [{'color': '#FF0000'}, {'color': '#FFFFFF'}]}"
+   ],
+   "colours": [
+    "red",
+    "#E6193E"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "flowers_plants",
   "product_type": null,
   "vendor": null,
@@ -237537,7 +239345,24 @@
    "data/images/fruits00133_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A basket of assorted fruits including grapes, apples, and bananas.",
+   "visible_items": [
+    "Pears",
+    "Grapes",
+    "Apples",
+    "Bananas"
+   ],
+   "colours": [
+    "Peachy pink for the basket's handle and inner side."
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [
+    "Product photography with a white background to highlight the fruits."
+   ],
+   "confidence": 0.9
+  },
   "family": "fruit_veg",
   "product_type": "fruit_basket",
   "vendor": null,
@@ -241170,7 +242995,24 @@
    "data/images/fruits00240_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A gift basket containing fruits, snacks and a bottle of champagne.",
+   "visible_items": [
+    "basket",
+    "fruit",
+    "snacks",
+    "champagne"
+   ],
+   "colours": [
+    "green (wine)",
+    "#02419D (blue)",
+    "#FFC80F (orange)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "{'name': 'May', 'position': 'center'}",
+   "style": [],
+   "confidence": 1.0
+  },
   "family": "fruit_veg",
   "product_type": "hamper",
   "vendor": null,
@@ -242302,7 +244144,26 @@
    "data/images/fruits00257_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A gift box filled with fruits and snacks.",
+   "visible_items": [
+    "Kit Kat",
+    "Mars Bar",
+    "May Gin Bottle",
+    "Apples",
+    "Pomegranate"
+   ],
+   "colours": [
+    "Red (apples, pomegranate)",
+    "#FF69B4 (Kit Kat)",
+    "#3182BD (Mars Bar)",
+    "#007FDF May Gin"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "fruit_veg",
   "product_type": "gift_set",
   "vendor": null,
@@ -242926,7 +244787,24 @@
    "data/images/fruits00270_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A gift basket containing a mix of fruits and snacks.",
+   "visible_items": [
+    "basket",
+    "fruits",
+    "snacks"
+   ],
+   "colours": [
+    "pink ribbon",
+    "#FF9700 (peach)",
+    "#8E44AD (blueberries)",
+    "#D51B37 (grapes)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "Sustagen Nutritional Supplement Powder Kurakkan Cracker",
+   "style": [],
+   "confidence": 0.9
+  },
   "family": "fruit_veg",
   "product_type": "hamper",
   "vendor": null,
@@ -243057,7 +244935,24 @@
    "data/images/fruits00271_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A basket filled with fruits and a nutritional supplement.",
+   "visible_items": [
+    "Sustagen",
+    "kiwi",
+    "apple",
+    "grapes"
+   ],
+   "colours": [
+    "blue (Sustagen)",
+    "#FF69B4 (KitKat)",
+    "#375082 (kitkat wrapper)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "{'_type_': '', '_value_': ''}",
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "fruit_veg",
   "product_type": "fruit_basket",
   "vendor": null,
@@ -243189,7 +245084,24 @@
    "data/images/fruits00272_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A gift basket filled with fruits and chocolates.",
+   "visible_items": [
+    "basket",
+    "fruits",
+    "chocolates"
+   ],
+   "colours": [
+    "brown (chocolate)",
+    "#FFD700 (orange grapefruit)",
+    "#32CD32 (green apple)",
+    "#8B4513 (dark green kiwi)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 1.0
+  },
   "family": "fruit_veg",
   "product_type": "hamper",
   "vendor": null,
@@ -243487,7 +245399,22 @@
    "data/images/fruits00275_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A box filled with fruits and chocolates",
+   "visible_items": [
+    "oranges",
+    "apples",
+    "grapes"
+   ],
+   "colours": [
+    "red",
+    "#FFB6C1"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "fruit_veg",
   "product_type": "fruit_basket",
   "vendor": null,
@@ -243794,7 +245721,23 @@
    "data/images/fruits00280_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A variety of nuts and seeds in wooden trays.",
+   "visible_items": [
+    "walnuts",
+    "flaxseeds",
+    "peanuts",
+    "sunflower seeds"
+   ],
+   "colours": [
+    "brown (walnuts, flaxseeds)",
+    "#e6b802 (sunflower seeds)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 1.0
+  },
   "family": "fruit_veg",
   "product_type": null,
   "vendor": null,
@@ -244086,7 +246029,24 @@
    "data/images/fruits00283_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A colorful assortment of dried fruits and nuts.",
+   "visible_items": [
+    "almonds",
+    "dates",
+    "cashews",
+    "pistachios"
+   ],
+   "colours": [
+    "orange (dried apricots)",
+    "brown (dates)",
+    "#00ff0f (green kiwi slices)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 1.0
+  },
   "family": "fruit_veg",
   "product_type": "hamper",
   "vendor": null,
@@ -244548,7 +246508,22 @@
    "data/images/fruits00289_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A basket filled with various fruits including apples and oranges.",
+   "visible_items": [
+    "basket",
+    "apples",
+    "oranges"
+   ],
+   "colours": [
+    "green",
+    "#FF6B35"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.8
+  },
   "family": "fruit_veg",
   "product_type": "fruit_basket",
   "vendor": null,
@@ -245556,7 +247531,18 @@
    "data/images/fruits00306_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A wooden snack and fruit basket containing apples, oranges, grapes, cookies, a tub of cheesebites and other snacks.",
+   "visible_items": [
+    "{'name': '<NAME>', 'image_url': ''}",
+    "{'name': '<NAME> & Cheese', 'image_url': ''}"
+   ],
+   "colours": [],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "fruit_veg",
   "product_type": "hamper",
   "vendor": null,
@@ -245572,6 +247558,7 @@
   "allergens": [
    "nuts",
    "dairy",
+   "gluten",
    "unknown"
   ],
   "may_contain_allergens": [],
@@ -246147,7 +248134,22 @@
    "data/images/fruits00310_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A festive gift box filled with KitKat and Snickers chocolate bars, grapes, cashews in glass jars, and a red apple.",
+   "visible_items": [
+    "KitKat",
+    "Snickers",
+    "grapes",
+    "cashews"
+   ],
+   "colours": [
+    "red"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.9
+  },
   "family": "fruit_veg",
   "product_type": "hamper",
   "vendor": null,
@@ -254538,7 +256540,23 @@
    "data/images/giftv00z242_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Black gift vouchers with gold ribbons and bows.",
+   "visible_items": [
+    "black gift voucher",
+    "gold ribbon",
+    "bow"
+   ],
+   "colours": [
+    "black",
+    "#98FBF6 (light yellow)",
+    "#FFD700 (dark orange)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "{'@type': None, '@content': ''} {'@type': None, '@content': ''}",
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "vouchers",
   "product_type": "voucher",
   "vendor": null,
@@ -258127,7 +260145,24 @@
    "data/images/giftv00z277_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Need a Photographer?",
+   "visible_items": [
+    "{'name': '<NAME>', 'position': [530, 487, 692, 561], '_type_name': '<NAME>'}",
+    "{'name': '<NAME>', 'position': [129, 398, 270, 483], '_type_name': '<NAME>'}",
+    "{'name': '<NAME>', 'position': [560, 416, 695, 487], '_type_name': '<NAME>'}"
+   ],
+   "colours": [
+    "#FACBFF",
+    "#EAD9D9"
+   ],
+   "possible_allergens": [
+    "nuts"
+   ],
+   "text_on_product": "Need a Photographer?",
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "vouchers",
   "product_type": "voucher",
   "vendor": null,
@@ -271534,7 +273569,21 @@
    "data/images/kidstoy0z1489_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A box of Mighty Brix Moon Landers toy set.",
+   "visible_items": [
+    "Mighty Brix",
+    "Moon Lander",
+    "17 pcs"
+   ],
+   "colours": [
+    "black, blue, white, yellow"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.9
+  },
   "family": "toys_kids",
   "product_type": "building_blocks",
   "vendor": null,
@@ -271664,7 +273713,24 @@
    "data/images/kidstoy0z1494_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A box of Mighty Brix Atlantis toy set.",
+   "visible_items": [
+    "{'type': 'toy', 'color': '#0084ff'}",
+    "{'type': ['car'], 'color': '#2361f5'}"
+   ],
+   "colours": [
+    "#ffffff",
+    "#0084ff",
+    "#e9bfaa"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [
+    "product"
+   ],
+   "confidence": 0.5
+  },
   "family": "toys_kids",
   "product_type": "building_blocks",
   "vendor": null,
@@ -271793,7 +273859,25 @@
    "data/images/kidstoy0z1500_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A BRIIX Bomb Disposal Unit toy set in a box.",
+   "visible_items": [
+    "BRIIX",
+    "POLICE",
+    "POLICE VEHICLE",
+    "FIRING TEAM",
+    "EQUIPMENT"
+   ],
+   "colours": [
+    "blue"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [
+    "commercial packaging design"
+   ],
+   "confidence": 0.8
+  },
   "family": "toys_kids",
   "product_type": "building_blocks",
   "vendor": null,
@@ -271929,7 +274013,18 @@
    "data/images/kidstoy0z1528_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "My own knitting machine",
+   "visible_items": [
+    "{'name': 'Knitting machine'}",
+    "{'name': ''}"
+   ],
+   "colours": [],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "toys_kids",
   "product_type": null,
   "vendor": null,
@@ -273768,7 +275863,24 @@
    "data/images/kidstoy0z1574_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A collection of Avengers action figures in their packaging.",
+   "visible_items": [
+    "Thor",
+    "Captain America",
+    "Iron Man",
+    "Punisher"
+   ],
+   "colours": [
+    "red",
+    "blue",
+    "black"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.9
+  },
   "family": "toys_kids",
   "product_type": "action_figure",
   "vendor": null,
@@ -274666,7 +276778,21 @@
    "data/images/kidstoy0z1602_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A colorful piano music mat for children.",
+   "visible_items": [
+    "piano",
+    "animals",
+    "numbers"
+   ],
+   "colours": [
+    "blue, green, red, yellow"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "toys_kids",
   "product_type": null,
   "vendor": null,
@@ -275096,7 +277222,23 @@
    "data/images/kidstoy0z1617_0.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Sasha doll riding a brown horse in an indoor setting.",
+   "visible_items": [
+    "Sasha",
+    "horse",
+    "indoor setting"
+   ],
+   "colours": [
+    "brown (horse)",
+    "#FFD700 (harness and saddle pad)",
+    "#F4A539 (background)"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 1.0
+  },
   "family": "toys_kids",
   "product_type": "doll",
   "vendor": null,
@@ -276127,7 +278269,23 @@
    "data/images/kidstoy0z1644_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Five Tinkerbell figurines in different poses and colors.",
+   "visible_items": [
+    "Tinkerbell",
+    "winged fairy"
+   ],
+   "colours": [
+    "green",
+    "#00FFCC",
+    "#8B4513",
+    "#2E8B57"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "toys_kids",
   "product_type": "action_figure",
   "vendor": null,
@@ -276722,7 +278880,20 @@
    "data/images/kidstoy0z1652_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A colorful children's play table set up for building and playing.",
+   "visible_items": [
+    "{'type': '', 'name': ''}"
+   ],
+   "colours": [
+    "pink",
+    "#28b5ff"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "toys_kids",
   "product_type": null,
   "vendor": null,
@@ -277141,7 +279312,21 @@
    "data/images/kidstoy0z1662_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A colorful wooden puzzle board displaying various geometric shapes.",
+   "visible_items": [
+    "rectangle",
+    "#FF6347"
+   ],
+   "colours": [
+    "green",
+    "#FF6347"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "toys_kids",
   "product_type": "board_game",
   "vendor": null,
@@ -277428,7 +279613,20 @@
    "data/images/kidstoy0z1665_1.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A wooden puzzle featuring various sea creatures.",
+   "visible_items": [
+    "{'name': '', 'image_url': ''}"
+   ],
+   "colours": [
+    "#FF6B6B",
+    "#D71059"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "toys_kids",
   "product_type": "board_game",
   "vendor": null,
@@ -277716,7 +279914,25 @@
    "data/images/kidstoy0z1667_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Mind Buddies Vehicles Flash Cards",
+   "visible_items": [
+    "flash cards",
+    "train card",
+    "bicycle card"
+   ],
+   "colours": [
+    "orange and white",
+    "#F5624A"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "[Product Card] [Mind Buddies Vehicles Flash Cards]",
+   "style": [
+    "{'@type': 'color', '@value': '#FFD700'}",
+    "{'@type': 'font', '@value': ''}"
+   ],
+   "confidence": 0.5
+  },
   "family": "toys_kids",
   "product_type": null,
   "vendor": null,
@@ -277999,7 +280215,20 @@
    "data/images/kidstoy0z1669_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A set of flashcards featuring a child and various animals.",
+   "visible_items": [],
+   "colours": [
+    "#FFA500",
+    "#FFFFFF"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [
+    "educational"
+   ],
+   "confidence": 1.0
+  },
   "family": "toys_kids",
   "product_type": null,
   "vendor": null,
@@ -278129,7 +280358,20 @@
    "data/images/kidstoy0z1670_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "Mind Buddies Vegetables Flashcards",
+   "visible_items": [
+    "{'item_name': '', 'image_url': ''}"
+   ],
+   "colours": [
+    "#620B38",
+    "#E9710C"
+   ],
+   "possible_allergens": [],
+   "text_on_product": "Mind Buddies",
+   "style": [],
+   "confidence": 0.9
+  },
   "family": "toys_kids",
   "product_type": null,
   "vendor": null,
@@ -286673,7 +288915,23 @@
    "data/images/softtoy001066_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A cute reindeer plush toy wearing a red scarf and sitting next to Christmas decorations.",
+   "visible_items": [
+    "reindeer plush toy",
+    "red scarf",
+    "Christmas tree decoration",
+    "christmas balls"
+   ],
+   "colours": [
+    "orange",
+    "#ffe1d8"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "toys_kids",
   "product_type": "soft_toy",
   "vendor": null,
@@ -297845,7 +300103,21 @@
    "data/images/softtoy00903_2.jpg"
   ],
   "image_status": "ok",
-  "image_read": null,
+  "image_read": {
+   "caption": "A woman hugging a large orange teddy bear in front of a brick wall.",
+   "visible_items": [
+    "woman",
+    "teddy bear"
+   ],
+   "colours": [
+    "orange",
+    "#620b37"
+   ],
+   "possible_allergens": [],
+   "text_on_product": null,
+   "style": [],
+   "confidence": 0.5
+  },
   "family": "toys_kids",
   "product_type": "soft_toy",
   "vendor": null,

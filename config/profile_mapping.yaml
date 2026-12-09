@@ -7,7 +7,7 @@
 # single: true for single-value facts (an update overwrites); false for lists (a new value is added).
 # stale_key: key into settings.yaml profile.stale_after_days.
 # The final roles after the profile ↔ catalog alignment (Phase 2, Task 16) are recorded here too.
-# Coverage on the final catalog (1,955 products): gender 100%, age_group 100%, colours 98%, allergens 68%,
+# Coverage on the catalog of 1,955 products (the 1,958-product catalog with liquor keeps every role; the test checks it): gender 100%, age_group 100%, colours 98%, allergens 68%,
 # fragrant 77%, family/price 100%; sizes 20% and language 9% are downgraded. Safety fields keep filter even
 # when low (dietary 18%, ingredient_flags 12%, age_range 10%): a missing value there never means "safe".
 

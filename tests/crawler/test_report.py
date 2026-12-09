@@ -64,3 +64,14 @@ def test_report_per_l1_split(scope):
     per = r["field_completeness"]["per_l1"]
     assert per["cakes"]["specs"] == 100.0 and per["flowers"]["specs"] == 0.0
     assert per["flowers"]["description"] == 0.0
+
+
+def test_report_groups_link_l1_products_by_pattern(scope):
+    tree, listings, products, images, reads = toy()
+    whisky = {**[p for p in products if not p.get("error")][0], "id": "ef_pc_liqu0v713pod00053",
+              "url": "https://www.kapruka.com/lk/buyonline/old-keg/kid/ef_pc_liqu0v713pod00053"}
+    catalog = [p for p in products if not p.get("error")] + [whisky]
+    s = scope.model_copy(update={"include_l1": ["cakes", "flowers", "liquor"], "feed_l1_patterns": {},
+                                 "link_l1_patterns": {"liquor": "liqu"}})
+    r = build_report(tree, listings, products, images, reads, faq_pages=[], catalog=catalog, scope=s)
+    assert r["products_per_l1"] == {"cakes": 2, "flowers": 1, "liquor": 1}

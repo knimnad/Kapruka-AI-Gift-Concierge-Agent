@@ -1,5 +1,5 @@
 {
- "products": 1955,
+ "products": 1958,
  "per_attribute": {
   "product_type": {
    "baby_mother": {
@@ -121,6 +121,13 @@
      "breadcrumb": 107
     }
    },
+   "wine_spirits": {
+    "filled": 3,
+    "total": 3,
+    "sources": {
+     "breadcrumb": 3
+    }
+   },
    "grocery": {
     "filled": 1,
     "total": 1,
@@ -225,6 +232,11 @@
    "toys_kids": {
     "filled": 0,
     "total": 212,
+    "sources": {}
+   },
+   "wine_spirits": {
+    "filled": 0,
+    "total": 3,
     "sources": {}
    },
    "grocery": {
@@ -363,6 +375,11 @@
      "breadcrumb": 5
     }
    },
+   "wine_spirits": {
+    "filled": 0,
+    "total": 3,
+    "sources": {}
+   },
    "grocery": {
     "filled": 0,
     "total": 1,
@@ -485,6 +502,13 @@
     "total": 212,
     "sources": {
      "unknown": 212
+    }
+   },
+   "wine_spirits": {
+    "filled": 3,
+    "total": 3,
+    "sources": {
+     "unknown": 3
     }
    },
    "grocery": {
@@ -642,6 +666,11 @@
      "name": 10
     }
    },
+   "wine_spirits": {
+    "filled": 0,
+    "total": 3,
+    "sources": {}
+   },
    "grocery": {
     "filled": 0,
     "total": 1,
@@ -763,6 +792,11 @@
      "breadcrumb": 118
     }
    },
+   "wine_spirits": {
+    "filled": 0,
+    "total": 3,
+    "sources": {}
+   },
    "grocery": {
     "filled": 1,
     "total": 1,
@@ -869,6 +903,11 @@
     "total": 212,
     "sources": {}
    },
+   "wine_spirits": {
+    "filled": 0,
+    "total": 3,
+    "sources": {}
+   },
    "grocery": {
     "filled": 0,
     "total": 1,
@@ -959,6 +998,11 @@
    "toys_kids": {
     "filled": 0,
     "total": 212,
+    "sources": {}
+   },
+   "wine_spirits": {
+    "filled": 0,
+    "total": 3,
     "sources": {}
    },
    "grocery": {
@@ -1055,6 +1099,11 @@
    "toys_kids": {
     "filled": 0,
     "total": 212,
+    "sources": {}
+   },
+   "wine_spirits": {
+    "filled": 0,
+    "total": 3,
     "sources": {}
    },
    "grocery": {
@@ -1163,6 +1212,11 @@
    "toys_kids": {
     "filled": 0,
     "total": 212,
+    "sources": {}
+   },
+   "wine_spirits": {
+    "filled": 0,
+    "total": 3,
     "sources": {}
    },
    "grocery": {
@@ -1285,6 +1339,13 @@
     "total": 212,
     "sources": {}
    },
+   "wine_spirits": {
+    "filled": 3,
+    "total": 3,
+    "sources": {
+     "breadcrumb": 3
+    }
+   },
    "grocery": {
     "filled": 0,
     "total": 1,
@@ -1385,6 +1446,11 @@
    "toys_kids": {
     "filled": 0,
     "total": 212,
+    "sources": {}
+   },
+   "wine_spirits": {
+    "filled": 0,
+    "total": 3,
     "sources": {}
    },
    "grocery": {
@@ -1519,6 +1585,11 @@
      "bullets": 2,
      "description": 1
     }
+   },
+   "wine_spirits": {
+    "filled": 0,
+    "total": 3,
+    "sources": {}
    },
    "grocery": {
     "filled": 0,
@@ -1684,6 +1755,11 @@
    "home_lifestyle": {
     "filled": 0,
     "total": 16,
+    "sources": {}
+   },
+   "wine_spirits": {
+    "filled": 0,
+    "total": 2,
     "sources": {}
    },
    "vouchers": {
@@ -1992,11 +2068,11 @@
     }
    },
    "electronics": {
-    "filled": 99,
+    "filled": 102,
     "total": 108,
     "sources": {
      "name": 7,
-     "image": 42,
+     "image": 45,
      "description": 22,
      "bullets": 27,
      "specs": 1
@@ -2014,10 +2090,10 @@
     }
    },
    "personalized_gifts": {
-    "filled": 104,
+    "filled": 106,
     "total": 106,
     "sources": {
-     "image": 21,
+     "image": 23,
      "bullets": 48,
      "name": 31,
      "description": 4
@@ -2034,10 +2110,10 @@
     }
    },
    "home_lifestyle": {
-    "filled": 102,
+    "filled": 105,
     "total": 110,
     "sources": {
-     "image": 31,
+     "image": 34,
      "bullets": 39,
      "description": 10,
      "name": 18,
@@ -2232,6 +2308,13 @@
      "description": 1
     }
    },
+   "wine_spirits": {
+    "filled": 3,
+    "total": 3,
+    "sources": {
+     "name": 3
+    }
+   },
    "health_wellness": {
     "filled": 2,
     "total": 2,
@@ -2372,8 +2455,24 @@
      "listing": 19
     }
    }
+  },
+  "drink_type": {
+   "wine_spirits": {
+    "filled": 3,
+    "total": 3,
+    "sources": {
+     "breadcrumb": 3
+    }
+   }
+  },
+  "abv": {
+   "wine_spirits": {
+    "filled": 0,
+    "total": 3,
+    "sources": {}
+   }
   }
  },
  "unmapped_paths": {},
- "llm_fallback_candidates": 723
+ "llm_fallback_candidates": 725
 }

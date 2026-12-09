@@ -80,7 +80,7 @@
   "81d61fc2500ec7ec9da97e37114368a005aa23aa06bb8f20758f0641423a3ec8": {
     "read": null,
     "model": "qwen2.5vl:3b",
-    "seconds": 60.17,
+    "seconds": 33.72,
     "status": "invalid"
   },
   "0ecc3589724aceb724964c110e28c22b98a45e7acc4edbe955b9888b9c05048b": {
@@ -615,10 +615,21 @@
     "status": "ok"
   },
   "cb0b7eb3106fad224ccb3184c395fb035ebfb5174b3a8e063d4c71ca5ecae005": {
-    "read": null,
+    "read": {
+      "caption": "My own knitting machine",
+      "visible_items": [
+        "{'name': 'Knitting machine'}",
+        "{'name': ''}"
+      ],
+      "colours": [],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.8,
-    "status": "invalid"
+    "seconds": 19.7,
+    "status": "ok"
   },
   "eadde9db5a6a7b0949c6cbee7c9abd7a13e37ca2b255e2c5fba80c8a1919c819": {
     "read": {
@@ -1064,10 +1075,24 @@
     "status": "ok"
   },
   "1b93f21a5ced162d639ee3ca87b6c3b8db07ec5f59ce9902553d81dc37888a0f": {
-    "read": null,
+    "read": {
+      "caption": "A colorful wooden puzzle board displaying various geometric shapes.",
+      "visible_items": [
+        "rectangle",
+        "#FF6347"
+      ],
+      "colours": [
+        "green",
+        "#FF6347"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.61,
-    "status": "invalid"
+    "seconds": 11.91,
+    "status": "ok"
   },
   "24064610fb31fe509583530fb364f5b04ed7c4393111d240be3bb322dd64d39c": {
     "read": {
@@ -1945,10 +1970,24 @@
     "status": "ok"
   },
   "db790c71932d9db97de63672e7abf46a32415138af15031b14428f87fb821016": {
-    "read": null,
+    "read": {
+      "caption": "A Funko Pop! figurine of Kakashi Hatake from Naruto.",
+      "visible_items": [
+        "Kakashi Hatake",
+        "Funko Pop! box"
+      ],
+      "colours": [
+        "blue",
+        "#45B7D1"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.84,
-    "status": "invalid"
+    "seconds": 7.3,
+    "status": "ok"
   },
   "fee4b63d55d04e9bd578b7ee749b5774ceccc1677e27eca5457a4e430a4cb3db": {
     "read": {
@@ -2022,10 +2061,29 @@
     "status": "ok"
   },
   "6582e5e27c3091f1789abc9612df287dc54e850657c2e8db8e6429f44dd902a2": {
-    "read": null,
+    "read": {
+      "caption": "A Christmas-themed mug featuring Santa Claus, a reindeer, and a snowman.",
+      "visible_items": [
+        "Christmas tree",
+        "Santa Claus",
+        "reindeer",
+        "snowman"
+      ],
+      "colours": [
+        "red handle with heart shape",
+        "#ffffff (inside)",
+        "#0c2e43 (christmas tree)",
+        "#d95f6a (santa hat)",
+        "#beccb2 (background)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 1.0
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.36,
-    "status": "invalid"
+    "seconds": 10.03,
+    "status": "ok"
   },
   "685c874efdd5197cb10cb6e88e8296b41dedff8e6a6d7c6d570c09297480eaad": {
     "read": {
@@ -2526,10 +2584,25 @@
     "status": "ok"
   },
   "70abb3eceeec9123dd4242fac9b236a9001f250a70d053411799c7dc7fe24f3a": {
-    "read": null,
+    "read": {
+      "caption": "A package of Velona Cuddles Ezy Pants in size M for ages between 6-11 kg.",
+      "visible_items": [
+        "velona",
+        "cuddles",
+        "M (6-11kg)",
+        "# velonacuddleseypants"
+      ],
+      "colours": [
+        "orange, white, blue"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.86,
-    "status": "invalid"
+    "seconds": 44.67,
+    "status": "ok"
   },
   "ee8373682846f4114f9f602ff97fc328f7baba998b7a3a1b6b2a1a96454687b8": {
     "read": {
@@ -2781,10 +2854,27 @@
     "status": "ok"
   },
   "cde9e77fd0a4c665ac3e29c5e3bc23109907480ad4a6c590e7a40ecba7ef5239": {
-    "read": null,
+    "read": {
+      "caption": "A festive gift box filled with various chocolate and snack items.",
+      "visible_items": [
+        "{'name': 'Ferrero Rocher', 'position': [158, 146, 539, 472]}",
+        "{'name': '[Torent] Carré Wafers', 'position': [106, 398, 320, 725]}",
+        "{'name': '[Scrumptious] Rich Cake', 'position': [304, 469, 518, 739]}",
+        "{'name': '[Totally Baked] Butter Cookies', 'position': [622, 178, 805, 410]}",
+        "{'name': \"[Baker's Delight] Kinder Bueno\", 'position': [539, 497, 783, 749]}"
+      ],
+      "colours": [
+        "['gold', '#FFD26F']",
+        "['red', '#EF0101']"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "{'[Torent] Carré Wafers': None, '[Scrumptious] Rich Cake': None}",
+      "style": [],
+      "confidence": 0.95
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.3,
-    "status": "invalid"
+    "seconds": 40.97,
+    "status": "ok"
   },
   "1cba9e75f6ec4b065d68f857814b0c5abbcac8d40a817c1d38d617cc7a3ca479": {
     "read": {
@@ -3248,10 +3338,23 @@
     "status": "ok"
   },
   "ebe3f1ef6fc548a39bd8f72e3fe56ad09a87f3a0bcd3c249a104171c18f6f3de": {
-    "read": null,
+    "read": {
+      "caption": "Mind Buddies Vegetables Flashcards",
+      "visible_items": [
+        "{'item_name': '', 'image_url': ''}"
+      ],
+      "colours": [
+        "#620B38",
+        "#E9710C"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "Mind Buddies",
+      "style": [],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.94,
-    "status": "invalid"
+    "seconds": 27.64,
+    "status": "ok"
   },
   "cd13274bb24410747f0cd83996631f9a58042de140c8246b6205b541828f1f71": {
     "read": {
@@ -3511,10 +3614,25 @@
     "status": "ok"
   },
   "a8cbd71dd86722adaeea01390f8071eb8bc35396550243a466f54a1e6996183e": {
-    "read": null,
+    "read": {
+      "caption": "A festive chocolate ornament featuring red and white round candies adorned with gold leaves and red cherries.",
+      "visible_items": [
+        "chocolate ornaments",
+        "gold leaf decorations"
+      ],
+      "colours": [
+        "red",
+        "white",
+        "#f3f3f3"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.06,
-    "status": "invalid"
+    "seconds": 20.53,
+    "status": "ok"
   },
   "a8a2ab9c8129fd83ec1a7b126a807ed72c1c797e21e64b34a9319d0026fd5475": {
     "read": {
@@ -3622,10 +3740,32 @@
     "status": "ok"
   },
   "08c4b242f90546fa95b0e764d670369e26e8444afd7d298715b3a9da5c3cc4f5": {
-    "read": null,
+    "read": {
+      "caption": "A Christmas-themed gift box filled with various items.",
+      "visible_items": [
+        "{'item_type': 'Santa Claus mug', 'color': '#F6D821'}",
+        "{'item_type': [\"Raspberry & Goji Hershey's Chocolate\"], 'colour': '#C43750'}",
+        "{'item_type': ['Tic-Tac-Toe game set'], 'colour': ['#FDF9D8', '#E2B6A1', '#FFBEAD', '#FDCAAF']}",
+        "{'item_type': ['Scented candle with floral design'], 'color': ['#FFE4EC']}",
+        "{'item_type': ['Christmas-themed soap bar'], 'colour': ['#F6D821', '#C79E0B']}",
+        "{'item_type': ['Scarf and bow tie gift set'], 'color': ['#FFA500', '#FFE4EC']}"
+      ],
+      "colours": [
+        "#F6D821",
+        "#C79E0B",
+        "#FEFCFA",
+        "#FFBEAD"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [
+        "Christmas gift box"
+      ],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.73,
-    "status": "invalid"
+    "seconds": 25.05,
+    "status": "ok"
   },
   "5f06fc223a4ffad27d9fdb7b14c4b3ec324c4cf194fa43f9d234354935466d04": {
     "read": {
@@ -3828,10 +3968,24 @@
     "status": "ok"
   },
   "902c8830da9bbae1384f05c5a816dc875cb19e9a17e9e6351c55f56d7ca48a53": {
-    "read": null,
+    "read": {
+      "caption": "A grey backpack open to reveal a variety of items including books and electronic devices.",
+      "visible_items": [
+        "books",
+        "wireless earbuds"
+      ],
+      "colours": [
+        "grey",
+        "#1e3a45"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 61.27,
-    "status": "invalid"
+    "seconds": 26.98,
+    "status": "ok"
   },
   "a4b69e38f4dec02479b6a3c60fcbf4bf063431867fb80240496b0b3f58f53848": {
     "read": {
@@ -3856,10 +4010,24 @@
     "status": "ok"
   },
   "6cebcbcc0ef0635be0338b92dbbab45a31cc038958a915ca4de04d52c95a1a94": {
-    "read": null,
+    "read": {
+      "caption": "Grade 5 Environmental Studies book cover",
+      "visible_items": [
+        "{'name': ['children playing in a park']}",
+        "{'name': ['#NewSyllabus-2020', '#MasterGuidoPublication', '#EnvironmentalStudies']}"
+      ],
+      "colours": [
+        "#FFD7E6",
+        "#41B883"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.62,
-    "status": "invalid"
+    "seconds": 17.17,
+    "status": "ok"
   },
   "807e62823b658a93f48f4750731d03e0b902c23840faa4b637485c37f6c3d2ca": {
     "read": {
@@ -3964,22 +4132,71 @@
     "status": "ok"
   },
   "2aab7574fbdd87431592b8129a7bfa37b9e920bb6434cc9dec338a4c84ef920d": {
-    "read": null,
+    "read": {
+      "caption": "A festive chocolate box filled with various treats and a decorative '2021' design.",
+      "visible_items": [
+        "chocolates",
+        "nuts",
+        "candies"
+      ],
+      "colours": [
+        "brown",
+        "red",
+        "gold"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.88,
-    "status": "invalid"
+    "seconds": 6.89,
+    "status": "ok"
   },
   "7df7497ad9c2ad16fed27e4514c9031667cf02f729fbe114cf73d0daaf89439c": {
-    "read": null,
+    "read": {
+      "caption": "A colorful assortment of dried fruits and nuts.",
+      "visible_items": [
+        "almonds",
+        "dates",
+        "cashews",
+        "pistachios"
+      ],
+      "colours": [
+        "orange (dried apricots)",
+        "brown (dates)",
+        "#00ff0f (green kiwi slices)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 1.0
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 61.05,
-    "status": "invalid"
+    "seconds": 33.06,
+    "status": "ok"
   },
   "b02a7e001e5df982b70db817e431c177796b260a97e076da601818ff43ed1b24": {
-    "read": null,
+    "read": {
+      "caption": "Enchanteur Romantic body care set with a bouquet of flowers.",
+      "visible_items": [
+        "Enchanteur lotion",
+        "Roll-on deodorant",
+        "Body wash"
+      ],
+      "colours": [
+        "Pink, white"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "{'product_name': 'Lotion', 'brand': 'Enchanteur'} {'product_name': 'Deo Roll On', 'brand': 'Enchanteur'} {'product_name': 'Body Wash', 'brand': 'Enchanteur'}",
+      "style": [
+        "Romantic and elegant"
+      ],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.42,
-    "status": "invalid"
+    "seconds": 50.77,
+    "status": "ok"
   },
   "995245b28e96b980720cd158b73cca7a4aba39f1368178065034918536fea087": {
     "read": {
@@ -4441,10 +4658,24 @@
     "status": "ok"
   },
   "4d35178e2977f8d4f48cbaf4855e6efff5173cd5e5c3d436ac45f5afaaf77d43": {
-    "read": null,
+    "read": {
+      "caption": "A box containing various items including Adidas perfume and Pringles.",
+      "visible_items": [
+        "Adidas perfume",
+        "Pringles chips",
+        "Kisses chocolate"
+      ],
+      "colours": [
+        "black, red, blue"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.94,
-    "status": "invalid"
+    "seconds": 6.95,
+    "status": "ok"
   },
   "1aa69ac0661cf5710151f909fe5d9bcf047ff944a69ade74fb095b6e7670bc82": {
     "read": {
@@ -4781,10 +5012,23 @@
     "status": "ok"
   },
   "731212a9d245c21adb2946b18fcab62b1de811d93fb344a88013769c34ea0bed": {
-    "read": null,
+    "read": {
+      "caption": "A bouquet of roses in a red container with 'LOVE' written on it.",
+      "visible_items": [
+        "{'type': 'flowers', 'colorful_elements': [{'color': '#FF0000'}, {'color': '#FFFFFF'}]}"
+      ],
+      "colours": [
+        "red",
+        "#E6193E"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.89,
-    "status": "invalid"
+    "seconds": 11.41,
+    "status": "ok"
   },
   "04c8a39ec5442077c4505f73a1c0c7ab513a2e52ead5a1dd1b4e1ef5654b1aa4": {
     "read": {
@@ -4839,10 +5083,24 @@
     "status": "ok"
   },
   "cca6dcab12b2f89d99e8cf146f4a417d16bb8891ac1b0cdfe4a7a91dd4258340": {
-    "read": null,
+    "read": {
+      "caption": "A plush Santa Claus toy next to a small Christmas tree.",
+      "visible_items": [
+        "plush Santa Claus",
+        "Christmas tree"
+      ],
+      "colours": [
+        "red",
+        "white"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.95
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.67,
-    "status": "invalid"
+    "seconds": 31.26,
+    "status": "ok"
   },
   "41425b32bb8f42022c7e866be283ae2bbfd940378d89df7ff70dbdb454e35d4a": {
     "read": {
@@ -4872,10 +5130,24 @@
     "status": "ok"
   },
   "6f704e42c22d4bc5072ca00331675b9a1d838c9fb30cfd6c9edd4960fc4540a4": {
-    "read": null,
+    "read": {
+      "caption": "A woman hugging a large orange teddy bear in front of a brick wall.",
+      "visible_items": [
+        "woman",
+        "teddy bear"
+      ],
+      "colours": [
+        "orange",
+        "#620b37"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.09,
-    "status": "invalid"
+    "seconds": 32.7,
+    "status": "ok"
   },
   "ebab7a78c5974759f6accd770229382b3c390db06a171b5ba0fc3dda1e20ce32": {
     "read": {
@@ -5214,16 +5486,45 @@
     "status": "ok"
   },
   "09e86b36c9c1bb7eaafa0fad81ed675f239e78c738f0a77047f590e1f77e4b36": {
-    "read": null,
+    "read": {
+      "caption": "Christmas-themed cookie gift basket in a red tray.",
+      "visible_items": [
+        "cookies",
+        "mug",
+        "christmas tree decorations"
+      ],
+      "colours": [
+        "red, white, green"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "{'text_content': 'Merry Christmas'} {'text_content': 'Smart Cookies'}",
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.44,
-    "status": "invalid"
+    "seconds": 42.97,
+    "status": "ok"
   },
   "51e7846d44ed6401e010c8ee7720892554ce0c176de717d1207bcefe2e261bbf": {
-    "read": null,
+    "read": {
+      "caption": "A festive gift box filled with KitKat and Snickers chocolate bars, grapes, cashews in glass jars, and a red apple.",
+      "visible_items": [
+        "KitKat",
+        "Snickers",
+        "grapes",
+        "cashews"
+      ],
+      "colours": [
+        "red"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 61.19,
-    "status": "invalid"
+    "seconds": 38.48,
+    "status": "ok"
   },
   "1b794d391ee5caf47812ed3bb7d364824cd124166d93bbb2bcb78c2dfb3d53d8": {
     "read": {
@@ -5679,10 +5980,26 @@
     "status": "ok"
   },
   "e0eb30ee077a332fda62800d57076689169c07f6f4135530d9c320118ed746aa": {
-    "read": null,
+    "read": {
+      "caption": "A variety of nuts and seeds in wooden trays.",
+      "visible_items": [
+        "walnuts",
+        "flaxseeds",
+        "peanuts",
+        "sunflower seeds"
+      ],
+      "colours": [
+        "brown (walnuts, flaxseeds)",
+        "#e6b802 (sunflower seeds)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 1.0
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.8,
-    "status": "invalid"
+    "seconds": 29.28,
+    "status": "ok"
   },
   "02c868d9f8e2adbc3a467e03ed911424b5139fdf4d4fdd962049de5beedf3bb3": {
     "read": {
@@ -6251,10 +6568,26 @@
     "status": "ok"
   },
   "c31b789fcf7186dc9bd7d80257845ac1c363fcdac0958df820896ea299a0cadf": {
-    "read": null,
+    "read": {
+      "caption": "Five Tinkerbell figurines in different poses and colors.",
+      "visible_items": [
+        "Tinkerbell",
+        "winged fairy"
+      ],
+      "colours": [
+        "green",
+        "#00FFCC",
+        "#8B4513",
+        "#2E8B57"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.11,
-    "status": "invalid"
+    "seconds": 80.19,
+    "status": "ok"
   },
   "6b223e2b413c4b02482faca31024d7abe6445dc8660fdf55e4b8cc2dcc40057f": {
     "read": {
@@ -6574,10 +6907,27 @@
     "status": "ok"
   },
   "e6868602613ab70383c24f36f5fdcfaca6272c08e822f602d5c8e09e495da42f": {
-    "read": null,
+    "read": {
+      "caption": "A box of chocolates in a gift box with 'BE MERRY' written on it.",
+      "visible_items": [
+        "Gourmet Chocolates",
+        "A variety of chocolate pieces inside the box"
+      ],
+      "colours": [
+        "#FFD700",
+        "#8B4513",
+        "#C24F1E"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "BE MERRY",
+      "style": [
+        "gift box with chocolates, decorative ribbon"
+      ],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.84,
-    "status": "invalid"
+    "seconds": 8.64,
+    "status": "ok"
   },
   "4845ea14210a67df6124f6e2c3e941425e2c548900729ee521cef9262227fd75": {
     "read": {
@@ -7611,7 +7961,7 @@
   "6c4a3917f8c4655c5f04126c57e238da18d3950908618de7fef8d3a5218ea14f": {
     "read": null,
     "model": "qwen2.5vl:3b",
-    "seconds": 60.25,
+    "seconds": 64.84,
     "status": "invalid"
   },
   "555e448b61d4d94b5e9ee5a9df9b34c3359a0d5f410d6c34e9f133d567a61eba": {
@@ -7740,10 +8090,24 @@
     "status": "ok"
   },
   "4d585e8e668ebab398649fb8f30cfa34703e02037bb7f67f4a42bd546aca3d66": {
-    "read": null,
+    "read": {
+      "caption": "A white pillow with a colorful 'Happy Birthday' message and an area for personalization.",
+      "visible_items": [
+        "pillow",
+        "text"
+      ],
+      "colours": [
+        "white",
+        "#4286f4"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "'your image here'",
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.27,
-    "status": "invalid"
+    "seconds": 9.09,
+    "status": "ok"
   },
   "5e244d8f5f01a6cbf4db9811c328c7c269fafb631872525e2fa07a1557fc3c9e": {
     "read": {
@@ -8455,10 +8819,25 @@
     "status": "ok"
   },
   "1396955ecb257136626b026dbbdfc235ec1398e85941ccdab15b2d45ec30d17f": {
-    "read": null,
+    "read": {
+      "caption": "Christmas Ginger Cookies in a clear plastic bag tied with a red ribbon and snowflake tag.",
+      "visible_items": [
+        "ginger cookies",
+        "red ribbon",
+        "snowflake tag"
+      ],
+      "colours": [
+        "brown (cookies)",
+        "#FF6B35 (ribbon)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.33,
-    "status": "invalid"
+    "seconds": 22.94,
+    "status": "ok"
   },
   "c7b9908f0814aaa0bd48ebd22a10d857e5202852fa6ff44d870aac2c2754859f": {
     "read": {
@@ -8851,10 +9230,27 @@
     "status": "ok"
   },
   "5ff0f0d468ec610c5c9fc305a8636c274b8d0d6d3749da249d6cb41eb5bdc92e": {
-    "read": null,
+    "read": {
+      "caption": "Need a Photographer?",
+      "visible_items": [
+        "{'name': '<NAME>', 'position': [530, 487, 692, 561], '_type_name': '<NAME>'}",
+        "{'name': '<NAME>', 'position': [129, 398, 270, 483], '_type_name': '<NAME>'}",
+        "{'name': '<NAME>', 'position': [560, 416, 695, 487], '_type_name': '<NAME>'}"
+      ],
+      "colours": [
+        "#FACBFF",
+        "#EAD9D9"
+      ],
+      "possible_allergens": [
+        "nuts"
+      ],
+      "text_on_product": "Need a Photographer?",
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.44,
-    "status": "invalid"
+    "seconds": 56.7,
+    "status": "ok"
   },
   "38a3dece7fce84d1bc2137bea7d218c6848e88e4b638bcdeaa61e40943e5c934": {
     "read": {
@@ -9178,10 +9574,23 @@
     "status": "ok"
   },
   "01676e92d050545416e7419bc55747b8be3d879b1ca5a55ef1ae6b0060541ff5": {
-    "read": null,
+    "read": {
+      "caption": "A set of baby bibs hanging from hangers.",
+      "visible_items": [
+        "{'name': '', 'image_url': ''}"
+      ],
+      "colours": [
+        "#87CEEB",
+        "#E6EAED"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.83,
-    "status": "invalid"
+    "seconds": 9.83,
+    "status": "ok"
   },
   "f5161cf267c5440d5e34d265940e776c2e8791b4e7f7148221cdcc835ae4fdd5": {
     "read": {
@@ -9401,10 +9810,25 @@
     "status": "ok"
   },
   "8d5b5e45e8d99696e472c915aae5213ce1e4a22cf2576d2dcd4c28c3bb75532d": {
-    "read": null,
+    "read": {
+      "caption": "A Father's Day gift set featuring a mug with 'DAD' written on it and a chocolate bar in a box.",
+      "visible_items": [
+        "mug",
+        "chocolate bar",
+        "card"
+      ],
+      "colours": [
+        "white",
+        "#65102b"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "{'item': 'mug', 'text': 'DAD'} {'item': 'chocolate bar', 'text': ''}",
+      "style": [],
+      "confidence": 1.0
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.75,
-    "status": "invalid"
+    "seconds": 31.28,
+    "status": "ok"
   },
   "7e12ecd9f89a432aa3d0e0e9315ccf1dcabbd751f9b7bf9fc712852f4251f365": {
     "read": {
@@ -9579,10 +10003,25 @@
     "status": "ok"
   },
   "228a4d8ebb943a5c2467ed3b103afde9bd72f25eb8a8b423cc75e98d13025f51": {
-    "read": null,
+    "read": {
+      "caption": "A baby activity gym in a box.",
+      "visible_items": [
+        "baby activity gym",
+        "boxed"
+      ],
+      "colours": [
+        "red",
+        "white",
+        "#0f4d73"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "Piano Fitness Rack",
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.97,
-    "status": "invalid"
+    "seconds": 63.81,
+    "status": "ok"
   },
   "b0ba65307fd6ef21b6024f2bb7c891726e264c0030caa83526159ea0097fea99": {
     "read": {
@@ -10154,10 +10593,23 @@
     "status": "ok"
   },
   "586b6bf92e1a146b01190964cddfa4ffef499f09ee733559e394c40a697d8569": {
-    "read": null,
+    "read": {
+      "caption": "A collage of four images showing a white portable table in various settings.",
+      "visible_items": [
+        "{'type': '', 'description': ''}"
+      ],
+      "colours": [
+        "['white', '']",
+        "['beige', '']"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.92,
-    "status": "invalid"
+    "seconds": 25.8,
+    "status": "ok"
   },
   "33c3d1136213c7e4025e65ba1b1278da291f68ed85a4dde3aa4bc4f16d98fed2": {
     "read": {
@@ -10367,10 +10819,23 @@
     "status": "ok"
   },
   "52fa10fe7287bec30116ae3f862313f5c6e3dc78e141488e01b352d04b954a3d": {
-    "read": null,
+    "read": {
+      "caption": "A set of flashcards featuring a child and various animals.",
+      "visible_items": [],
+      "colours": [
+        "#FFA500",
+        "#FFFFFF"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [
+        "educational"
+      ],
+      "confidence": 1.0
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.48,
-    "status": "invalid"
+    "seconds": 32.08,
+    "status": "ok"
   },
   "8e6e8dddae4042f06eda1f219243d40e3a4204305d4957dbe88fe3d527e1d5fa": {
     "read": {
@@ -10535,10 +11000,24 @@
     "status": "ok"
   },
   "c49c8731ca544c421a9ee5d5a6adcb29635cc564845f81f56e06953a764f40fd": {
-    "read": null,
+    "read": {
+      "caption": "Innovative Lockable Mount for BMAX MaxMini B6 Plus monitor",
+      "visible_items": [
+        "lockable mount",
+        "BMAX MaxMini B6 Plus monitor"
+      ],
+      "colours": [
+        "grey",
+        "#b5b5b5"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 61.17,
-    "status": "invalid"
+    "seconds": 23.56,
+    "status": "ok"
   },
   "9131a8cae19c4fc5cea878ced34432d08cc9aef1ced871d323c12b5402ef7187": {
     "read": {
@@ -10566,10 +11045,23 @@
     "status": "ok"
   },
   "b64c2eaeaa996950d2a22a4e3953d8145b183d4972a0e3471079fbfffe71fbd4": {
-    "read": null,
+    "read": {
+      "caption": "A five-tier shoe rack filled with various pairs of shoes.",
+      "visible_items": [
+        "{'type': 'shoes', 'color': ['white', '#FF0014', '#E53935', '#C72F6B']}"
+      ],
+      "colours": [
+        "{'name': '', 'hexcode_16bit_rgb_value_list': []}",
+        "{'name': '', 'hexcode_16bit_rgb_value_list': ['#FF0014', '#E53935', '#C72F6B']}"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.22,
-    "status": "invalid"
+    "seconds": 24.02,
+    "status": "ok"
   },
   "60ff3cb33feb7c4a3e6cc24719aa2255fb26d2c059440aad0a97afbfca9d5af6": {
     "read": {
@@ -10680,10 +11172,29 @@
     "status": "ok"
   },
   "bceb4eed45b7268f84e6ec17a625bb5d95a584c1789c7e073354af701b5644cf": {
-    "read": null,
+    "read": {
+      "caption": "A gift box filled with fruits and snacks.",
+      "visible_items": [
+        "Kit Kat",
+        "Mars Bar",
+        "May Gin Bottle",
+        "Apples",
+        "Pomegranate"
+      ],
+      "colours": [
+        "Red (apples, pomegranate)",
+        "#FF69B4 (Kit Kat)",
+        "#3182BD (Mars Bar)",
+        "#007FDF May Gin"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.16,
-    "status": "invalid"
+    "seconds": 56.73,
+    "status": "ok"
   },
   "04d942d944e03ca913c7c68265c235634c175f7868caa51eeb3ceb6648b33552": {
     "read": {
@@ -11006,16 +11517,48 @@
     "status": "ok"
   },
   "d6eeb4eee226abfa630e4cf01d004291e928e9c2fe2c99ecf24686b5c38f5ab9": {
-    "read": null,
+    "read": {
+      "caption": "A dark and white chocolate brownie in a foil tray next to its packaging.",
+      "visible_items": [
+        "brownie",
+        "chocolate chips",
+        "foil tray"
+      ],
+      "colours": [
+        "dark brown (brownie)",
+        "#ff0026 (red)",
+        "#f5a81b (silver)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 5.22,
-    "status": "invalid"
+    "seconds": 18.64,
+    "status": "ok"
   },
   "487f4f54939418b030408f705980cf3779b97cc87b46474c21902ad5dbebbb46": {
-    "read": null,
+    "read": {
+      "caption": "A personalized Christmas card featuring a couple in front of a scenic mountain backdrop.",
+      "visible_items": [
+        "couple",
+        "mountain",
+        "card"
+      ],
+      "colours": [
+        "white (dress)",
+        "#808080 (shirt)",
+        "#32CD32 (background)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 1.0
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 5.0,
-    "status": "invalid"
+    "seconds": 7.58,
+    "status": "ok"
   },
   "90928dd06bdefa358fd852ae2fce20a10d19e37a861cb4c2efb7f6d1cafb17dd": {
     "read": {
@@ -11218,10 +11761,24 @@
     "status": "ok"
   },
   "da84ada904e982642194c1b0368157cd865e8dde0df862c63a64958bebbffb94": {
-    "read": null,
+    "read": {
+      "caption": "A colorful piano music mat for children.",
+      "visible_items": [
+        "piano",
+        "animals",
+        "numbers"
+      ],
+      "colours": [
+        "blue, green, red, yellow"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 63.36,
-    "status": "invalid"
+    "seconds": 68.34,
+    "status": "ok"
   },
   "096dedf186383ce80bd8e26f67054e562ffbaec3814abc75ad0fe2d4b319e7a2": {
     "read": {
@@ -11559,10 +12116,23 @@
     "status": "ok"
   },
   "50c78f533c6fe871a50c7b9c832856c86f3dd44c438329ee92910b0cfddb94e3": {
-    "read": null,
+    "read": {
+      "caption": "Three-tiered black metal fruit basket with wooden handles and wire baskets for holding fruits.",
+      "visible_items": [
+        "{'item_type': ['fruits'], 'count': [7]}"
+      ],
+      "colours": [
+        "{'colour_name': ['black']}",
+        "{'colour_name': ['wooden handle', None, None], '#_of_objects_in_grouping_with_same_colour_or_text_value': [2]}"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 63.78,
-    "status": "invalid"
+    "seconds": 35.24,
+    "status": "ok"
   },
   "8ce3366e45999f0d0afb287663a0e2b2821cb80c8859640813db1dc71c8d967d": {
     "read": {
@@ -12045,10 +12615,23 @@
     "status": "ok"
   },
   "7ec9db677badad21184288116929bd6ad491986f592714fea7ed5abaa8ac7e7f": {
-    "read": null,
+    "read": {
+      "caption": "A bouquet of flowers and a card that reads 'Best Teacher Ever'.",
+      "visible_items": [
+        "{'bbox_2d': [309, 418, 567, 632], 'label': ''}"
+      ],
+      "colours": [
+        "#FECBFF",
+        "#EAEAEA"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.19,
-    "status": "invalid"
+    "seconds": 20.3,
+    "status": "ok"
   },
   "b74784bcb27073eed5b3b1dca5b11b964ce494d6cac61d39d666d98d552c7418": {
     "read": {
@@ -13007,7 +13590,7 @@
   "ca23f01895904fcdc832fa775329c2afd1f0d79d31965bf2d1819235bdd28455": {
     "read": null,
     "model": "qwen2.5vl:3b",
-    "seconds": 59.91,
+    "seconds": 71.69,
     "status": "invalid"
   },
   "4aab3e34ccb8b9651ce1f75b2143dfa934665fff1d04d6447844d96def94bb2d": {
@@ -14354,10 +14937,21 @@
     "status": "ok"
   },
   "1e7113ba062ce9a246505a88c192b887dfe57c076779905447d2197066dd280b": {
-    "read": null,
+    "read": {
+      "caption": "A wooden snack and fruit basket containing apples, oranges, grapes, cookies, a tub of cheesebites and other snacks.",
+      "visible_items": [
+        "{'name': '<NAME>', 'image_url': ''}",
+        "{'name': '<NAME> & Cheese', 'image_url': ''}"
+      ],
+      "colours": [],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 66.69,
-    "status": "invalid"
+    "seconds": 16.22,
+    "status": "ok"
   },
   "9b629388a0971fc7ea6acd67b9eb0366381ebb2babecd96884d420044b027c74": {
     "read": {
@@ -14871,10 +15465,24 @@
     "status": "ok"
   },
   "c9dcb6036c8d72661648839f3e50ee2ee97dc104f65b78fae1a6d96c72ce84c5": {
-    "read": null,
+    "read": {
+      "caption": "A graduation-themed bouquet featuring a teddy bear dressed in a gown and cap surrounded by red roses.",
+      "visible_items": [
+        "teddy bear wearing graduation attire",
+        "red roses",
+        "black gift wrap"
+      ],
+      "colours": [
+        "red, black, gold"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 63.47,
-    "status": "invalid"
+    "seconds": 28.88,
+    "status": "ok"
   },
   "40c340e9165f0b8697fc8a06f99721ea99f2e229294e2e86aba6b19240abcadb": {
     "read": {
@@ -15351,10 +15959,29 @@
     "status": "ok"
   },
   "61a71eb309e2bb3f207b5164f2c5cd34bb46f74a65b2fc7f9a8d206a8832a0cb": {
-    "read": null,
+    "read": {
+      "caption": "A gift box containing various items including a drink bottle, deodorant, wax paste, cookies n' cream bars, and snack mix.",
+      "visible_items": [
+        "drink bottle",
+        "deodorant",
+        "wax paste",
+        "cookies n' cream bars",
+        "snack mix"
+      ],
+      "colours": [
+        "black (drink bottle)",
+        "#2E5C80 (blue deodorant)",
+        "#0D1F3B (dark blue wax paste)",
+        "#4A97FF (teal cookies wrapper)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 1.0
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 61.38,
-    "status": "invalid"
+    "seconds": 62.59,
+    "status": "ok"
   },
   "5ee101d249d0e3771d2f13f4bda1bc7ee7dcfadc8e0423370873d1f4db6e9507": {
     "read": {
@@ -15596,10 +16223,27 @@
     "status": "ok"
   },
   "8fcafb4072c34b7595b3c68f415434dbb993395dc921cc854af93d01c20d1b66": {
-    "read": null,
+    "read": {
+      "caption": "Two posters depicting themes of sex and guilt.",
+      "visible_items": [
+        "{'item_type': ['sex'], 'description': ['high heel', 'penis', '@']}",
+        "{'item_type': ['guilt'], 'description': ['@', '#']}"
+      ],
+      "colours": [
+        "{'colour_name_or_hex_code': '#f0e6d2'}",
+        "{'colour_name_or_hex_code': '#847c9a'}"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [
+        "cartoon",
+        "@"
+      ],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.06,
-    "status": "invalid"
+    "seconds": 26.01,
+    "status": "ok"
   },
   "20ea605ad67e0bf114d7b87d61752c66bbd7c6a6694952a7f0d6c78bf46351fe": {
     "read": {
@@ -15866,10 +16510,28 @@
     "status": "ok"
   },
   "c2e3650036ef3d9c5174127fe4217ad8148da4fd50c962c9fd9fe2cbdc2346e0": {
-    "read": null,
+    "read": {
+      "caption": "A BRIIX Bomb Disposal Unit toy set in a box.",
+      "visible_items": [
+        "BRIIX",
+        "POLICE",
+        "POLICE VEHICLE",
+        "FIRING TEAM",
+        "EQUIPMENT"
+      ],
+      "colours": [
+        "blue"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [
+        "commercial packaging design"
+      ],
+      "confidence": 0.8
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 61.59,
-    "status": "invalid"
+    "seconds": 17.09,
+    "status": "ok"
   },
   "1d2fdd682ce45f461fdbf00633985c148069630f2f67d0b62cc11e2bc263017f": {
     "read": {
@@ -15966,10 +16628,32 @@
     "status": "ok"
   },
   "b2ef147a57ace073000d897f940a20f709ec3a98f1763400d631bf8421b83f6e": {
-    "read": null,
+    "read": {
+      "caption": "A colorful baby mobile featuring five hanging animal figures.",
+      "visible_items": [
+        "star-shaped toy",
+        "green elephant",
+        "pink hippo",
+        "orange monkey",
+        "blue bear"
+      ],
+      "colours": [
+        "yellow (arm)",
+        "#00fffe (sky blue)",
+        "#4682b4 (light blue)",
+        "#e6f5dc (baby pink)",
+        "#7db91e (orange)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [
+        "cartoon"
+      ],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 62.72,
-    "status": "invalid"
+    "seconds": 96.62,
+    "status": "ok"
   },
   "830789e135418901c35ac5eeb0d5ab8b982fe5cd96f02b350fdf634975ebcd9b": {
     "read": {
@@ -15995,10 +16679,23 @@
     "status": "ok"
   },
   "1ab07e46afa7aa67596149ee082d858cbac838784ecb0e1f7be97adbc69bbf39": {
-    "read": null,
+    "read": {
+      "caption": "A handheld gaming console displaying a vibrant game library.",
+      "visible_items": [
+        "handheld gaming console",
+        "display screen"
+      ],
+      "colours": [
+        "white, black, green and blue lights"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.8,
-    "status": "invalid"
+    "seconds": 6.75,
+    "status": "ok"
   },
   "507922a19bb5adf2a637c786d3b87318f7df4165422021f0eba660b212cdfc02": {
     "read": {
@@ -16663,10 +17360,23 @@
     "status": "ok"
   },
   "5e61451458452437dd7d5fba573b6dd2d08af692590597cc91bf3258b6bc3ef8": {
-    "read": null,
+    "read": {
+      "caption": "A variety of children's stationery and toys arranged neatly.",
+      "visible_items": [
+        "{'name': '', 'type': ''}"
+      ],
+      "colours": [
+        "Ń˖",
+        "Ń˧"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.59,
-    "status": "invalid"
+    "seconds": 61.42,
+    "status": "ok"
   },
   "b8160fcfd258906f39471ea727accb0a5cf432d5c9a87e763c6f747d781be2a5": {
     "read": {
@@ -16808,10 +17518,24 @@
     "status": "ok"
   },
   "2d8b7ce734f2558a1a5c0ee73edb95cfa70246ce9631ef2181c81c6844633393": {
-    "read": null,
+    "read": {
+      "caption": "Large Capacity Diaper Bag",
+      "visible_items": [
+        "{'name': 'Diaper bag', 'colour': '#FFCC66'}",
+        "{'name': '', '_type_': ''}",
+        "{'_type_': ''}"
+      ],
+      "colours": [
+        "#FFCC66"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 109.48,
-    "status": "invalid"
+    "seconds": 25.06,
+    "status": "ok"
   },
   "f4f12c2443e5e757348b0634adb24135726c62d16f2c047cbbf46b151c02c1a4": {
     "read": {
@@ -17033,10 +17757,27 @@
     "status": "ok"
   },
   "da9a4a230826e5d567068dbc045b15a8f1264d1f07b5bbdb74266e72e77c6fce": {
-    "read": null,
+    "read": {
+      "caption": "A gift basket containing fruits, snacks and a bottle of champagne.",
+      "visible_items": [
+        "basket",
+        "fruit",
+        "snacks",
+        "champagne"
+      ],
+      "colours": [
+        "green (wine)",
+        "#02419D (blue)",
+        "#FFC80F (orange)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "{'name': 'May', 'position': 'center'}",
+      "style": [],
+      "confidence": 1.0
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 61.12,
-    "status": "invalid"
+    "seconds": 74.66,
+    "status": "ok"
   },
   "b987607b4456b5a3e33a3ea1849cbe89a68273b21549126e8acc4e8554d6ed76": {
     "read": {
@@ -17064,10 +17805,30 @@
     "status": "ok"
   },
   "9b7c94e027aec416ad4b32ec8a4a6d1568ae9a810ad47a7093960022732d2e62": {
-    "read": null,
+    "read": {
+      "caption": "A festive gift box filled with various Christmas-themed treats.",
+      "visible_items": [
+        "{'name': 'Melbourne Instant Oats', 'location': [184, 203, 459, 567]}",
+        "{'name': '', 'location': [97, 168, 223, 518]}",
+        "{'name': '', 'location': [304, 168, 439, 550]}",
+        "{'name': '', 'location': [477, 169, 623, 527]}",
+        "{'name': '', 'location': [580, 168, 739, 432]}",
+        "{'name': '', 'location': [547, 168, 740, 529]}"
+      ],
+      "colours": [
+        "#BBDDEE",
+        "#F6FAFD",
+        "#C0CAFF",
+        "#A3D3AF"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 1.0
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.42,
-    "status": "invalid"
+    "seconds": 43.44,
+    "status": "ok"
   },
   "41e40730a91f90137a1c529f8eb201ddbbe608f87bae852c5900c7e013c4b866": {
     "read": {
@@ -17323,7 +18084,7 @@
   "5c46f7a328efb8afba77a4850d219ff5e41dcf53c018d5dfc77771d417f73882": {
     "read": null,
     "model": "qwen2.5vl:3b",
-    "seconds": 64.2,
+    "seconds": 73.67,
     "status": "invalid"
   },
   "69d529df6e6a935761f719a212619260573fa374f58d38e6b0a327e12348da0e": {
@@ -17483,10 +18244,25 @@
     "status": "ok"
   },
   "ea901f0a68766956c6766e94ed1bc1435ff39381d27869c6081964cd7d1c29b3": {
-    "read": null,
+    "read": {
+      "caption": "A teddy bear next to a bouquet of roses and chocolates.",
+      "visible_items": [
+        "teddy bear",
+        "bouquet of roses",
+        "chocolates"
+      ],
+      "colours": [
+        "pink",
+        "#FF69B4"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 1.0
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 63.16,
-    "status": "invalid"
+    "seconds": 7.91,
+    "status": "ok"
   },
   "e73fb7070101e341463715aae9f35c2048317b6f8c7709b98c26832237e8e317": {
     "read": {
@@ -18274,10 +19050,28 @@
     "status": "ok"
   },
   "c7e3112af8d84d4258658f455d80f2efd51c1a352fc8020910be0aa3c3f788dc": {
-    "read": null,
+    "read": {
+      "caption": "A chocolate cake decorated with heart-shaped decorations and a golden 'love' sign.",
+      "visible_items": [
+        "chocolate cake",
+        "heart-shaped decorations",
+        "gold-colored 'love' sign"
+      ],
+      "colours": [
+        "brown (cake)",
+        "#FF6B35 (pinkish base of the cake)",
+        "#E07A5F, #D1482C, and #9ACD32 (various shades of chocolate and red for decorations)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [
+        "festive"
+      ],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 67.0,
-    "status": "invalid"
+    "seconds": 35.36,
+    "status": "ok"
   },
   "47080da0e92b23a615d3daac07892c8ad1c93ce3ccc8aa8eb7fb316c4e26ef09": {
     "read": {
@@ -18882,10 +19676,26 @@
     "status": "ok"
   },
   "f0c7c1e54d745a8947471801fa4160bec5ba5dd9f2c2a7f8ddab1bc01333e0f1": {
-    "read": null,
+    "read": {
+      "caption": "A gift box containing a crochet teddy bear holding a heart, a mug with 'You are my happy place' written on it, pistachios in an envelope labeled 'Nuts About You', and other small items.",
+      "visible_items": [
+        "{'name': 'Crochet teddy bear', 'position': [542, 196], 'color': ['brown', '#e0ebf3']}",
+        "{'name': 'Heart-shaped pillow', 'position': [578, 349], 'color': ['red', '#d2b1ff'], 'possible_allergens': ['']}",
+        "{'name': \"'You are my happy place'\", 'position': [607, 436], 'text_on_product': None}",
+        "{'name': ['Pistachios', '#e2dab5'], 'position': [189, 491], 'colour': ['#e2dab5']}"
+      ],
+      "colours": [
+        "#f0f0f0",
+        "#b367ff"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 62.19,
-    "status": "invalid"
+    "seconds": 39.31,
+    "status": "ok"
   },
   "2ab03eb399311aea3eb9a6247565dfa2bb274d43a0693d4e142f81adae349dd5": {
     "read": {
@@ -19501,10 +20311,24 @@
     "status": "ok"
   },
   "d0ac2917835c52e52e4d8a9d21dc234892468ebd2e59e8c94bca9ce6045dfb4c": {
-    "read": null,
+    "read": {
+      "caption": "A close-up of a rugged black watch with blue accents.",
+      "visible_items": [
+        "watch face",
+        "text on watch"
+      ],
+      "colours": [
+        "black",
+        "#2876dd (blue)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 16.2,
-    "status": "invalid"
+    "seconds": 6.8,
+    "status": "ok"
   },
   "51a1c8da6812390c6ea1f7720ad815097b92eadc68237b7f9856574ed106ebe1": {
     "read": {
@@ -19589,10 +20413,26 @@
     "status": "ok"
   },
   "5bdc06dc8c18be158a907655c6d92b294bb28733ccb10e078f7f59f3c84582b7": {
-    "read": null,
+    "read": {
+      "caption": "A set of men's accessories including a wallet, belt, and tie.",
+      "visible_items": [
+        "{'name': 'Wallet', 'location': [72, 538, 354, 786]}",
+        "{'name': 'Belt', 'location': [379, 590, 629, 864]}",
+        "{'name': 'Tie', 'location': [681, 475, 807, 792]}"
+      ],
+      "colours": [
+        "{'name': 'Wallet', 'color': 'black'}",
+        "{'name': 'Belt', 'color': [{'name': 'Black'}, {'name': 'Brown'}]}",
+        "{'name': 'Tie', 'colour': ['blue']}"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.95
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.78,
-    "status": "invalid"
+    "seconds": 53.64,
+    "status": "ok"
   },
   "2bb34c256ce61b1c6fb248bd3696ef6cb4c31bb3518948318988a37ca9ed4e6a": {
     "read": {
@@ -19770,16 +20610,45 @@
     "status": "ok"
   },
   "b5768a65ff52df43346d19e9c85d9ee26e31d434602c849bfda8e6a1518dc2a9": {
-    "read": null,
+    "read": {
+      "caption": "A collection of skincare and beauty products including Vaseline, a hair spray bottle labeled 'Cinderella', Sunsilk shampoo, and Prevense Skincare lip balm.",
+      "visible_items": [
+        "{'type': 'Vaseline', 'position_x': [35, 296], 'size_x': [241, 780]}",
+        "{'type': '<br>Cinderella<br>', 'position_y': [-159, -204], 'size_y': [368, 735]}",
+        "{'type': '<br>Sunsilk Onion & Jojoba Oil Hair Fall Resist Shampoo', 'position_x': [429, 160], 'size_x': [582, 740]}",
+        "{'type': '<br>Prevense Skincare<br>', 'position_y': [-385, -195], 'size_y': [673, 721]}"
+      ],
+      "colours": [
+        "#FFA0DD",
+        "#E4DCCB"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "Cinderella <br>ONION & JOJOBA OIL<br>Hair Fall Resist SHAMPOO",
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 61.16,
-    "status": "invalid"
+    "seconds": 25.97,
+    "status": "ok"
   },
   "beb4bb96d236f563594ce47bf55d5c143f1556210a2aab209cf3d8bd765948c5": {
-    "read": null,
+    "read": {
+      "caption": "A gift box containing a pink towel with a silver bow, various bath items such as bath salts and soap bars.",
+      "visible_items": [
+        "{'name': '', 'image_url': ''}"
+      ],
+      "colours": [
+        "#FF69B4",
+        "#E0E0E0"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "AURELIA SOAPWORKS",
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 62.16,
-    "status": "invalid"
+    "seconds": 48.94,
+    "status": "ok"
   },
   "202c95e9aa1c307899221aea646a5fcc67918156e6add2a0f5ed794ec3599960": {
     "read": {
@@ -19981,10 +20850,23 @@
     "status": "ok"
   },
   "450c8a9f08b34d086edcecc5ca428be4b0b3b780cd0c309346e9d4afa2e4f86e": {
-    "read": null,
+    "read": {
+      "caption": "A Sanford SF3328EK Electric Kettle in red color.",
+      "visible_items": [
+        "electric kettle",
+        "red color"
+      ],
+      "colours": [
+        "red"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "Sanford",
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.09,
-    "status": "invalid"
+    "seconds": 6.7,
+    "status": "ok"
   },
   "7fcac53c44b8a2640d00ad82132edbebe7394b85b4683550334cd4b711e3d2ed": {
     "read": {
@@ -20188,10 +21070,23 @@
     "status": "ok"
   },
   "1e44ab5a7c81d06648e49dbd8f5395cc24d4ef22740ba7b8d2a123d06d87acc1": {
-    "read": null,
+    "read": {
+      "caption": "Faber-Castell Bi-Colour Pencils in a package and Atlas Dino Pastels.",
+      "visible_items": [
+        "Bi-Colour Pencils",
+        "Pastels"
+      ],
+      "colours": [
+        "Red, yellow, green, blue"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "FABER-CASTELL Bi-Colour Pencils - Made with lead and wood None",
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.03,
-    "status": "invalid"
+    "seconds": 43.36,
+    "status": "ok"
   },
   "e6cdd2635b835b068d5bfd27ac8af405d11adf9feb36c9c41b9efbab8a77059e": {
     "read": {
@@ -20735,10 +21630,24 @@
     "status": "ok"
   },
   "317997b3e7b6136887a09c395cce0dbc50e420e990af0494103e1d54a34cd7d0": {
-    "read": null,
+    "read": {
+      "caption": "A makeup bag containing various skincare and beauty products.",
+      "visible_items": [
+        "Dior Prestige",
+        "Rose in Woman's Land",
+        "Eyebrow pencil"
+      ],
+      "colours": [
+        "beige, black, white"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 61.25,
-    "status": "invalid"
+    "seconds": 51.19,
+    "status": "ok"
   },
   "db296ab58eab33263fcc8d3246aca9133bd90d0b7a4c945954724c1aae88a9b4": {
     "read": {
@@ -21502,10 +22411,27 @@
     "status": "ok"
   },
   "4853181ad5e1dde8c5f56e458a7b125eb2716bf30a926e91fc9f4185781ae533": {
-    "read": null,
+    "read": {
+      "caption": "A basket of assorted fruits including grapes, apples, and bananas.",
+      "visible_items": [
+        "Pears",
+        "Grapes",
+        "Apples",
+        "Bananas"
+      ],
+      "colours": [
+        "Peachy pink for the basket's handle and inner side."
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [
+        "Product photography with a white background to highlight the fruits."
+      ],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.44,
-    "status": "invalid"
+    "seconds": 43.41,
+    "status": "ok"
   },
   "7ee1fcc43f6a39c4fc869bd0cf739f594bb77ba7c63c27fb3c3323a356b7a9a2": {
     "read": {
@@ -21636,10 +22562,23 @@
     "status": "ok"
   },
   "64c1d5b44baccd4237ed29025e96dbcf26385983104b41b42b3b20ce75837dfe": {
-    "read": null,
+    "read": {
+      "caption": "A pink manicure kit in a leather case.",
+      "visible_items": [
+        "scissors",
+        "manicure set"
+      ],
+      "colours": [
+        "pink"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.89,
-    "status": "invalid"
+    "seconds": 6.08,
+    "status": "ok"
   },
   "ae6337bcabf394bc8967a7f9a52cdb194c8a7f55ef22972fe46c0e484c06d43a": {
     "read": {
@@ -21932,10 +22871,27 @@
     "status": "ok"
   },
   "2e0c1b3ff17702ce0ec05be0613fcbfe69af76a51a320d92f14c3e4d5fa4d605": {
-    "read": null,
+    "read": {
+      "caption": "A gift basket containing a mix of fruits and snacks.",
+      "visible_items": [
+        "basket",
+        "fruits",
+        "snacks"
+      ],
+      "colours": [
+        "pink ribbon",
+        "#FF9700 (peach)",
+        "#8E44AD (blueberries)",
+        "#D51B37 (grapes)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "Sustagen Nutritional Supplement Powder Kurakkan Cracker",
+      "style": [],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.78,
-    "status": "invalid"
+    "seconds": 39.44,
+    "status": "ok"
   },
   "ecf49b47d22a7f50d3ca84a7299a325803b7136a0fd2d7702292bcdbcb4549f7": {
     "read": {
@@ -22235,10 +23191,22 @@
     "status": "ok"
   },
   "02738df6dedceab172723f066bfb9257de03f13625fb9912eafc2fa8e697a878": {
-    "read": null,
+    "read": {
+      "caption": "A stack of children's storybooks featuring fairy tales.",
+      "visible_items": [
+        "{'name': '', 'description': ''}"
+      ],
+      "colours": [
+        "#003967"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 61.53,
-    "status": "invalid"
+    "seconds": 6.88,
+    "status": "ok"
   },
   "cfc632530455f544ac34b29a73640a74733e696b91f02d1dc321bad1eeb94474": {
     "read": {
@@ -22290,10 +23258,21 @@
     "status": "ok"
   },
   "3da411c2e30951af80a1e3d0f3a1e880ab60ee61aca11c62c7caf4ace261d4da": {
-    "read": null,
+    "read": {
+      "caption": "A close-up of a dessert with whipped cream and chocolate chips.",
+      "visible_items": [
+        "{'type': 'whipped cream', 'colour': ['white', '#f4faee']}",
+        "{'type': ['chocolate chips'], 'colour': ['dark brown', '#3a150c']}"
+      ],
+      "colours": [],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.23,
-    "status": "invalid"
+    "seconds": 10.05,
+    "status": "ok"
   },
   "2aee9185ad993e5bb4cf277b03c926147615d826fecce8740cd19cd6cdb31681": {
     "read": {
@@ -22415,10 +23394,26 @@
     "status": "ok"
   },
   "8133643272df78bacba914fe6c45ca708ed55721f24deb9e435fc122061f746e": {
-    "read": null,
+    "read": {
+      "caption": "Heart-shaped gift box filled with various beauty and grooming products.",
+      "visible_items": [
+        "{'type': 'KitKat', 'position': [128, 140, 367, 395]}",
+        "{'type': ['mint charcoal', 'wokasi wax'], 'position': [267, 140, 485, 460]}",
+        "{'type': ['OREO', '<NAME>', '<NAME>'], 'position': [359, 139, 687, 502]}",
+        "{'type': ['<NAME>', 'Gentleman'], 'position': [404, 126, 814, 637]}"
+      ],
+      "colours": [
+        "red",
+        "blue"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.7,
-    "status": "invalid"
+    "seconds": 63.67,
+    "status": "ok"
   },
   "5696060c58ddf3bb887e2d6a7945461be35654d204a424e30f7ccdf68d222ce5": {
     "read": {
@@ -22809,10 +23804,26 @@
     "status": "ok"
   },
   "0acef427d0287a2b087fe8ef2187692ebea7035ddb01e383193bfcc998fdd2b9": {
-    "read": null,
+    "read": {
+      "caption": "A collection of items including a bar of Oreo chocolate, a bottle of Nivea Men Fresh Clean deodorant, and other personal care products.",
+      "visible_items": [
+        "OREO",
+        "NIVEA MEN FRESH CLEAN DEODORANT",
+        "WOKAIL WAX",
+        "CALMING WAVES SOAP"
+      ],
+      "colours": [
+        "blue",
+        "#0476bd"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "None None",
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.64,
-    "status": "invalid"
+    "seconds": 22.97,
+    "status": "ok"
   },
   "beffbb05c95f571d5d282449caa73c7a6836ca17c639325b3ea92ec5c5706acf": {
     "read": {
@@ -22836,10 +23847,27 @@
     "status": "ok"
   },
   "bb4e058cfe4dea9f040a73974509430a440875fa54319981d8fe66b3f02a1fbb": {
-    "read": null,
+    "read": {
+      "caption": "A box of Mighty Brix Atlantis toy set.",
+      "visible_items": [
+        "{'type': 'toy', 'color': '#0084ff'}",
+        "{'type': ['car'], 'color': '#2361f5'}"
+      ],
+      "colours": [
+        "#ffffff",
+        "#0084ff",
+        "#e9bfaa"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [
+        "product"
+      ],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.14,
-    "status": "invalid"
+    "seconds": 62.88,
+    "status": "ok"
   },
   "358c54bad24744e8081b9b878982dff713346a7af97b051c0cefa8915fd4a21c": {
     "read": {
@@ -22888,10 +23916,24 @@
     "status": "ok"
   },
   "86a9b1ffa1e786394efecbcad3a5ff87e1ac436ab2b09c66b8124a98b9430621": {
-    "read": null,
+    "read": {
+      "caption": "A set of gold heart-themed jewelry displayed in a luxurious setting.",
+      "visible_items": [
+        "gold bracelet",
+        "heart-shaped earrings",
+        "necklace"
+      ],
+      "colours": [
+        "gold"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 61.31,
-    "status": "invalid"
+    "seconds": 37.56,
+    "status": "ok"
   },
   "e9a6f7f590d26962ee07e36d8294b7845d6700befa538236ad002bc5c56c6dbd": {
     "read": {
@@ -23173,10 +24215,25 @@
     "status": "ok"
   },
   "c18be81dd294c9fe55c1b1323f5bb245aa16984d1a8ef614ca6124dafa19cc83": {
-    "read": null,
+    "read": {
+      "caption": "A bouquet of flowers in a mug next to a box of chocolates and a greeting card.",
+      "visible_items": [
+        "bouquet",
+        "mug",
+        "chocolates",
+        "greeting_card"
+      ],
+      "colours": [
+        "pink, red, orange, white"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.48,
-    "status": "invalid"
+    "seconds": 57.89,
+    "status": "ok"
   },
   "d11b95d5f6a21d00bbf60bb2aced445147c3d0a9da4abccfc0f9c265a0cec8fd": {
     "read": {
@@ -24289,10 +25346,21 @@
     "status": "ok"
   },
   "de6115e91fd8e7d6849c3de158cf1a0115636ecc8bd9eaaac46f7630427e4c08": {
-    "read": null,
+    "read": {
+      "caption": "Baby Care Set",
+      "visible_items": [
+        "scissors",
+        "nail clipper"
+      ],
+      "colours": [],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.47,
-    "status": "invalid"
+    "seconds": 43.61,
+    "status": "ok"
   },
   "7dbdd1d788504e371cbdc4ec4ab4a2d18a9673b4ec044e1fe6e239bc352328ba": {
     "read": {
@@ -24567,10 +25635,23 @@
     "status": "ok"
   },
   "087292d9eb782b45cddf4df849324ecf3514dd552ddcd8b7f52b29878a5cf578": {
-    "read": null,
+    "read": {
+      "caption": "A box filled with various items including a plush toy and stationery.",
+      "visible_items": [
+        "{'name': '', 'description': ''}"
+      ],
+      "colours": [
+        "#008463",
+        "#B2B2FF"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.03,
-    "status": "invalid"
+    "seconds": 13.25,
+    "status": "ok"
   },
   "a471c3277b59b642684982194c09962511ed92965b9880a69d00b35a1cbec2d9": {
     "read": {
@@ -24595,10 +25676,28 @@
     "status": "ok"
   },
   "99215afe210933a3b4e8734cacb06f7f5dd52104a2fccec3795484da5795a211": {
-    "read": null,
+    "read": {
+      "caption": "Mind Buddies Vehicles Flash Cards",
+      "visible_items": [
+        "flash cards",
+        "train card",
+        "bicycle card"
+      ],
+      "colours": [
+        "orange and white",
+        "#F5624A"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "[Product Card] [Mind Buddies Vehicles Flash Cards]",
+      "style": [
+        "{'@type': 'color', '@value': '#FFD700'}",
+        "{'@type': 'font', '@value': ''}"
+      ],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.39,
-    "status": "invalid"
+    "seconds": 48.61,
+    "status": "ok"
   },
   "7257c6ff079bf0701cbf9309e8ecae706e17ad4a22b0fe843e097fe601eb4e08": {
     "read": {
@@ -24968,10 +26067,24 @@
     "status": "ok"
   },
   "bce4c2f235d4972fde5db36203a5fad866ba11bc64971b6aa4e9789fcd568cf5": {
-    "read": null,
+    "read": {
+      "caption": "A selection of chocolate bars and a small teddy bear in colorful packaging.",
+      "visible_items": [
+        "Dairy Milk",
+        "Marshmallows",
+        "Teddy Bear"
+      ],
+      "colours": [
+        "Purple, Pink, Green, Yellow"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.34,
-    "status": "invalid"
+    "seconds": 33.89,
+    "status": "ok"
   },
   "9bbad09e27c873fbc41404f9e91aba127cdefa30506afde0ccf2cac5dacdf2d4": {
     "read": {
@@ -25362,10 +26475,23 @@
     "status": "ok"
   },
   "0f751b026c928da3cd44cbb4f1739307d7abf9d43554c7e742ac213e44328598": {
-    "read": null,
+    "read": {
+      "caption": "A bag of Christmas-themed sugar cookies in festive packaging.",
+      "visible_items": [
+        "bag",
+        "cookies"
+      ],
+      "colours": [
+        "yellow"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 61.59,
-    "status": "invalid"
+    "seconds": 5.83,
+    "status": "ok"
   },
   "61bbbaffa8466db154c61e2dbdc2d2f624ae2f91539a009aebeaa2a20755215f": {
     "read": {
@@ -25831,10 +26957,23 @@
     "status": "ok"
   },
   "ac8c0f77247dd6e66f78cdb9786bddc908a74b7950dfa6c9f30192df1b892fae": {
-    "read": null,
+    "read": {
+      "caption": "A festive chocolate advent calendar surrounded by Christmas decorations.",
+      "visible_items": [
+        "{'name': 'Chocolates', 'location': [248, 439, 635, 827]}"
+      ],
+      "colours": [
+        "{'main_colour': '#FF0000'}",
+        "{'secondary_colours': ['#FFFFFF', '#CFCFCE']}"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.27,
-    "status": "invalid"
+    "seconds": 23.53,
+    "status": "ok"
   },
   "acb2fbe792e7aaf208fae21bd34c021de5e31ef54ddeb028041848c154afbc29": {
     "read": {
@@ -26678,10 +27817,23 @@
     "status": "ok"
   },
   "9139bb7d030be651b0ff03d18c88aab3d204bd5b7e6e92b5da04e84249c2d93e": {
-    "read": null,
+    "read": {
+      "caption": "A gold-colored 'Happy New Year' sign placed on a cake covered in small golden decorations.",
+      "visible_items": [
+        "gold-colored 'Happy New Year' sign",
+        "cake"
+      ],
+      "colours": [
+        "gold"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "'Happy New Year'",
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 12.08,
-    "status": "invalid"
+    "seconds": 7.2,
+    "status": "ok"
   },
   "d6e55999d68b275a1533e77c5ae33ca442605571f2c6f306aa9b6e9fff53c033": {
     "read": {
@@ -26707,16 +27859,50 @@
     "status": "ok"
   },
   "d22b0685f251b87ff40a26be6116e946be6bd9b50aaa90b9994a5bb5e9d4cfb0": {
-    "read": null,
+    "read": {
+      "caption": "Kandos Mint Cream Dark Chocolate",
+      "visible_items": [
+        "dark chocolate",
+        "mint cream centre"
+      ],
+      "colours": [
+        "green",
+        "#ff6f18 (red)",
+        "#2e4053 (black)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "{'name': '% Cocoa Dark Chocolate with Mint Cream Centre', 'confidence_level': [1]}",
+      "style": [
+        "product packaging"
+      ],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 62.03,
-    "status": "invalid"
+    "seconds": 9.62,
+    "status": "ok"
   },
   "ac9e4e40977f4cde7d2e89309d98b199b1eb8878fb41b968cd10bb49bb039a3b": {
-    "read": null,
+    "read": {
+      "caption": "A gift basket filled with fruits and chocolates.",
+      "visible_items": [
+        "basket",
+        "fruits",
+        "chocolates"
+      ],
+      "colours": [
+        "brown (chocolate)",
+        "#FFD700 (orange grapefruit)",
+        "#32CD32 (green apple)",
+        "#8B4513 (dark green kiwi)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 1.0
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 61.22,
-    "status": "invalid"
+    "seconds": 51.5,
+    "status": "ok"
   },
   "66d21ab4c616d317161d684ec6cdab92ae954e5ad3e9f5d44b1bd4b0965f1cef": {
     "read": {
@@ -27044,10 +28230,24 @@
     "status": "ok"
   },
   "d2d918afe4b0c745ccfdbce6bda202262a6e2e87dffd9e8c068e047c5a5c5bca": {
-    "read": null,
+    "read": {
+      "caption": "A set of USB accessories including a wireless adapter and two charging cables.",
+      "visible_items": [
+        "wireless adapter",
+        "USB cable",
+        "charging cable"
+      ],
+      "colours": [
+        "blue"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.69,
-    "status": "invalid"
+    "seconds": 25.12,
+    "status": "ok"
   },
   "6cd09d3a62f05be08b97304305098a4abb77b0c2b3dfa8907c8dd85aa933b533": {
     "read": {
@@ -27132,10 +28332,24 @@
     "status": "ok"
   },
   "4824f2f0735e9f607ba6bc9224743175f26ab8ff8d0e1ad64a35152d070a5f10": {
-    "read": null,
+    "read": {
+      "caption": "A box of assorted colorful cookies in a festive gift box.",
+      "visible_items": [
+        "cookies",
+        "red and white gifts",
+        "Christmas tree decoration"
+      ],
+      "colours": [
+        "red, green, gold"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.06,
-    "status": "invalid"
+    "seconds": 6.69,
+    "status": "ok"
   },
   "47a373440afaa19addc2fcfd3659824e340846f91cb649dffd95bf177ceaa43f": {
     "read": {
@@ -27627,16 +28841,48 @@
     "status": "ok"
   },
   "6ca1e042a2ea70b2955b9ee9727ae2c76b946a310cfd0ed6d8fbd99816aa365d": {
-    "read": null,
+    "read": {
+      "caption": "SpongeBob plush toy surrounded by baby care products",
+      "visible_items": [
+        "{'name': 'SpongeBob plush toy', 'position': [59, 78, 694, 523]}",
+        "{'name': '<i>Khomba Baby</i> Shampoo', 'position': [140, 431, 280, 791]}",
+        "{'name': '<i>Khomba Baby</i> Cologne', 'position': [265, 523, 459, 836]}",
+        "{'name': '<i>Khomba Baby</i> Soap', 'position': [470, 471, 768, 712]}",
+        "{'name': '<i>Khomba Baby</i> Cream', 'position': [695, 530, 851, 829]}"
+      ],
+      "colours": [
+        "{'name': 'SpongeBob plush toy', 'colour': 'Yellow'}",
+        "{'name': '<i>Khomba Baby</i> Shampoo', 'colour': '/'}"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "Herbal None None",
+      "style": [],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 61.27,
-    "status": "invalid"
+    "seconds": 54.12,
+    "status": "ok"
   },
   "c9b1a13080f3e9e3bec0ad21aea41c0da439defa1d67f4c3c6cf5d09d9322e24": {
-    "read": null,
+    "read": {
+      "caption": "A white box containing various beauty products.",
+      "visible_items": [
+        "Tipsy Lips Moisturizing Balm",
+        "Grape Mask Sheet",
+        "Wanderlust Body Oil"
+      ],
+      "colours": [
+        "purple",
+        "#FFC147"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "{'product_name': 'Fresh To Go Grape Mask Sheet'} {'product_name': 'Tipsy Lips Moisturizing Balm'}",
+      "style": [],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 61.11,
-    "status": "invalid"
+    "seconds": 35.12,
+    "status": "ok"
   },
   "d6229e5d752c4e102095465b9c9d8a87d608dfce5d68bb4a181925eb395bef75": {
     "read": {
@@ -28381,10 +29627,26 @@
     "status": "ok"
   },
   "45d15f2b2e9d7002c30b233fd6419b482f400713234618d4561452c733d2dde2": {
-    "read": null,
+    "read": {
+      "caption": "A set of colorful hair clips featuring various cartoon characters.",
+      "visible_items": [
+        "{'position': [73, 280], 'size': [154, 659]}",
+        "{'position': [240, 286], 'size': [375, 671]}",
+        "{'position': [439, 291], 'size': [580, 680]}",
+        "{'position': [714, 299], 'size': [854, 670]}"
+      ],
+      "colours": [
+        "pink",
+        "blue"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 1.0
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 60.62,
-    "status": "invalid"
+    "seconds": 16.03,
+    "status": "ok"
   },
   "e50bf50269bbdf70593e6cd0d03df96837955431b65d09bb0068e7d5b347c1d7": {
     "read": {
@@ -28631,10 +29893,27 @@
     "status": "ok"
   },
   "8d2d9832e5634181492a8d43d7f4462511b79f684fd5f90200717050ad750081": {
-    "read": null,
+    "read": {
+      "caption": "A collection of Avengers action figures in their packaging.",
+      "visible_items": [
+        "Thor",
+        "Captain America",
+        "Iron Man",
+        "Punisher"
+      ],
+      "colours": [
+        "red",
+        "blue",
+        "black"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 59.88,
-    "status": "invalid"
+    "seconds": 7.77,
+    "status": "ok"
   },
   "1de89048106211bbbe79c845b263aeaf9069b621f9f6aff4c89737f13999de63": {
     "read": {
@@ -28960,10 +30239,25 @@
     "status": "ok"
   },
   "1882b87a89166b5bd3326f82be915254764c291ad2c31c69a97934beffb093e2": {
-    "read": null,
+    "read": {
+      "caption": "A basket filled with various fruits including apples and oranges.",
+      "visible_items": [
+        "basket",
+        "apples",
+        "oranges"
+      ],
+      "colours": [
+        "green",
+        "#FF6B35"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.8
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 61.41,
-    "status": "invalid"
+    "seconds": 28.91,
+    "status": "ok"
   },
   "fe08335f0353ee35a260a6184bc7655fe5c4d928fe368e19eaa7a134f455bc0c": {
     "read": {
@@ -29970,10 +31264,24 @@
     "status": "ok"
   },
   "5b7e81ed333560cdb347c6f8a06ba53195f5f9e8c1d208a8e02689eeb127802c": {
-    "read": null,
+    "read": {
+      "caption": "A box of Mighty Brix Moon Landers toy set.",
+      "visible_items": [
+        "Mighty Brix",
+        "Moon Lander",
+        "17 pcs"
+      ],
+      "colours": [
+        "black, blue, white, yellow"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 63.75,
-    "status": "invalid"
+    "seconds": 6.84,
+    "status": "ok"
   },
   "499c66028d0cf852369a9cf7c7a2d5119e0856bd523ce6a74a71400f709613ca": {
     "read": {
@@ -30363,10 +31671,29 @@
     "status": "ok"
   },
   "261f95457b7006f0f01fd11d0f31fca85890837280b13a656d31d8f8e4fcb69c": {
-    "read": null,
+    "read": {
+      "caption": "A heart-shaped box filled with various snacks and treats.",
+      "visible_items": [
+        "{'name': 'Kinder Bueno', 'position': [78, 124, 356, 329]}",
+        "{'name': '', 'position': [107, 146, 425, 380]}",
+        "{'name': '', 'position': [287, 198, 456, 379]}",
+        "{'name': '', 'position': [301, 126, 425, 260]}",
+        "{'name': '', 'position': [458, 217, 589, 309]}",
+        "{'name': '', 'position': [734, 201, 816, 326]}",
+        "{'name': '', 'position': [545, -1], 'text_on_product': None}"
+      ],
+      "colours": [
+        "#FFD7A9",
+        "#E0C0B4"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 63.8,
-    "status": "invalid"
+    "seconds": 103.3,
+    "status": "ok"
   },
   "d3d0f91bca7048d168a026dada0120e247e28e9453143a446afc9cca27141388": {
     "read": {
@@ -30819,10 +32146,27 @@
     "status": "ok"
   },
   "b39f1dbc98e9c892ac8df3e80586bc4fefaf7f028300a4ec959ca86d62e34fbf": {
-    "read": null,
+    "read": {
+      "caption": "A gift box containing various items including Adidas deodorant, Pringles chips, Hershey's chocolate bars, and a Merry Christmas card.",
+      "visible_items": [
+        "Adidas Dynamic Pulse Deodorant",
+        "Pringles Original Can",
+        "Hershey's Butterscotch Delight Chocolate Bar",
+        "Christmas Card"
+      ],
+      "colours": [
+        "Blue (deodorant)",
+        "Orange (chocolate bar)",
+        "#8B008B (black wallet with red details)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "Adidas Dynamic Pulse Eau de Toilette None None None",
+      "style": [],
+      "confidence": 1.0
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 62.02,
-    "status": "invalid"
+    "seconds": 11.36,
+    "status": "ok"
   },
   "99456f2ed6f5c059e516153cdb789e9b67c2e64f80355a96814a595cdbf5a0ea": {
     "read": {
@@ -32386,10 +33730,25 @@
     "status": "ok"
   },
   "21681070b030cad8b3b162880ba250313b1cff2c6eb62baa62c1b2f0b69f0a53": {
-    "read": null,
+    "read": {
+      "caption": "A black and white baby bassinet with a mesh canopy.",
+      "visible_items": [
+        "bassinet",
+        "canopy"
+      ],
+      "colours": [
+        "black",
+        "#042735",
+        "#98D1E6"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 66.5,
-    "status": "invalid"
+    "seconds": 42.53,
+    "status": "ok"
   },
   "c380c9934e72e9f86e5180653121b8beb46fefb634c2fa32903648b7d9a08746": {
     "read": {
@@ -32664,10 +34023,29 @@
     "status": "ok"
   },
   "9a492e3ca9d80fc37f0cf21e2f8c06a0735bd1211aac9fce1f5d1b24a4e645fa": {
-    "read": null,
+    "read": {
+      "caption": "A gift box filled with various items such as scrunchies, a plush toy, and other decorative objects.",
+      "visible_items": [
+        "{'name': 'Plush Toy', 'position': [495, 342, 670, 518]}",
+        "{'name': 'Scrunched Items', 'position': [69, 472, 417, 698]}",
+        "{'name': 'Lip Balm', 'position': [350, 378, 510, 698]}",
+        "{'name': 'Candle', 'position': [241, 469, 375, 697]}"
+      ],
+      "colours": [
+        "['Yellow']",
+        "['Orange']",
+        "['Blue']"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "Happy Birthday lovely yellow",
+      "style": [
+        "Cartoon"
+      ],
+      "confidence": 0.8
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 63.97,
-    "status": "invalid"
+    "seconds": 47.12,
+    "status": "ok"
   },
   "20e4e28ccba50afb7226a626ff5f60d356d8561660a5032119fcb4d623fa761d": {
     "read": {
@@ -33082,10 +34460,18 @@
     "status": "ok"
   },
   "9eb936fefbbf43ee414ea7b0752e824abe3177c87828516abfdb095457151545": {
-    "read": null,
+    "read": {
+      "caption": "DIY knitting machine toy set in packaging",
+      "visible_items": [],
+      "colours": [],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.0
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 69.77,
-    "status": "invalid"
+    "seconds": 14.41,
+    "status": "ok"
   },
   "230c1328ce40b32e7f33f22fd15a9ff02e2d54bc9aa04b1605ca01827159697b": {
     "read": {
@@ -33754,10 +35140,25 @@
     "status": "ok"
   },
   "5cff9cd354e0aef054f2e21dee7bc57d23346b23e29f83634feea1ab51e992c6": {
-    "read": null,
+    "read": {
+      "caption": "A colorful toy box labeled 'FANCY CUBE' by HUANGER.",
+      "visible_items": [
+        "{'name': 'Green', 'location': [374, 168, 759, 502]}",
+        "{'name': ['Red', 'Blue'], 'location': [374, 168, 759, 502], 'details': [{'color_name': ['balloon']}]}",
+        "{'name': ['Yellow'], 'location': [374, 168, 759, 502]}",
+        "{'name': ['Orange', 'Blue'], 'location': [374, 168, 759, 502], 'details': [{'color_name': ['ice cream']}]}",
+        "{'name': ['Green', '', ''], 'location': [374, 168, 759, 502]}",
+        "{'name': ['Red', ''], 'location': [374, 168, 759, 502]}"
+      ],
+      "colours": [],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 1.0
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 62.67,
-    "status": "invalid"
+    "seconds": 62.05,
+    "status": "ok"
   },
   "02a9feee943fc8d540b44723d2e7bb8c33a2125b8831a6ba3dd558a32214cb3c": {
     "read": {
@@ -34343,7 +35744,7 @@
   "8b5e73b18f02a39e0786b4d6564c2db1d0f2a0ceb6c8054806fb9e669f64546a": {
     "read": null,
     "model": "qwen2.5vl:3b",
-    "seconds": 66.34,
+    "seconds": 45.53,
     "status": "invalid"
   },
   "d53c25dedaa0ead8424b85a4510e80dce61a30095db957e573dc0e75d5350714": {
@@ -34375,10 +35776,22 @@
     "status": "ok"
   },
   "c7b1f68a38496e6839c2f19694bcf3e68fbd65bc639f572b56f6bda147cf9853": {
-    "read": null,
+    "read": {
+      "caption": "A box of assorted chocolates in a white and gold gift box.",
+      "visible_items": [
+        "{'item_type': '', 'colour': ''}"
+      ],
+      "colours": [
+        "[]"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 66.52,
-    "status": "invalid"
+    "seconds": 6.41,
+    "status": "ok"
   },
   "8381b211c4a54ce440c783189124b61aeb857ca092af7f79ba122e8cd8887fc7": {
     "read": {
@@ -34484,10 +35897,23 @@
     "status": "ok"
   },
   "863dffc4094c9e8f5135615cc021bacad5f4329429c6f741a8c95da4757ab1bf": {
-    "read": null,
+    "read": {
+      "caption": "A colorful children's play table set up for building and playing.",
+      "visible_items": [
+        "{'type': '', 'name': ''}"
+      ],
+      "colours": [
+        "pink",
+        "#28b5ff"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 62.72,
-    "status": "invalid"
+    "seconds": 6.86,
+    "status": "ok"
   },
   "94232e65fe31c81e8489182df9db0c8ca055ef962499bb0fbfeef5e3d8244682": {
     "read": {
@@ -34751,10 +36177,23 @@
     "status": "ok"
   },
   "44b8704316906b15d4133eb83e89fb246033f6e2d520be8ba97f5ac0fb2c408c": {
-    "read": null,
+    "read": {
+      "caption": "A bouquet of flowers wrapped in purple paper and tied with a white ribbon.",
+      "visible_items": [
+        "{'type': 'flowers', 'description': ['various types of flowers', '#purple, #pink']}"
+      ],
+      "colours": [
+        "#purple",
+        "#pink"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 67.16,
-    "status": "invalid"
+    "seconds": 26.52,
+    "status": "ok"
   },
   "3397ce09d0b558d2e8db3ead25849b61a2ff48fe6181adcb60269bd58666ce01": {
     "read": {
@@ -35060,10 +36499,26 @@
     "status": "ok"
   },
   "8eed956a745baeecb8a4b50313cd19cd5d15b3f2eacc9855a8359280b34fee7b": {
-    "read": null,
+    "read": {
+      "caption": "A display of skincare products from Janet Ayurveda featuring orange and almond scents.",
+      "visible_items": [
+        "lip balm",
+        "body spray",
+        "eyetreatment serum",
+        "under eye dark circle remover cream",
+        "face wash"
+      ],
+      "colours": [
+        "orange, brown, white"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "{'_type_': 'product_name', '_value_': 'Janet Ayurveda'} {'_type_': 'brand', '_value_': ' Janet Ayurveda'}",
+      "style": [],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 61.91,
-    "status": "invalid"
+    "seconds": 32.77,
+    "status": "ok"
   },
   "61ee37af54c9dcfac2c6d4bd67e440ee5e11b0d7293ba773f9e71ad24be067bd": {
     "read": {
@@ -35134,10 +36589,26 @@
     "status": "ok"
   },
   "a0bfa99a682f401ab0fcd34c8c921b738b57e39cc7fcc07ae1f10eec69ca62f7": {
-    "read": null,
+    "read": {
+      "caption": "Black gift vouchers with gold ribbons and bows.",
+      "visible_items": [
+        "black gift voucher",
+        "gold ribbon",
+        "bow"
+      ],
+      "colours": [
+        "black",
+        "#98FBF6 (light yellow)",
+        "#FFD700 (dark orange)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "{'@type': None, '@content': ''} {'@type': None, '@content': ''}",
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 19.28,
-    "status": "invalid"
+    "seconds": 25.19,
+    "status": "ok"
   },
   "dfe40e96e9584d63e4b7619eed3dc2d22d747a79ea7e167c17bc279e4d3f0cb5": {
     "read": {
@@ -35211,10 +36682,25 @@
     "status": "ok"
   },
   "75704ac8703a2c6c0ddde04064674f9c5b4a23bf5e417b9aa95004ea528e7f8c": {
-    "read": null,
+    "read": {
+      "caption": "A box filled with fruits and chocolates",
+      "visible_items": [
+        "oranges",
+        "apples",
+        "grapes"
+      ],
+      "colours": [
+        "red",
+        "#FFB6C1"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 66.44,
-    "status": "invalid"
+    "seconds": 21.24,
+    "status": "ok"
   },
   "dc5472f565f35a9b3de6afb4d36698892450f2c6b7bd2250139317d63d7090bd": {
     "read": {
@@ -35827,10 +37313,24 @@
     "status": "ok"
   },
   "1f1f2a2f0506e0744104ef9382039b4f97d78a0933ae3835a78f2d3bd532db67": {
-    "read": null,
+    "read": {
+      "caption": "A black electric wine bottle opener with various ingredient icons and descriptions.",
+      "visible_items": [
+        "{'item_type': ['black electric wine bottle opener'], 'location': [364, 142, 537, 630]}",
+        "{'item_type': ['natural carbon', 'amla oil extract', 'bahera oil extract'], 'location': [89, 527, 190, 652], 'confidence': [1.0]}"
+      ],
+      "colours": [
+        "{'text_on_product': None}",
+        "{'text_on_product': ['black', 'orange']}"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 88.23,
-    "status": "invalid"
+    "seconds": 47.26,
+    "status": "ok"
   },
   "e1b06dd2593e73c958866f1a71411ae82e9acbb3314996055856b54f2eab32d0": {
     "read": {
@@ -35857,10 +37357,24 @@
     "status": "ok"
   },
   "4bb4c51d13a86a278fb9fe6968651d734a663566f12fbd99a9fe1141a3e9b478": {
-    "read": null,
+    "read": {
+      "caption": "Three Christmas-themed mugs with a personalized photo frame hanging above them.",
+      "visible_items": [
+        "Christmas ornaments",
+        "holly leaves",
+        "snowflakes"
+      ],
+      "colours": [
+        "red, white, blue"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 15.55,
-    "status": "invalid"
+    "seconds": 36.26,
+    "status": "ok"
   },
   "6ddc27ff91c30fce284665beef70f7034e234c9ada4106ff05c5141046c3ec37": {
     "read": {
@@ -36081,10 +37595,27 @@
     "status": "ok"
   },
   "2c552a442c2d142c2a1dd579b7fccc9b109c462960ac6592884bc7aa1cf2e9e8": {
-    "read": null,
+    "read": {
+      "caption": "A basket filled with fruits and a nutritional supplement.",
+      "visible_items": [
+        "Sustagen",
+        "kiwi",
+        "apple",
+        "grapes"
+      ],
+      "colours": [
+        "blue (Sustagen)",
+        "#FF69B4 (KitKat)",
+        "#375082 (kitkat wrapper)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "{'_type_': '', '_value_': ''}",
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 81.88,
-    "status": "invalid"
+    "seconds": 8.97,
+    "status": "ok"
   },
   "7f8243b4b25d0db940544e178c3a25f45dac455e97d2587a056c3ceee7d32c92": {
     "read": {
@@ -37058,10 +38589,24 @@
     "status": "ok"
   },
   "34b8971902957548d592327bbeca452b2001ffe3c9c7b3a40b420f677a460101": {
-    "read": null,
+    "read": {
+      "caption": "Fairever Beauty Lift Face Cream packaging and tube",
+      "visible_items": [
+        "Face cream",
+        "Box",
+        "Tube"
+      ],
+      "colours": [
+        "Purple, Pink, White"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 75.52,
-    "status": "invalid"
+    "seconds": 26.3,
+    "status": "ok"
   },
   "6a4300ff4d89a12bff2a215e63e5e3202a4fa31458ffdecf2b4c12a55fab0136": {
     "read": {
@@ -37955,10 +39500,24 @@
     "status": "ok"
   },
   "0f89149de32dc8ddbc3a2a915342b39daded035dac581ba8a235684b0e81f880": {
-    "read": null,
+    "read": {
+      "caption": "A package of Lody baby diapers in size 5.",
+      "visible_items": [
+        "Lody Baby",
+        "Made in Turkey",
+        "24 pieces"
+      ],
+      "colours": [
+        "light blue, green"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "{\"en\":\"Baby Diapers\",\"fr\":\"Couches Bébé\",\"de\":\"Windeln für Babys\", \"zh\": \"婴儿纸尿裤\"}",
+      "style": [],
+      "confidence": 1.0
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 73.53,
-    "status": "invalid"
+    "seconds": 32.47,
+    "status": "ok"
   },
   "f32a50402b5eb6026f9e808fc71113146caf174b043649b8a803060e01eed96a": {
     "read": {
@@ -38267,10 +39826,23 @@
     "status": "ok"
   },
   "22cc14d2186ec83939a6b0c97b834fbf402bd0bae46fc95a2dc2879bdcd4c26e": {
-    "read": null,
+    "read": {
+      "caption": "A wooden puzzle featuring various sea creatures.",
+      "visible_items": [
+        "{'name': '', 'image_url': ''}"
+      ],
+      "colours": [
+        "#FF6B6B",
+        "#D71059"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 83.44,
-    "status": "invalid"
+    "seconds": 25.17,
+    "status": "ok"
   },
   "0ab60fb8555c7141902247635ebe00b9dad866974463ed515ae3fef206483706": {
     "read": {
@@ -38420,10 +39992,23 @@
     "status": "ok"
   },
   "395d812d25c3306679d6fc52772fb5882b4565d82978b3a8cb676056f011dff5": {
-    "read": null,
+    "read": {
+      "caption": "A necklace made from various spices and seeds arranged in an artistic manner.",
+      "visible_items": [
+        "{'item_type': '', 'image_url': ''}"
+      ],
+      "colours": [
+        "['#FFD032', '#F5E64C']",
+        "['#B1AF90', '#A8743C']"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 75.02,
-    "status": "invalid"
+    "seconds": 41.84,
+    "status": "ok"
   },
   "9e405fe3090201bb8eb6154423308435a93871e6e2e393dab19759f50985cf8b": {
     "read": {
@@ -38587,10 +40172,23 @@
     "status": "ok"
   },
   "607299e57d9f0f31c258328e2ebbbfe3cd7911cde844947d284721aa67672aa8": {
-    "read": null,
+    "read": {
+      "caption": "A gift box containing various items like black tea, roasted almonds, and a lip balm.",
+      "visible_items": [
+        "{'name': '', 'image_url': ''}"
+      ],
+      "colours": [
+        "#FF6B35",
+        "#E01A24"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "black tea",
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 82.33,
-    "status": "invalid"
+    "seconds": 23.38,
+    "status": "ok"
   },
   "94937eb53fe885cfac793e024704372ceed5032eb0a0f02ad7d7c0275623d9fc": {
     "read": {
@@ -40297,10 +41895,27 @@
     "status": "ok"
   },
   "44ca55efdec14d9d7a19f07e6cc051da0e878e4e818b7149a1ccbdd6712f20a0": {
-    "read": null,
+    "read": {
+      "caption": "A gift box containing various items including a bottle of perfume, chocolates, and makeup products.",
+      "visible_items": [
+        "Bottle of perfume",
+        "Chocolate bar",
+        "Makeup palette",
+        "Macaron cookies"
+      ],
+      "colours": [
+        "Purple (box)",
+        "#FFC107 (makeup palette)",
+        "#E69F00 (macarons)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 78.47,
-    "status": "invalid"
+    "seconds": 19.09,
+    "status": "ok"
   },
   "22f5d5ad8ac9374482848ae253991d4d6262b322f99645be89d82523cdc8c19b": {
     "read": {
@@ -40578,10 +42193,27 @@
     "status": "ok"
   },
   "f5bbfef64d34a2c249055b81452d80bcbe59b76921f0fd56c096ecd91fb27c41": {
-    "read": null,
+    "read": {
+      "caption": "A four-panel canvas artwork depicting a majestic sailing ship against a backdrop of blue sky and sea.",
+      "visible_items": [
+        "canvas",
+        "sailing ship",
+        "blue sky",
+        "sea"
+      ],
+      "colours": [
+        "blue (sky)",
+        "#2876dd (ship sails)",
+        "#4169e1 (ship hull)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 67.34,
-    "status": "invalid"
+    "seconds": 8.09,
+    "status": "ok"
   },
   "ced66a41126726a9800b2343dab1b2b056166f9de31d053715ec3c4e1e055683": {
     "read": {
@@ -41206,10 +42838,28 @@
     "status": "ok"
   },
   "416a17701b64167dbe573bcf25e5cffbae45977ba583dba7edea64058f92c84d": {
-    "read": null,
+    "read": {
+      "caption": "A set of colorful alloy racing car toys arranged in a display box.",
+      "visible_items": [
+        "48 Alloy Racing Car Toys"
+      ],
+      "colours": [
+        "Red, Blue, Yellow, Green",
+        "#0c2d5f",
+        "#e6194b",
+        "#3cb371"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "{'text': '[Kapruka]', 'confidence_score': 1} {'text': '[48 Alloy Racing Car Toys]', 'confidence_score': 0.95}",
+      "style": [
+        "Product Display",
+        "#6d7c3b"
+      ],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 99.12,
-    "status": "invalid"
+    "seconds": 12.39,
+    "status": "ok"
   },
   "40e5ae5add2c076fc9fe379738c70cedb86ed10f6b41a81cc21b27ff11784dec": {
     "read": {
@@ -42249,10 +43899,22 @@
     "status": "ok"
   },
   "cd876cd50965500b4574c6d02564c5157bb895249f24dad54480fc1db4408153": {
-    "read": null,
+    "read": {
+      "caption": "A cute pink bunny hat.",
+      "visible_items": [
+        "bunny hat"
+      ],
+      "colours": [
+        "pink"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.8
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 102.34,
-    "status": "invalid"
+    "seconds": 17.17,
+    "status": "ok"
   },
   "285f2ceb5499485b3831063ce038bb64241c473f5f31cb3e54868127b72056f7": {
     "read": {
@@ -42492,7 +44154,7 @@
   "adf35ca122541fbd9cc1f70db8fe80ed441bcfb604cb8070015a5192609a4830": {
     "read": null,
     "model": "qwen2.5vl:3b",
-    "seconds": 73.09,
+    "seconds": 91.51,
     "status": "invalid"
   },
   "034c17c0b30b9a226a7801b3f86b1e152585586abfed8e5e46b42f10cbe57321": {
@@ -42810,10 +44472,26 @@
     "status": "ok"
   },
   "ebb23ebeb7428773df76a1043686a344a093d4ac565ab95b4c62584baf2397ae": {
-    "read": null,
+    "read": {
+      "caption": "A cute reindeer plush toy wearing a red scarf and sitting next to Christmas decorations.",
+      "visible_items": [
+        "reindeer plush toy",
+        "red scarf",
+        "Christmas tree decoration",
+        "christmas balls"
+      ],
+      "colours": [
+        "orange",
+        "#ffe1d8"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 97.42,
-    "status": "invalid"
+    "seconds": 37.38,
+    "status": "ok"
   },
   "e912a40063f4bfdb80dec262bf2ed71e6fbebf44f2fb173ead19a6b5632ab3d1": {
     "read": {
@@ -42908,10 +44586,23 @@
     "status": "ok"
   },
   "63080fc9bc360d1ad3d16e6020dbea2ec0be51bcab4e302ba4eb9f4da81d0978": {
-    "read": null,
+    "read": {
+      "caption": "A Spider-Man pillow featuring a festive Christmas design.",
+      "visible_items": [
+        "Spider-Man holding a Starbucks cup",
+        "Christmas decorations around him"
+      ],
+      "colours": [
+        "Red, white, and green"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 89.39,
-    "status": "invalid"
+    "seconds": 6.23,
+    "status": "ok"
   },
   "a43ef101f209408f594fdc43d6ec58e6ec2e2b8997821e11bbf8ba0f23197bac": {
     "read": {
@@ -42966,10 +44657,25 @@
     "status": "ok"
   },
   "13bf9d392a1b04cb33897f79888272174f98fe1e50989919f4b7adbb29533b3a": {
-    "read": null,
+    "read": {
+      "caption": "A set of colorful hair clips featuring various cartoon characters and shapes.",
+      "visible_items": [
+        "Unicorn",
+        "Butterfly",
+        "Heart-shaped clip"
+      ],
+      "colours": [
+        "Pink",
+        "#FFC147"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 58.42,
-    "status": "invalid"
+    "seconds": 35.95,
+    "status": "ok"
   },
   "8e1fe495c2fa5ccbc2a5c37612ba691d24887fded4d250312a817bf9dbd6f6bf": {
     "read": {
@@ -43046,10 +44752,26 @@
     "status": "ok"
   },
   "820eaac7ffee642c9f84330a4abd3f575f0edb5d8dc0f4e9740fd66d5b27dc0f": {
-    "read": null,
+    "read": {
+      "caption": "A rectangular cake decorated with gold leaves and colorful macarons.",
+      "visible_items": [
+        "{'type': 'cake', 'color': ['white', '#FFD700']}",
+        "{'type': '', 'color': []}"
+      ],
+      "colours": [
+        "#FFFFFF",
+        "#948356"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [
+        "elegance"
+      ],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 55.5,
-    "status": "invalid"
+    "seconds": 9.44,
+    "status": "ok"
   },
   "91b156c7b56adead3e28a503a69fb10da27330def90199efd75bf2142d144011": {
     "read": {
@@ -43316,10 +45038,23 @@
     "status": "ok"
   },
   "7dd84d5d36c8d259522bfcd89357f53046fe5cb1807c29f45f161faaa883aadb": {
-    "read": null,
+    "read": {
+      "caption": "A baby wearing a colorful head support cushion.",
+      "visible_items": [
+        "baby",
+        "head support cushion"
+      ],
+      "colours": [
+        "red, blue, green"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 54.84,
-    "status": "invalid"
+    "seconds": 20.77,
+    "status": "ok"
   },
   "4c943ab5a8462b20298c06cd59ce7b778a6a425d90514f57c79836082526caec": {
     "read": {
@@ -43392,10 +45127,27 @@
     "status": "ok"
   },
   "ee8e963b6dbdc13555d0f009ddfb583f8a645ecd8b320c391f4409ccccbc6537": {
-    "read": null,
+    "read": {
+      "caption": "A book titled 'Who Are These People?' by Leena Nandan.",
+      "visible_items": [
+        "book cover",
+        "title text",
+        "author's name"
+      ],
+      "colours": [
+        "black background",
+        "white title text"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "A gripping tribute to the fight against terror, and a thrilling glimpse into the lives of Indian civil servants. —Vikas Swarup Leena Nandan",
+      "style": [
+        "modern book cover with dramatic imagery"
+      ],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 54.66,
-    "status": "invalid"
+    "seconds": 47.77,
+    "status": "ok"
   },
   "f1987e18d1450f2be673378e7cc363e09be4e36b609881b05ec1425602715eaf": {
     "read": {
@@ -43492,10 +45244,25 @@
     "status": "ok"
   },
   "410924c7e0cb072d500d4143722ea324cb1e5af40f9e5d4ae930c349e55c2506": {
-    "read": null,
+    "read": {
+      "caption": "A red KitKat pouch containing individually wrapped chocolate bars.",
+      "visible_items": [
+        "{'name': 'KitKat', 'position': [610, 234]}",
+        "{'name': '<NAME>', 'position': [598, 317]}"
+      ],
+      "colours": [
+        "red"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [
+        "packaging"
+      ],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 53.44,
-    "status": "invalid"
+    "seconds": 22.89,
+    "status": "ok"
   },
   "7788599306796d3392d2c38e868398aed159b389b500b839974a5567682e06ab": {
     "read": {
@@ -43944,7 +45711,7 @@
   "a3d43b8bd2de35b918ba82f6727bf119310665a97394e0d4ff85d6842780fbfd": {
     "read": null,
     "model": "qwen2.5vl:3b",
-    "seconds": 54.62,
+    "seconds": 41.61,
     "status": "invalid"
   },
   "d751bed7b90e647162388dee1b05440191a3a377dc001cd86849ebb7e820497c": {
@@ -43971,10 +45738,26 @@
     "status": "ok"
   },
   "dad30810e2e1a2647296234e1b09850dc510b94e2b46b71619682ea7820307d2": {
-    "read": null,
+    "read": {
+      "caption": "Sasha doll riding a brown horse in an indoor setting.",
+      "visible_items": [
+        "Sasha",
+        "horse",
+        "indoor setting"
+      ],
+      "colours": [
+        "brown (horse)",
+        "#FFD700 (harness and saddle pad)",
+        "#F4A539 (background)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 1.0
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 54.75,
-    "status": "invalid"
+    "seconds": 63.98,
+    "status": "ok"
   },
   "27cfba345e3ff30050f5bc165f2b4b4c018f23b3622f67a4855e60e5c824ea6e": {
     "read": {
@@ -44348,7 +46131,7 @@
   "301b253189e928f97e1547dbb3db5af83a9734c89288738d67229e18babb9cd7": {
     "read": null,
     "model": "qwen2.5vl:3b",
-    "seconds": 61.31,
+    "seconds": 58.45,
     "status": "invalid"
   },
   "5e23fb6c42ea1447826a3ddcc4718f3a9ef7fe21ef2478d1ad5126146b5ee559": {
@@ -44584,10 +46367,25 @@
     "status": "ok"
   },
   "8c7688d6a1b427dd5721657f0f56863f1b60670ce92ffc05a4711ed54f014ddd": {
-    "read": null,
+    "read": {
+      "caption": "A collection of Dork Diaries books arranged in a row.",
+      "visible_items": [
+        "{'position_x': [259, 306], 'position_y': [184, -30]}",
+        "{'position_x': [378, 297], 'position_y': [-154.6]}"
+      ],
+      "colours": [
+        "#FADADD",
+        "#ECECDA",
+        "#BDD9D4"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "Rachel Renée Russell Dork diaries",
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 53.66,
-    "status": "invalid"
+    "seconds": 37.78,
+    "status": "ok"
   },
   "4b2c847ace507b792297581f96f4f763445b9efd57899ceedb691cbf3a0f4833": {
     "read": {
@@ -44890,10 +46688,24 @@
     "status": "ok"
   },
   "37bab4aedf81e566070c81a37ac2b6ac2e4232ab7a70b9b5f5f000a980491ea1": {
-    "read": null,
+    "read": {
+      "caption": "A package of Velona Cuddles Lital Swimmers Baby Swimming Pants.",
+      "visible_items": [
+        "package",
+        "swimming pants",
+        "boy and girl illustration"
+      ],
+      "colours": [
+        "blue, yellow, green"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 55.67,
-    "status": "invalid"
+    "seconds": 23.91,
+    "status": "ok"
   },
   "04a1a4ad4deca5192720ca8135a9cc7366489323c246cfe2c1f56794930478a0": {
     "read": {
@@ -45539,10 +47351,26 @@
     "status": "ok"
   },
   "320fc98b64c01ca40364565eabbf2430714034d834c8d5ab435a83a14d661018": {
-    "read": null,
+    "read": {
+      "caption": "A bouquet of roses and chocolates wrapped in brown paper next to a bottle of champagne.",
+      "visible_items": [
+        "bouquet",
+        "chocolates",
+        "candle"
+      ],
+      "colours": [
+        "red (roses)",
+        "brown (paper)",
+        "green (chocolate balls)"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 54.47,
-    "status": "invalid"
+    "seconds": 22.08,
+    "status": "ok"
   },
   "628e3bc1203772a5e9957e6fcd377a472d788f96a34abd9c1f2eecc8297e48df": {
     "read": {
@@ -45986,10 +47814,27 @@
     "status": "ok"
   },
   "5ff554bf42688787cc22fbb196a88bf9b6a9bdba626d986ae34fd80d3d39b8e8": {
-    "read": null,
+    "read": {
+      "caption": "A gift box filled with various items including chocolates, a mug, and other small gifts.",
+      "visible_items": [
+        "chocolates",
+        "mug",
+        "nail polish",
+        "soap bar"
+      ],
+      "colours": [
+        "pink",
+        "#800724",
+        "#D9365E"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 1.0
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 54.66,
-    "status": "invalid"
+    "seconds": 7.91,
+    "status": "ok"
   },
   "de2934c432a00720bc5fc407c058a79ad775dbe4d469578ad049abb382aec152": {
     "read": {
@@ -46345,10 +48190,26 @@
     "status": "ok"
   },
   "709ed098b9d7e0896323d30c7b8ba97eb7dcbe139e619cb0ba036cf26e84cc5c": {
-    "read": null,
+    "read": {
+      "caption": "Back view of a chocolate bar packaging",
+      "visible_items": [
+        "Ingredients list",
+        "Nutrition information",
+        "Barcode"
+      ],
+      "colours": [
+        "Brown"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [
+        "product_info"
+      ],
+      "confidence": 0.9
+    },
     "model": "qwen2.5vl:3b",
-    "seconds": 53.44,
-    "status": "invalid"
+    "seconds": 6.39,
+    "status": "ok"
   },
   "f220090f1385d4e2349ea372a883d447b43ce4873bf33c1a50dc99d0232fd6a3": {
     "read": {
@@ -46515,6 +48376,86 @@
     },
     "model": "qwen2.5vl:3b",
     "seconds": 34.48,
+    "status": "ok"
+  },
+  "7a941109f314ebd927dd8196717457e3f4fb130b736a8e0170f2a9498e65d697": {
+    "read": {
+      "caption": "A pink and white baby playpen featuring a teddy bear theme.",
+      "visible_items": [
+        "baby playpen",
+        "teddy bears"
+      ],
+      "colours": [
+        "pink",
+        "white"
+      ],
+      "possible_allergens": [],
+      "text_on_product": null,
+      "style": [],
+      "confidence": 0.5
+    },
+    "model": "qwen2.5vl:3b",
+    "seconds": 7.52,
+    "status": "ok"
+  },
+  "878c77be9faa2e32a3be5f6877c75f480f0fef299b07dc2083684adb8abda2ac": {
+    "read": {
+      "caption": "A bottle of Old Keg Whisky",
+      "visible_items": [
+        "bottle",
+        "label"
+      ],
+      "colours": [
+        "gold",
+        "#FFB6C1"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "{'@type_name': None, '@content_type_name': None} {'@type_name': None, '@content_type_name': ['Шено', 'Fine Superior Whisky']}",
+      "style": [
+        "product"
+      ],
+      "confidence": 0.5
+    },
+    "model": "qwen2.5vl:3b",
+    "seconds": 22.67,
+    "status": "ok"
+  },
+  "c8fd31e15d550b40aa09728478c32d1db3912dd0dac1a1a69abdd9ac5508322f": {
+    "read": {
+      "caption": "A bottle of Jacob's Creek Merlot wine from Australia.",
+      "visible_items": [
+        "{'item_name': \"Jacob's Creek Merlot\", 'colour1': '#F0B238', 'colour2': '#E69C47'}"
+      ],
+      "colours": [
+        "#F0B238",
+        "#E69C47"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "{'text_content': ''} Jacob's Creek Merlot Australia",
+      "style": [],
+      "confidence": 0.5
+    },
+    "model": "qwen2.5vl:3b",
+    "seconds": 10.55,
+    "status": "ok"
+  },
+  "805384b21428531ae0c2863466e0ecfe7731f3ae0885397765546cd97202892b": {
+    "read": {
+      "caption": "A bottle of Jacob's Creek Pinot Grigio wine.",
+      "visible_items": [
+        "Jacob's Creek Pinot Grigio"
+      ],
+      "colours": [
+        "green",
+        "#82b17a"
+      ],
+      "possible_allergens": [],
+      "text_on_product": "{'_type_': '', '_value_': ''} {'_type_': '', '_value_': 'Pinot Grigio', 'confidence': 0.95}",
+      "style": [],
+      "confidence": 1.0
+    },
+    "model": "qwen2.5vl:3b",
+    "seconds": 11.58,
     "status": "ok"
   }
 }

@@ -81,7 +81,8 @@ def build_report(
     for p in catalog:
         l1 = l1_of.get(p["url"])
         if l1 is None:
-            l1 = next((k for k, pat in scope.feed_l1_patterns.items() if pat in p["id"]), "other")
+            patterns = {**scope.feed_l1_patterns, **scope.link_l1_patterns}
+            l1 = next((k for k, pat in patterns.items() if pat in p["id"].lower()), "other")
         groups[l1].append(p)
     order = [l1 for l1 in scope.include_l1 if l1 in groups] + sorted(set(groups) - set(scope.include_l1))
 

@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-08T22:51:13+00:00",
+  "built_at": "2026-12-09T08:15:37+00:00",
   "scope": {
     "include_l1": [
       "cakes",
@@ -20,7 +20,8 @@
       "electronics",
       "books",
       "home_lifestyle",
-      "giftvouchers"
+      "giftvouchers",
+      "liquor"
     ],
     "leaf_cap": 40,
     "max_products_per_l1": 150,
@@ -33,24 +34,24 @@
       "2": 484,
       "3": 1163
     },
-    "in_scope_nodes": 1048
+    "in_scope_nodes": 1065
   },
   "pages": {
     "listings": {
-      "attempted": 1049,
-      "succeeded": 1049,
+      "attempted": 1066,
+      "succeeded": 1066,
       "failed": 0,
       "success_rate": 100.0
     },
     "products": {
-      "attempted": 2000,
-      "succeeded": 1975,
+      "attempted": 2003,
+      "succeeded": 1978,
       "failed": 25,
       "success_rate": 98.8
     },
     "images": {
-      "attempted": 1968,
-      "succeeded": 1968,
+      "attempted": 1971,
+      "succeeded": 1971,
       "failed": 0,
       "success_rate": 100.0
     },
@@ -58,7 +59,7 @@
       "succeeded": 20
     }
   },
-  "catalog_products": 1955,
+  "catalog_products": 1958,
   "products_per_l1": {
     "cakes": 108,
     "flowers": 104,
@@ -78,22 +79,23 @@
     "electronics": 105,
     "books": 97,
     "home_lifestyle": 105,
-    "giftvouchers": 83
+    "giftvouchers": 83,
+    "liquor": 3
   },
   "image_status": {
-    "ok": 1968
+    "ok": 1971
   },
   "field_completeness": {
     "overall": {
       "category_path": 100.0,
-      "specs": 21.1,
+      "specs": 21.0,
       "brand": 100.0,
       "price_lkr": 100.0,
       "description": 99.7,
-      "qa": 67.9,
+      "qa": 67.8,
       "rating": 100.0,
       "image_paths": 100.0,
-      "image_read": 93.0
+      "image_read": 99.4
     },
     "per_l1": {
       "cakes": {
@@ -105,7 +107,7 @@
         "qa": 100.0,
         "rating": 100.0,
         "image_paths": 100.0,
-        "image_read": 94.4
+        "image_read": 99.1
       },
       "flowers": {
         "category_path": 100.0,
@@ -116,7 +118,7 @@
         "qa": 76.9,
         "rating": 100.0,
         "image_paths": 100.0,
-        "image_read": 98.1
+        "image_read": 100.0
       },
       "chocolates": {
         "category_path": 100.0,
@@ -127,7 +129,7 @@
         "qa": 78.7,
         "rating": 100.0,
         "image_paths": 100.0,
-        "image_read": 88.0
+        "image_read": 100.0
       },
       "fruitbaskets": {
         "category_path": 100.0,
@@ -138,7 +140,7 @@
         "qa": 72.7,
         "rating": 100.0,
         "image_paths": 100.0,
-        "image_read": 84.8
+        "image_read": 98.5
       },
       "combogifts": {
         "category_path": 100.0,
@@ -149,7 +151,7 @@
         "qa": 52.0,
         "rating": 100.0,
         "image_paths": 100.0,
-        "image_read": 86.6
+        "image_read": 99.2
       },
       "giftset": {
         "category_path": 100.0,
@@ -160,7 +162,7 @@
         "qa": 60.8,
         "rating": 100.0,
         "image_paths": 100.0,
-        "image_read": 78.4
+        "image_read": 97.1
       },
       "softtoy": {
         "category_path": 100.0,
@@ -171,7 +173,7 @@
         "qa": 52.4,
         "rating": 100.0,
         "image_paths": 100.0,
-        "image_read": 98.1
+        "image_read": 100.0
       },
       "toys": {
         "category_path": 100.0,
@@ -182,7 +184,7 @@
         "qa": 69.5,
         "rating": 100.0,
         "image_paths": 100.0,
-        "image_read": 82.9
+        "image_read": 98.1
       },
       "perfumes": {
         "category_path": 100.0,
@@ -204,7 +206,7 @@
         "qa": 71.3,
         "rating": 100.0,
         "image_paths": 100.0,
-        "image_read": 95.4
+        "image_read": 99.1
       },
       "jewellery": {
         "category_path": 100.0,
@@ -215,7 +217,7 @@
         "qa": 61.3,
         "rating": 100.0,
         "image_paths": 100.0,
-        "image_read": 98.1
+        "image_read": 100.0
       },
       "personalized_gifts": {
         "category_path": 100.0,
@@ -226,7 +228,7 @@
         "qa": 45.3,
         "rating": 100.0,
         "image_paths": 100.0,
-        "image_read": 95.3
+        "image_read": 100.0
       },
       "baby": {
         "category_path": 100.0,
@@ -237,7 +239,7 @@
         "qa": 73.1,
         "rating": 100.0,
         "image_paths": 100.0,
-        "image_read": 88.9
+        "image_read": 100.0
       },
       "clothing": {
         "category_path": 100.0,
@@ -259,7 +261,7 @@
         "qa": 65.7,
         "rating": 100.0,
         "image_paths": 100.0,
-        "image_read": 94.1
+        "image_read": 100.0
       },
       "electronics": {
         "category_path": 100.0,
@@ -270,7 +272,7 @@
         "qa": 74.3,
         "rating": 100.0,
         "image_paths": 100.0,
-        "image_read": 96.2
+        "image_read": 99.0
       },
       "books": {
         "category_path": 100.0,
@@ -281,7 +283,7 @@
         "qa": 55.7,
         "rating": 100.0,
         "image_paths": 100.0,
-        "image_read": 93.8
+        "image_read": 99.0
       },
       "home_lifestyle": {
         "category_path": 100.0,
@@ -292,7 +294,7 @@
         "qa": 72.4,
         "rating": 100.0,
         "image_paths": 100.0,
-        "image_read": 95.2
+        "image_read": 99.0
       },
       "giftvouchers": {
         "category_path": 100.0,
@@ -303,16 +305,27 @@
         "qa": 98.8,
         "rating": 100.0,
         "image_paths": 100.0,
-        "image_read": 97.6
+        "image_read": 100.0
+      },
+      "liquor": {
+        "category_path": 100.0,
+        "specs": 0.0,
+        "brand": 100.0,
+        "price_lkr": 100.0,
+        "description": 100.0,
+        "qa": 0.0,
+        "rating": 100.0,
+        "image_paths": 100.0,
+        "image_read": 100.0
       }
     }
   },
   "image_read": {
     "model": "qwen2.5vl:3b",
-    "read": 1821,
-    "invalid": 132,
-    "pending": 5,
-    "avg_seconds": 15.95
+    "read": 1949,
+    "invalid": 8,
+    "pending": 4,
+    "avg_seconds": 13.96
   },
   "errors": {
     "count_by_type": {
@@ -422,15 +435,15 @@
       }
     ]
   },
-  "total_seconds": 57012.0,
+  "total_seconds": 71412.0,
   "stage_minutes": {
     "discover": 2.4,
     "faq": 2.0,
-    "listings": 78.6,
-    "products": 186.2,
-    "images": 97.0,
+    "listings": 86.6,
+    "products": 193.9,
+    "images": 97.2,
     "catalog": 0.0,
-    "vision": 584.0,
+    "vision": 808.1,
     "report": 0.0
   },
   "robots": {

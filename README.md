@@ -95,13 +95,13 @@ Politeness: 1–2 s between pages, a clear user agent, `robots.txt` followed (Ka
 
 | What | Result |
 |---|---|
-| Category tree | 1,712 nodes (65 / 484 / 1,163 at levels 1 / 2 / 3), 1,048 in scope |
-| Listing pages | 1,049 of 1,049 (100 %) |
-| Product pages | 1,975 of 2,000 (98.8 %) → **1,955 products** in `data/catalog.json` (all with an LKR price) |
-| Photos | 1,968 of 1,968 downloaded (local only) |
-| Photo reads (`qwen2.5vl:3b`) | 1,818 products (93 %) have a structured read; 132 reads were invalid JSON, 5 pending |
+| Category tree | 1,712 nodes (65 / 484 / 1,163 at levels 1 / 2 / 3), 1,065 in scope |
+| Listing pages | 1,066 of 1,066 (100 %), including the 17 liquor pages (0 cards, 3 linked products) |
+| Product pages | 1,978 of 2,003 (98.8 %) → **1,958 products** in `data/catalog.json` (all with an LKR price); the 25 failures are 404s or pages with no product |
+| Photos | 1,971 of 1,971 downloaded (local only) |
+| Photo reads (`qwen2.5vl:3b`) | 1,946 products (99.4 %) have a structured read. The 132 first-pass failures (the model repeats itself) were retried 5 times with `--stage vision --retry-invalid` (temperature 0.5, repeat penalty); 12 still fail (8 invalid JSON, 4 stopped by Ollama's repeat limit) and keep text-only tags |
 | FAQ / policy pages | 20 |
-| Time | about 16 h in total, of which about 10 h were photo reads (about 16 s per photo on the RTX 3050) |
+| Time | about 20 h in total, of which about 13.5 h were photo reads (about 14 s per photo on the RTX 3050; retries are slower) |
 
 ## Phase 2: cognitive memory
 
@@ -111,10 +111,10 @@ demo recipient profiles. See `notebooks/02_ingest_and_rag.ipynb` and `notebooks/
 
 | What | Result (2026-12-09) |
 |---|---|
-| Enriched products | 1,955 in 18 families, 0 unmapped categories |
-| Products that need allergen tags | 766 (food in any family, beauty, personal care); 53 cakes have an ingredient line and count as checked; 713 keep `unknown` and get the warning line when the recipient has an allergy (named allergens are always tagged and filtered) |
-| Manual check (50 random products, seed 42) | 212 checks: 189 correct (96 % of the 196 values that are set); 16 missing product types; `reports/enrichment_manual_check.csv` |
-| Qdrant `kapruka_catalog` | 1,955 points with `text` (bge-small, 384), `image` (CLIP ViT-B-32, 512) and `sparse` (BM25) vectors, fused with RRF |
+| Enriched products | 1,958 in 19 families (3 `wine_spirits`), 0 unmapped categories |
+| Products that need allergen tags | 768 (food in any family, beauty, personal care); 53 cakes have an ingredient line and count as checked; 715 keep `unknown` and get the warning line when the recipient has an allergy (named allergens are always tagged and filtered) |
+| Manual check (50 random products, seed 42, on the 1,955-product catalog) | 212 checks: 189 correct (96 % of the 196 values that are set); 16 missing product types; `reports/enrichment_manual_check.csv` |
+| Qdrant `kapruka_catalog` | 1,958 points with `text` (bge-small, 384), `image` (CLIP ViT-B-32, 512) and `sparse` (BM25) vectors, fused with RRF |
 | Qdrant `kapruka_faq` | 404 heading-aware chunks from 20 FAQ / policy pages |
 | Profile ↔ catalog alignment | `sizes` (20 % coverage) and `language` (9 %) are critic-only; all other filter fields keep their filter role |
 

@@ -12289,8 +12289,8 @@
   },
   "liquor": {
     "id": "liquor",
-    "name": "Liquor",
-    "name_source": "slug",
+    "name": "SL",
+    "name_source": "menu",
     "url": "https://www.kapruka.com/lk/online/liquor",
     "level": 1,
     "parent": null,
@@ -12305,8 +12305,8 @@
   },
   "liquor/beer": {
     "id": "liquor/beer",
-    "name": "Beer",
-    "name_source": "slug",
+    "name": "beer",
+    "name_source": "menu",
     "url": "https://www.kapruka.com/lk/online/liquor/price/beer",
     "level": 2,
     "parent": "liquor",
@@ -12318,7 +12318,7 @@
   "liquor/beer/international": {
     "id": "liquor/beer/international",
     "name": "International",
-    "name_source": "slug",
+    "name_source": "menu",
     "url": "https://www.kapruka.com/lk/online/liquor/price/beer/lanka/international",
     "level": 3,
     "parent": "liquor/beer",
@@ -12327,7 +12327,7 @@
   "liquor/beer/local": {
     "id": "liquor/beer/local",
     "name": "Local",
-    "name_source": "slug",
+    "name_source": "menu",
     "url": "https://www.kapruka.com/lk/online/liquor/price/beer/lanka/local",
     "level": 3,
     "parent": "liquor/beer",
@@ -12336,7 +12336,7 @@
   "liquor/champaign_and_vodka": {
     "id": "liquor/champaign_and_vodka",
     "name": "Champaign And Vodka",
-    "name_source": "slug",
+    "name_source": "menu",
     "url": "https://www.kapruka.com/lk/online/liquor/price/champaign_and_vodka",
     "level": 2,
     "parent": "liquor",
@@ -12347,8 +12347,8 @@
   },
   "liquor/champaign_and_vodka/international": {
     "id": "liquor/champaign_and_vodka/international",
-    "name": "International",
-    "name_source": "slug",
+    "name": "champagne and vodka",
+    "name_source": "menu",
     "url": "https://www.kapruka.com/lk/online/liquor/price/champaign_and_vodka/lanka/international",
     "level": 3,
     "parent": "liquor/champaign_and_vodka",
@@ -12356,8 +12356,8 @@
   },
   "liquor/champaign_and_vodka/local": {
     "id": "liquor/champaign_and_vodka/local",
-    "name": "Local",
-    "name_source": "slug",
+    "name": "local champagne and vodka",
+    "name_source": "menu",
     "url": "https://www.kapruka.com/lk/online/liquor/price/champaign_and_vodka/lanka/local",
     "level": 3,
     "parent": "liquor/champaign_and_vodka",
@@ -12366,7 +12366,7 @@
   "liquor/gift_set": {
     "id": "liquor/gift_set",
     "name": "Gift Set",
-    "name_source": "slug",
+    "name_source": "menu",
     "url": "https://www.kapruka.com/lk/online/liquor/price/gift_set",
     "level": 2,
     "parent": "liquor",
@@ -12377,8 +12377,8 @@
   },
   "liquor/gift_set/international": {
     "id": "liquor/gift_set/international",
-    "name": "International",
-    "name_source": "slug",
+    "name": "international gift sets",
+    "name_source": "menu",
     "url": "https://www.kapruka.com/lk/online/liquor/price/gift_set/lanka/international",
     "level": 3,
     "parent": "liquor/gift_set",
@@ -12386,8 +12386,8 @@
   },
   "liquor/gift_set/local": {
     "id": "liquor/gift_set/local",
-    "name": "Local",
-    "name_source": "slug",
+    "name": "local gift sets",
+    "name_source": "menu",
     "url": "https://www.kapruka.com/lk/online/liquor/price/gift_set/lanka/local",
     "level": 3,
     "parent": "liquor/gift_set",
@@ -12396,7 +12396,7 @@
   "liquor/local_liquor": {
     "id": "liquor/local_liquor",
     "name": "Local Liquor",
-    "name_source": "slug",
+    "name_source": "menu",
     "url": "https://www.kapruka.com/lk/online/liquor/price/local_liquor",
     "level": 2,
     "parent": "liquor",
@@ -12404,8 +12404,8 @@
   },
   "liquor/whisky_and_brandy": {
     "id": "liquor/whisky_and_brandy",
-    "name": "Whisky And Brandy",
-    "name_source": "slug",
+    "name": "whisky and brandy",
+    "name_source": "menu",
     "url": "https://www.kapruka.com/lk/online/liquor/price/whisky_and_brandy",
     "level": 2,
     "parent": "liquor",
@@ -12417,7 +12417,7 @@
   "liquor/whisky_and_brandy/international": {
     "id": "liquor/whisky_and_brandy/international",
     "name": "International",
-    "name_source": "slug",
+    "name_source": "menu",
     "url": "https://www.kapruka.com/lk/online/liquor/price/whisky_and_brandy/lanka/international",
     "level": 3,
     "parent": "liquor/whisky_and_brandy",
@@ -12425,8 +12425,8 @@
   },
   "liquor/whisky_and_brandy/local": {
     "id": "liquor/whisky_and_brandy/local",
-    "name": "Local",
-    "name_source": "slug",
+    "name": "local whisky and brandy",
+    "name_source": "menu",
     "url": "https://www.kapruka.com/lk/online/liquor/price/whisky_and_brandy/lanka/local",
     "level": 3,
     "parent": "liquor/whisky_and_brandy",
@@ -12435,7 +12435,7 @@
   "liquor/wine": {
     "id": "liquor/wine",
     "name": "Wine",
-    "name_source": "slug",
+    "name_source": "menu",
     "url": "https://www.kapruka.com/lk/online/liquor/price/wine",
     "level": 2,
     "parent": "liquor",
@@ -12446,8 +12446,8 @@
   },
   "liquor/wine/international": {
     "id": "liquor/wine/international",
-    "name": "International",
-    "name_source": "slug",
+    "name": "international wine",
+    "name_source": "menu",
     "url": "https://www.kapruka.com/lk/online/liquor/price/wine/lanka/international",
     "level": 3,
     "parent": "liquor/wine",
@@ -12455,8 +12455,8 @@
   },
   "liquor/wine/local": {
     "id": "liquor/wine/local",
-    "name": "Local",
-    "name_source": "slug",
+    "name": "local wine",
+    "name_source": "menu",
     "url": "https://www.kapruka.com/lk/online/liquor/price/wine/lanka/local",
     "level": 3,
     "parent": "liquor/wine",

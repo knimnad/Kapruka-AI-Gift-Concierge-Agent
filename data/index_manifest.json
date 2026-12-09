@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-08T23:38:51+00:00",
+  "built_at": "2026-12-09T03:46:03+00:00",
   "text_model": "BAAI/bge-small-en-v1.5",
   "text_dim": 384,
   "image_model": "Qdrant/clip-ViT-B-32-vision",
@@ -11,5 +11,5 @@
     "cag_cache": 0
   },
   "images": 1955,
-  "catalog_sha256": "30d756f97755aa22d4b5c845fd5dfbd2195ba05292d6330dc5f80032a5dece99"
+  "catalog_sha256": "0ee4a11d88b94c3e5102c8d8e12a98d46c3f18376d2e6146eee1f1dad94f5347"
 }

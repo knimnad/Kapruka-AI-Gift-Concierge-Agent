@@ -147,12 +147,19 @@ def test_cream_desserts_are_dairy():
         assert "dairy" in food(text).allergens, text
 
 
-def test_key_ingredients_is_a_summary_so_unknown_stays():
-    # final review C1: Kapruka's "Key Ingredients" is a short summary ("Cake Flour, Sugar" on 35 cakes)
+def test_key_ingredients_line_makes_the_product_checked():
+    # user decision 2026-12-09: a listed ingredient line with no allergen word is "checked and safe" for it
     t = tag_allergens([("specs", "Key Ingredients: Cake Flour, Sugar")], {"Key Ingredients": "Cake Flour, Sugar"},
                       [], True)
-    assert t.allergens == ["gluten", "unknown"]
-    assert t.ingredients_verified is False
+    assert t.allergens == ["gluten"]
+    assert t.ingredients_verified is True
+
+
+def test_summary_keys_setting_can_still_turn_a_line_into_a_summary():
+    from concierge.ingest.rules_config import get_tag_rules
+    rules = get_tag_rules().model_copy(update={"summary_ingredient_keys": ["Key Ingredients"]})
+    t = tag_allergens([("specs", "Cake Flour, Sugar")], {"Key Ingredients": "Cake Flour, Sugar"}, [], True, rules)
+    assert t.allergens == ["gluten", "unknown"] and t.ingredients_verified is False
 
 
 def test_negation_only_cancels_its_own_phrase():

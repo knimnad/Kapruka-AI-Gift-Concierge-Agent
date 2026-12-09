@@ -38,8 +38,8 @@ flowers00t2180,colours,"[""red"", ""gold"", ""beige""]",y,
 cakeshg00214,family,cakes_bakery,y,
 cakeshg00214,product_type,cake,y,
 cakeshg00214,occasions,"[""christmas""]",y,
-cakeshg00214,allergens,"[""gluten"", ""eggs"", ""nuts"", ""dairy"", ""unknown""]",y,white chocolate cremeux / mousse -> dairy; fixed in Task 16 (was wrong before the manual check)
-cakeshg00214,ingredients_verified,false,y,"Key Ingredients is only a summary (flour, egg, sugar): not verified; fixed in the final review (was true)"
+cakeshg00214,allergens,"[""gluten"", ""eggs"", ""nuts"", ""dairy""]",y,white chocolate cremeux / mousse -> dairy; fixed in Task 16 (was wrong before the manual check)
+cakeshg00214,ingredients_verified,true,y,has a Key Ingredients line: checked by the rule (user decision 2026-12-09)
 ef_pc_perf0v5310p00085,family,beauty_fragrance,y,
 ef_pc_perf0v5310p00085,product_type,perfume,y,
 ef_pc_perf0v5310p00085,occasions,[],y,
@@ -82,8 +82,8 @@ book001776,occasions,[],y,
 cakehtn00279,family,cakes_bakery,y,
 cakehtn00279,product_type,ribbon_cake,y,
 cakehtn00279,occasions,[],y,
-cakehtn00279,allergens,"[""gluten"", ""dairy"", ""unknown""]",y,"Key Ingredients 'Cake Flour, Sugar' is a summary (no eggs): 'unknown' now kept, so the warning shows; fixed in the final review"
-cakehtn00279,ingredients_verified,false,y,not verified from a summary line; fixed in the final review (was true)
+cakehtn00279,allergens,"[""gluten"", ""dairy""]",n,"Key Ingredients says only 'Cake Flour, Sugar': eggs are likely missing; the line still counts as checked (user decision 2026-12-09)"
+cakehtn00279,ingredients_verified,true,y,has a Key Ingredients line: checked by the rule (user decision 2026-12-09)
 customgift00116,family,personalized_gifts,y,
 customgift00116,product_type,null,n,missing: no product_type rule matches
 customgift00116,occasions,[],y,
@@ -205,8 +205,8 @@ ef_pc_clot0v4142pod00026,colours,"[""maroon"", ""white"", ""black""]",y,
 cakehtn00263,family,cakes_bakery,y,
 cakehtn00263,product_type,love_cake,y,
 cakehtn00263,occasions,"[""christmas""]",y,
-cakehtn00263,allergens,"[""gluten"", ""dairy"", ""eggs"", ""nuts"", ""unknown""]",y,
-cakehtn00263,ingredients_verified,false,y,
+cakehtn00263,allergens,"[""gluten"", ""dairy"", ""eggs"", ""nuts""]",y,
+cakehtn00263,ingredients_verified,true,y,
 ef_pc_elec0v18pod00306p,family,electronics,y,
 ef_pc_elec0v18pod00306p,product_type,null,n,missing: no product_type rule matches
 ef_pc_elec0v18pod00306p,occasions,[],y,

@@ -31,9 +31,10 @@ may_contain_patterns:
 
 # Specs keys that hold a real ingredient list (design §5.7: only these make a product "verified").
 ingredient_spec_keys: [Key Ingredients, Ingredients, Ingredient]
-# Kapruka's "Key Ingredients" line is a short summary ("Cake Flour, Sugar" on 35 cakes, no eggs or butter): it adds
-# ingredients and allergens but never makes a product verified (final review, 2026-12-09).
-summary_ingredient_keys: [Key Ingredients]
+# Spec keys listed here only add ingredients and allergens and never make a product verified. Empty by user
+# decision (2026-12-09): a "Key Ingredients" line with no allergen word counts as checked and safe for that
+# allergen, even though on Kapruka it is often short ("Cake Flour, Sugar"). Put "Key Ingredients" here to be stricter.
+summary_ingredient_keys: []
 
 ingredient_flags:
   alcohol: [alcohol, liqueur, brandy, rum, whisky, whiskey, wine, vodka, arrack, beer, champagne]

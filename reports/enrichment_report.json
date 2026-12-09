@@ -1630,9 +1630,11 @@
     "sources": {}
    },
    "cakes_bakery": {
-    "filled": 0,
+    "filled": 53,
     "total": 108,
-    "sources": {}
+    "sources": {
+     "rules": 53
+    }
    },
    "chocolates_sweets": {
     "filled": 0,
@@ -2373,5 +2375,5 @@
   }
  },
  "unmapped_paths": {},
- "llm_fallback_candidates": 776
+ "llm_fallback_candidates": 723
 }

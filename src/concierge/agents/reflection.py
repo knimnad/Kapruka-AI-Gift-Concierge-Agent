@@ -162,12 +162,19 @@ def _round_summary(i: int, blocking: list[Violation]) -> str:
 
 def safe_fallback(state: AgentState, violations: list[Violation], allowed_ids: list[str], max_products: int,
                   synthesiser: Synthesiser | None = None) -> Draft:
-    """An honest answer built by code after the last round failed: never names a failing product."""
-    needs = list(dict.fromkeys(NEED_WORDS.get(v.type, v.type) for v in violations if v.blocking))
+    """An honest answer built by code after the last round failed: never names a failing product.
+
+    Code-checked alternatives are listed only when what failed is something the code check decides (tag facts) or
+    wording: they pass that very check. When the critic failed the fit (occasion, taste, size, ...), the
+    alternatives were never judged for it, so none are listed.
+    """
+    blocking = [v for v in violations if v.blocking]
+    needs = list(dict.fromkeys(NEED_WORDS.get(v.type, v.type) for v in blocking))
     parts = ["I'm sorry, I couldn't prepare a recommendation that I'm sure meets every need this time"
              + (f" ({', '.join(needs)})." if needs else ".")]
     hits = _hit_map(state)
-    ids = [i for i in allowed_ids if i in hits][:max_products]
+    fit_failed = any(v.source == "critic" and v.type not in TAG_TYPES | KEEP_PRODUCT_TYPES for v in blocking)
+    ids = [] if fit_failed else [i for i in allowed_ids if i in hits][:max_products]
     if ids:
         lines = []
         for i in ids:

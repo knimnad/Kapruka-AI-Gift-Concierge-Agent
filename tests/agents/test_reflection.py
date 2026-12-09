@@ -301,3 +301,20 @@ def test_critic_occasion_claim_on_code_passed_product_blocks():
     r, cf, rf = reflector(critic_outs=(occ, CriticVerdict(passed=True)), revise_outs=(SAFE_DRAFT,))
     out = r.run(state(), SAFE_DRAFT)
     assert out.iterations == 2 and out.by_critic == 1
+
+
+def test_fallback_lists_no_products_when_the_critic_failed_the_fit():
+    from concierge.agents.reflection import FALLBACK_QUESTION, safe_fallback
+    occasion = [Violation(product_id="safe", type="occasion", detail="a party cake for a funeral", source="critic")]
+    d = safe_fallback(state(), occasion, ["safe"], 3)
+    assert d.product_ids == [] and "Simple Joy" not in d.answer and "the occasion" in d.answer
+    assert d.answer.rstrip().endswith(FALLBACK_QUESTION)
+    code = [Violation(product_id="nut", type="allergy", detail="contains nuts", source="safety_check")]
+    assert safe_fallback(state(), code, ["safe"], 3).product_ids == ["safe"]
+
+
+def test_fallback_lists_products_when_the_critic_agrees_on_a_tag_fact():
+    from concierge.agents.reflection import safe_fallback
+    both = [Violation(product_id="nut", type="allergy", detail="contains nuts", source="safety_check"),
+            Violation(product_id="nut", type="allergy", detail="contains nuts", source="critic")]
+    assert safe_fallback(state(), both, ["safe"], 3).product_ids == ["safe"]

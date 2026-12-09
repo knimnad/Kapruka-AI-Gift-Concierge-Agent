@@ -55,7 +55,10 @@ src/concierge/llm/       chat(), chat_json(), embed(), prompt registry
 src/concierge/crawler/   Phase 1: discover, listings, products, images, vision reads, FAQ, report
 src/concierge/ingest/    Phase 2a/b: taxonomy, tag rules, enrichment, FAQ chunks, Qdrant indexer, alignment
 src/concierge/memory/    Phase 2b-d: Qdrant search, short-term sessions, recipient profiles, fact cache, Recall, Distill
-notebooks/               submission notebooks (00 setup, 01 crawler, 02 ingest + RAG, 03 memory)
+src/concierge/agents/    Phase 3: router, constraint builder, catalog / logistics / FAQ / direct agents, synthesiser, reflect slot
+src/concierge/tools/     Phase 3: catalog search + CRAG, delivery check, CAG cache, FAQ search, Tavily (kapruka.com only)
+src/concierge/orchestrator.py  Phase 3: one user turn in plain Python
+notebooks/               submission notebooks (00 setup, 01 crawler, 02 ingest + RAG, 03 memory, 04 orchestration)
 tests/                   pytest suite
 ```
 
@@ -66,7 +69,7 @@ tests/                   pytest suite
 | 0 | Setup: config, LLM client, tracing, prompts | done |
 | 1 | Playwright crawler → `catalog.json` | done |
 | 2 | 3-tier memory (short-term, Qdrant LT-RAG, recipient profiles) | done |
-| 3 | Router + catalog / logistics / FAQ agents | |
+| 3 | Router + catalog / logistics / FAQ agents | done |
 | 4 | Reflection loop | |
 | 5 | Evaluation + report | |
 | 6 | Concierge UI (bonus) | |
@@ -119,6 +122,36 @@ demo recipient profiles. See `notebooks/02_ingest_and_rag.ipynb` and `notebooks/
 | Qdrant `kapruka_faq` | 404 heading-aware chunks from 20 FAQ / policy pages |
 | Profile ↔ catalog alignment | `sizes` (9 % coverage) is critic-only; `language` was critic-only at 9 % and is a filter again at 39 % after labelled bullets were read; all other filter fields keep their filter role |
 
+## Phase 3: orchestration
+
+One user turn runs in plain Python (`src/concierge/orchestrator.py`, no agent framework): Recall → Router (one LLM
+call, a validated `RouteDecision`) → build turn constraints (router + profile, using `config/profile_mapping.yaml`)
+→ the needed specialists in parallel (Catalog, Logistics, FAQ; Direct for greetings, memory questions and
+preference updates) → Synthesiser (one LLM call, then code rules) → Reflect slot (passes in Phase 3; Phase 4 adds
+the critic and the safety check) → answer → save to short-term memory → CAG save (FAQ only) → Distill in the
+background. Every step sends a `StepEvent` (step, status, summary, latency) for the Phase 6 UI; each turn is one
+LangFuse trace with scores (`router_confidence`, `cag_hit`, `catalog_crag_triggered`, `faq_crag_triggered`,
+`tavily_called`).
+
+```python
+from concierge.orchestrator import Orchestrator
+orch = Orchestrator.default()          # seeded profiles, the Qdrant index, the LLM from .env
+r = orch.run_turn("u001", "demo-1", "I need a cake for my wife's birthday this Sunday. Same as last year.")
+print(r.answer); [print(e) for e in r.events]
+orch.close()                            # waits for the background Distill
+```
+
+`notebooks/04_orchestration_and_reflection.ipynb` shows the calibration, 16 routed messages, a catalog CRAG retry,
+the FAQ path (FAQ RAG → CAG cache hit → Tavily), a product turn that never calls Tavily, and three end-to-end turns.
+
+| What | Result (2026-12-09) |
+|---|---|
+| Routing (notebook 04) | 14–15 of 16 messages (88–94 % over two runs; the LLM varies a little) get exactly the expected intents |
+| Catalog CRAG | weak = fewer than 3 products, or best text cosine < 0.68; relaxes budget +20 %, sibling / parent Kapruka categories, family, colours; allergens, diets, pets, age rules and stock never change |
+| FAQ CRAG | weak = top chunk cosine < 0.70 (the word "Kapruka" is removed before the FAQ search: every page has it, so it only inflated scores); one query rewrite, then Tavily on kapruka.com |
+| Calibration | `eval/crag_calibration.json`: 20 catalog + 15 FAQ queries labelled answerable / not; every "not answerable" one is judged weak |
+| Tests | 523 unit tests, no network; `make check` passes with all 5 notebooks |
+
 ## Assumptions
 
 - **Scope:** 20 categories (cakes, flowers, chocolates, fruit baskets, combo gifts, gift sets, soft toys,
@@ -165,6 +198,19 @@ demo recipient profiles. See `notebooks/02_ingest_and_rag.ipynb` and `notebooks/
 - **Food in any family.** Enrichment writes `contains_food` for food families and for food inside other families
   (a Ferrero box sold as flowers, infant formula under Baby, a gift set whose photo shows a jar of dried fruit).
   Household allergies and dietary needs apply to every product with `contains_food: true`.
+- **Delivery check (Phase 3)** is plain code on `data/delivery_rules.json`: same day only before the cut-off hour
+  in a same-day district; otherwise today + the standard days, plus one day after the cut-off. Public holidays
+  (Poya, Avurudu) are **not** modelled, and towns are not mapped to districts: only the 25 district names are
+  understood ("Colombo 07" → Colombo, "Negombo" → unknown, so the answer asks for the district).
+- **Tavily** is used only on the FAQ path, only for kapruka.com, at most `tavily.max_calls_per_day` (20) calls a day
+  (counted in `data/tavily_usage.json`, Sri Lanka date). At the limit, with no key, or on an error, the FAQ answer
+  comes from the crawled pages and says it may be incomplete. A product question never calls Tavily.
+- **CAG** caches FAQ answers only (cosine ≥ 0.90 on the question), 7 days for stable questions, 3 hours for
+  time-sensitive ones (today, tomorrow, Poya, a date…), and never an answer with a name from the profile, a
+  product, a price or stock.
+- **Several recipients in one message:** the safety rules of all of them apply (allergies, diets, pets…); budget,
+  gender and colours come from the main recipient. When no recipient is found, other recipients' allergies are not
+  used as filters; the answer asks who the gift is for when it is food.
 - **Price bands** (LKR, `config/taxonomy.yaml`): budget < 3,000 ≤ mid < 10,000 ≤ premium < 25,000 ≤ luxury.
 - **Qdrant runs in local mode** (`qdrant_data/`, one process at a time): close the notebook kernel or the API
   before running `make ingest`, or set `QDRANT_MODE=url` and `QDRANT_URL` (Docker / Cloud) to share it. Local mode ignores

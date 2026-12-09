@@ -27,3 +27,4 @@ CLAUDE.md
 data/recipient_profiles.json
 data/recipient_profiles.json.corrupt
 data/profile_embeddings.json
+data/tavily_usage.json

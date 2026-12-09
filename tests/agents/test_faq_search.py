@@ -45,3 +45,12 @@ def test_rewrite_query_uses_llm_and_falls_back():
     def bad(messages, schema, **kw):
         raise LLMError("down")
     assert rewrite_query("can i send it back?", chat_json_fn=bad) == "can i send it back?"
+
+
+def test_faq_rag_drops_the_brand_word():
+    """Every FAQ page is Kapruka's, so the brand word only inflates similarity (notebook 04 finding)."""
+    seen = []
+    faq_rag("Who founded Kapruka.com and when? kapruka", 5, search_fn=lambda q, k: seen.append(q) or [])
+    assert seen == ["Who founded and when?"]
+    faq_rag("Kapruka", 5, search_fn=lambda q, k: seen.append(q) or [])
+    assert seen[-1] == "Kapruka"  # nothing else left: keep the original

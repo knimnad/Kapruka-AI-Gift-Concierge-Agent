@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable
 
 from loguru import logger
@@ -20,10 +21,20 @@ class RewriteOut(BaseModel):
     query: str
 
 
+_BRAND = re.compile(r"\b(?:www\.)?kapruka(?:\.com|\.lk)?(?:'s)?\b", re.I)
+
+
+def strip_brand(question: str) -> str:
+    """Every FAQ page is Kapruka's, so the brand word adds no meaning and only inflates the cosine (notebook 04)."""
+    text = " ".join(_BRAND.sub(" ", question).split())
+    text = re.sub(r"\s+([?.!,])", r"\1", text)
+    return text if re.search(r"\w", text) else question
+
+
 @tracing.observe(name="faq_search")
 def faq_rag(question: str, k: int, search_fn: Callable[..., list[FaqHit]] = search_faq) -> list[FaqHit]:
     try:
-        return search_fn(question, k)
+        return search_fn(strip_brand(question), k)
     except Exception as exc:  # index errors: the FAQ agent falls back to the web or says it cannot answer
         logger.error("FAQ search failed: {}", exc)
         return []

@@ -136,6 +136,7 @@ _POWER = _num(r"(\d+(?:\.\d+)?)\s*(?:w|watts?)\b")
 _SIZE_CM = _num(r"(\d+(?:\.\d+)?)\s*cm\b")
 _CAPACITY = _num(r"(\d+(?:\.\d+)?\s*(?:gb|tb|mah|litres?|liters?|l))\b", lambda s: s.replace(" ", "").lower())
 _SIZE_TOKENS = re.compile(r"\b(XXS|XS|S|M|L|XL|XXL|XXXL|2XL|3XL|4XL|\d{1,2}\s*-\s*\d{1,2}\s*Y)\b")
+_SIZE_WORDS = {"SMALL": "S", "MEDIUM": "M", "LARGE": "L"}
 
 
 def _warranty_months(text: str) -> int | None:
@@ -150,7 +151,17 @@ def _warranty_months(text: str) -> int | None:
 def _sizes(specs: dict[str, str], name: str) -> tuple[list[str], str | None]:
     raw = _spec(specs, "size", "sizes", "available sizes")
     if raw:
-        return [s.strip().upper() for s in re.split(r"[,/|]", raw) if s.strip()], "specs"
+        # a free-text "Size" line: keep size tokens only, never sentences or dimensions
+        out: list[str] = []
+        for part in (p.strip().upper() for p in re.split(r"[,/|]", raw) if p.strip()):
+            tokens = [re.sub(r"\s+", "", t) for t in _SIZE_TOKENS.findall(part)]
+            tokens += [_SIZE_WORDS[w] for w in re.findall(r"\b(SMALL|MEDIUM|LARGE)\b", part)]
+            if "FREE SIZE" in part:
+                tokens.append("FREE SIZE")
+            if not tokens and re.fullmatch(r"\d{1,3}(\.\d)?", part):
+                tokens = [part]
+            out += [t for t in tokens if t not in out]
+        return out, ("specs" if out else None)
     found = [re.sub(r"\s+", "", m).upper() for m in _SIZE_TOKENS.findall(name or "")]
     return (list(dict.fromkeys(found)), "name") if found else ([], None)
 
@@ -323,7 +334,10 @@ def enrich_product(p: dict, tax: TaxonomyConfig | None = None, rules: TagRules |
     # In cosmetics "cream" and "shea butter" are not dairy.
     ignore = rules.beauty_ignore_words if (fam.beauty or care) and not fam.food and not food_content else None
     image_allergens = [a for a in ((p.get("image_read") or {}).get("possible_allergens") or []) if isinstance(a, str)]
-    al = tr.tag_allergens(sources, specs, image_allergens, needs, rules, ignore_words=ignore)
+    # only the page's own specs table can verify the ingredients, never a labelled bullet line
+    from_bullets = set(p.get("spec_keys_from_bullets") or [])
+    table_specs = {k: v for k, v in specs.items() if k not in from_bullets}
+    al = tr.tag_allergens(sources, table_specs, image_allergens, needs, rules, ignore_words=ignore)
     out["allergens"] = al.allergens
     out["may_contain_allergens"] = al.may_contain
     out["ingredients_verified"] = al.ingredients_verified

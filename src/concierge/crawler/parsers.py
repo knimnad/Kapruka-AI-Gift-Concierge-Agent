@@ -256,6 +256,42 @@ def _specs(doc: Node) -> dict[str, str]:
     return specs
 
 
+_BULLET_LABEL = re.compile(r"^\s*([A-Za-z][A-Za-z &/()'-]{0,29}?)\s*:\s*(.*)$")
+
+
+def specs_from_bullets(bullets: list[str]) -> dict[str, str]:
+    """Labelled "Key: Value" bullet lines (CLAUDE.md Phase 1 step 4: "any labelled Key: Value lines").
+
+    A key is at most 4 words and 30 characters, with no comma (so a sentence that merely contains a colon
+    is not a spec). The first value for a key wins, keys compared without case."""
+    out: dict[str, str] = {}
+    for line in bullets:
+        m = _BULLET_LABEL.match(line or "")
+        if not m:
+            continue
+        key, value = " ".join(m.group(1).split()), " ".join(m.group(2).split())
+        if not value or len(key.split()) > 4 or key.lower() in {k.lower() for k in out}:
+            continue
+        out[key] = value
+    return out
+
+
+def merge_specs(specs: dict[str, str], bullets: list[str]) -> tuple[dict[str, str], list[str]]:
+    """The specs table wins; labelled bullets fill keys it does not have (compared without case).
+
+    Returns the merged specs and the keys that came from bullets (enrichment never verifies ingredients
+    from a bullet line: it is shop copy and often partial, e.g. "... and more")."""
+    merged = dict(specs)
+    have = {k.lower() for k in merged}
+    added: list[str] = []
+    for k, v in specs_from_bullets(bullets).items():
+        if k.lower() not in have:
+            merged[k] = v
+            have.add(k.lower())
+            added.append(k)
+    return merged, added
+
+
 def _weight(doc: Node, meta: dict[str, str]) -> str | None:
     for block in doc.find_all(cls="blockDelivery"):
         m = re.search(r"Weight:\s*(.+?\))", block.text())

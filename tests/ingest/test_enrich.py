@@ -249,3 +249,26 @@ def test_supplements_are_food():
     e = enrich_product(prod(["Pharmacy", "Vitamins And Supplements", "Weight Loss And Fitness Supplements"],
                             name="Vivamom Vanilla 400g"))
     assert e["contains_food"] is True and "unknown" in e["allergens"]
+
+
+def test_ingredient_line_from_bullets_adds_allergens_but_does_not_verify():
+    # Bullets are shop copy and often partial ("... and more"); only the page's specs table verifies.
+    bullet = {"Ingredients": "Sugar, cocoa butter, milk powder, and more"}
+    p = {**prod(["Chocolates"], name="Choco Bar", specs=bullet), "spec_keys_from_bullets": ["Ingredients"]}
+    e = enrich_product(p)
+    assert e["ingredients_verified"] is False and "unknown" in e["allergens"] and "dairy" in e["allergens"]
+    table = enrich_product(prod(["Chocolates"], name="Choco Bar", specs={"Ingredients": "Sugar, cocoa butter"}))
+    assert table["ingredients_verified"] is True and "unknown" not in table["allergens"]
+
+
+@pytest.mark.parametrize("raw, sizes", [
+    ("S - 80cm (32), M - 85cm (34), L - 90cm (36)", ["S", "M", "L"]),
+    ("Small and Medium", ["S", "M"]),
+    ("38, 39, 40", ["38", "39", "40"]),
+    ("Free size", ["FREE SIZE"]),
+    ("42 x 62 inches, with tassels finishing both ends", []),
+    ("Height 45 inches x Length 39 inches x 2 layers", []),
+])
+def test_sizes_from_free_text_spec_keep_only_size_tokens(raw, sizes):
+    e = enrich_product(prod(["Clothing"], name="Kurta", specs={"Size": raw}))
+    assert e["sizes"] == sizes

@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-12-09T08:15:37+00:00",
+  "built_at": "2026-12-09T08:41:32+00:00",
   "scope": {
     "include_l1": [
       "cakes",
@@ -88,7 +88,7 @@
   "field_completeness": {
     "overall": {
       "category_path": 100.0,
-      "specs": 21.0,
+      "specs": 68.9,
       "brand": 100.0,
       "price_lkr": 100.0,
       "description": 99.7,
@@ -100,7 +100,7 @@
     "per_l1": {
       "cakes": {
         "category_path": 100.0,
-        "specs": 94.4,
+        "specs": 99.1,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 100.0,
@@ -111,7 +111,7 @@
       },
       "flowers": {
         "category_path": 100.0,
-        "specs": 51.0,
+        "specs": 66.3,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 100.0,
@@ -122,7 +122,7 @@
       },
       "chocolates": {
         "category_path": 100.0,
-        "specs": 0.0,
+        "specs": 62.0,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 100.0,
@@ -133,7 +133,7 @@
       },
       "fruitbaskets": {
         "category_path": 100.0,
-        "specs": 1.5,
+        "specs": 51.5,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 100.0,
@@ -144,7 +144,7 @@
       },
       "combogifts": {
         "category_path": 100.0,
-        "specs": 1.6,
+        "specs": 39.4,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 100.0,
@@ -155,7 +155,7 @@
       },
       "giftset": {
         "category_path": 100.0,
-        "specs": 27.5,
+        "specs": 55.9,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 100.0,
@@ -166,7 +166,7 @@
       },
       "softtoy": {
         "category_path": 100.0,
-        "specs": 1.0,
+        "specs": 80.0,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 100.0,
@@ -177,7 +177,7 @@
       },
       "toys": {
         "category_path": 100.0,
-        "specs": 11.4,
+        "specs": 74.3,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 100.0,
@@ -188,7 +188,7 @@
       },
       "perfumes": {
         "category_path": 100.0,
-        "specs": 58.9,
+        "specs": 81.3,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 100.0,
@@ -199,7 +199,7 @@
       },
       "cosmetics": {
         "category_path": 100.0,
-        "specs": 19.4,
+        "specs": 69.4,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 100.0,
@@ -210,7 +210,7 @@
       },
       "jewellery": {
         "category_path": 100.0,
-        "specs": 9.4,
+        "specs": 86.8,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 100.0,
@@ -221,7 +221,7 @@
       },
       "personalized_gifts": {
         "category_path": 100.0,
-        "specs": 0.0,
+        "specs": 46.2,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 100.0,
@@ -232,7 +232,7 @@
       },
       "baby": {
         "category_path": 100.0,
-        "specs": 0.0,
+        "specs": 56.5,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 94.4,
@@ -243,7 +243,7 @@
       },
       "clothing": {
         "category_path": 100.0,
-        "specs": 46.6,
+        "specs": 78.6,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 100.0,
@@ -254,7 +254,7 @@
       },
       "fashion": {
         "category_path": 100.0,
-        "specs": 14.7,
+        "specs": 76.5,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 100.0,
@@ -265,7 +265,7 @@
       },
       "electronics": {
         "category_path": 100.0,
-        "specs": 20.0,
+        "specs": 58.1,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 100.0,
@@ -276,7 +276,7 @@
       },
       "books": {
         "category_path": 100.0,
-        "specs": 12.4,
+        "specs": 79.4,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 100.0,
@@ -287,7 +287,7 @@
       },
       "home_lifestyle": {
         "category_path": 100.0,
-        "specs": 21.0,
+        "specs": 74.3,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 100.0,
@@ -298,7 +298,7 @@
       },
       "giftvouchers": {
         "category_path": 100.0,
-        "specs": 1.2,
+        "specs": 77.1,
         "brand": 100.0,
         "price_lkr": 100.0,
         "description": 100.0,

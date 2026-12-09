@@ -99,6 +99,7 @@ Politeness: 1–2 s between pages, a clear user agent, `robots.txt` followed (Ka
 | Listing pages | 1,066 of 1,066 (100 %), including the 17 liquor pages (0 cards, 3 linked products) |
 | Product pages | 1,978 of 2,003 (98.8 %) → **1,958 products** in `data/catalog.json` (all with an LKR price); the 25 failures are 404s or pages with no product |
 | Photos | 1,971 of 1,971 downloaded (local only) |
+| Specs (`Key: Value` lines) | 68.9 % of products: the Specs tab plus labelled bullet lines ("Material: …", "Ingredients: …"), as the guide asks; it was 21 % from the Specs tab alone. Bullet ingredient lines add allergens but never mark ingredients as checked (they are shop copy, often partial, e.g. "… and more") |
 | Photo reads (`qwen2.5vl:3b`) | 1,946 products (99.4 %) have a structured read. The 132 first-pass failures (the model repeats itself) were retried 5 times with `--stage vision --retry-invalid` (temperature 0.5, repeat penalty); 12 still fail (8 invalid JSON, 4 stopped by Ollama's repeat limit) and keep text-only tags |
 | FAQ / policy pages | 20 |
 | Time | about 20 h in total, of which about 13.5 h were photo reads (about 14 s per photo on the RTX 3050; retries are slower) |
@@ -116,7 +117,7 @@ demo recipient profiles. See `notebooks/02_ingest_and_rag.ipynb` and `notebooks/
 | Manual check (50 random products, seed 42, on the 1,955-product catalog) | 212 checks: 189 correct (96 % of the 196 values that are set); 16 missing product types; `reports/enrichment_manual_check.csv` |
 | Qdrant `kapruka_catalog` | 1,958 points with `text` (bge-small, 384), `image` (CLIP ViT-B-32, 512) and `sparse` (BM25) vectors, fused with RRF |
 | Qdrant `kapruka_faq` | 404 heading-aware chunks from 20 FAQ / policy pages |
-| Profile ↔ catalog alignment | `sizes` (20 % coverage) and `language` (9 %) are critic-only; all other filter fields keep their filter role |
+| Profile ↔ catalog alignment | `sizes` (9 % coverage) is critic-only; `language` was critic-only at 9 % and is a filter again at 39 % after labelled bullets were read; all other filter fields keep their filter role |
 
 ## Assumptions
 

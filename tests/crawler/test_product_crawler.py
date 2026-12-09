@@ -144,3 +144,12 @@ def test_write_catalog_has_all_spec_keys(tmp_path, scope):
     extra = {"listing_memberships", "image_paths", "image_status", "image_read"}
     assert set(CATALOG_KEYS) | extra <= set(data[0])
     assert "raw_snapshot" not in data[0] and "error" not in data[0]
+
+
+def test_build_catalog_adds_labelled_bullets_to_specs():
+    u = f"{BASE}/lk/buyonline/c/kid/c1"
+    rec = {**product("c1", "C1", u), "specs": {"Weight": "1 KG"},
+           "bullets": ["Weight: 2 KG", "Ingredients: Flour, Sugar", "Tasty"]}
+    (p,) = build_catalog([rec], {})
+    assert p["specs"] == {"Weight": "1 KG", "Ingredients": "Flour, Sugar"}  # the specs table wins
+    assert p["spec_keys_from_bullets"] == ["Ingredients"]

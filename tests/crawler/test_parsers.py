@@ -1,6 +1,12 @@
 import pytest
 
-from concierge.crawler.parsers import canonical_product_url, parse_listing, parse_price, parse_product
+from concierge.crawler.parsers import (
+    canonical_product_url,
+    parse_listing,
+    parse_price,
+    parse_product,
+    specs_from_bullets,
+)
 
 from .conftest import BASE, fx
 
@@ -149,3 +155,17 @@ def test_parse_listing_keeps_product_links_outside_cards():
 def test_parse_listing_empty_page():
     page = parse_listing("<html><body><p>Please confirm your age</p></body></html>", LISTING_URL)
     assert page.cards == [] and page.menu_names == {}
+
+
+def test_specs_from_labelled_bullets():
+    bullets = ["Net weight: 80g chocolate bar", "Material:Made from durable ABS+PP", "Smooth milk chocolate",
+               "Ingredients: Sugar, cocoa butter, milk powder", "Size:  16x16 inches",
+               "Perfect for birthdays, anniversaries and every other day: yes", "Time: 10:30 am",
+               "Note:", "material: duplicate"]
+    assert specs_from_bullets(bullets) == {
+        "Net weight": "80g chocolate bar",
+        "Material": "Made from durable ABS+PP",
+        "Ingredients": "Sugar, cocoa butter, milk powder",
+        "Size": "16x16 inches",
+        "Time": "10:30 am",
+    }  # sentences with a colon (long "key") and empty values are not specs; first key wins (any case)

@@ -32,14 +32,16 @@ fields:
   household_allergies: {group: safety, roles: [filter, safety], attribute: allergens}
 
   # --- Fit (catalog CRAG may relax) ---
-  # Alignment 2026-12-09: sizes cover 20% of clothing + fashion_accessories (< 30%) -> critic-only.
+  # Alignment 2026-12-09: sizes cover 9% of clothing + fashion_accessories (< 30%) -> critic-only (rechecked after
+  # labelled bullets were read: free-text "Size" lines now give size tokens only, never sentences).
   sizes:             {group: fit, roles: [critic], attribute: sizes, single: true, stale_key: sizes_adult}
   favourite_colours: {group: fit, roles: [rank], attribute: colours}
   disliked_colours:  {group: fit, roles: [filter], attribute: colours}
   avoid_families:    {group: fit, roles: [filter], attribute: family}
   budget_lkr:        {group: fit, roles: [filter], attribute: price_lkr, single: true, stale_key: budget_lkr}
-  # Alignment 2026-12-09: language covers 9% of books_stationery (< 30%) -> critic-only.
-  language:          {group: fit, roles: [critic], attribute: language, single: true}
+  # Alignment 2026-12-09: language covered 9% of books_stationery (< 30%) -> critic-only; after labelled
+  # "Language: …" bullet lines were read into specs (Phase 1 Task 11 step 2) it covers 39% -> filter again.
+  language:          {group: fit, roles: [filter], attribute: language, single: true}
   already_owns:      {group: fit, roles: [rank], attribute: product_type}
   household_size:    {group: fit, roles: [rank], attribute: serves, single: true}
 

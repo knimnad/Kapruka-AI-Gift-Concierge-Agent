@@ -12,7 +12,7 @@ from typing import Any, Iterable, Protocol
 from loguru import logger
 
 from concierge.crawler.fetch import FetchError
-from concierge.crawler.parsers import canonical_product_url, parse_product
+from concierge.crawler.parsers import canonical_product_url, merge_specs, parse_product
 from concierge.crawler.scope import CrawlScope
 from concierge.crawler.store import DATA_DIR, JsonlCheckpoint, write_json_atomic
 
@@ -108,6 +108,9 @@ def build_catalog(
         img = images.get(product["id"], {})
         hashes = img.get("image_hashes") or []
         entry = reads.get(hashes[0]) if hashes else None
+        # records crawled before labelled bullets were parsed get them here (same rule as parse_product)
+        product["specs"], product["spec_keys_from_bullets"] = merge_specs(product.get("specs") or {},
+                                                                          product.get("bullets") or [])
         product["listing_memberships"] = sorted(names[key])
         product["image_paths"] = list(img.get("image_paths") or [])
         product["image_status"] = img.get("image_status") or "missing"

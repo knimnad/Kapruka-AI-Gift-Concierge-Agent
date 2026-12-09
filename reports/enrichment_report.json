@@ -1124,7 +1124,7 @@
     "filled": 2,
     "total": 105,
     "sources": {
-     "bullets": 2
+     "specs": 2
     }
    },
    "books_stationery": {
@@ -1136,9 +1136,10 @@
     "filled": 6,
     "total": 108,
     "sources": {
-     "breadcrumb": 2,
+     "specs": 2,
      "listing": 2,
-     "name": 2
+     "breadcrumb": 1,
+     "name": 1
     }
    },
    "chocolates_sweets": {
@@ -1146,7 +1147,8 @@
     "total": 105,
     "sources": {
      "description": 1,
-     "bullets": 2
+     "specs": 1,
+     "bullets": 1
     }
    },
    "hampers_combos": {
@@ -1173,7 +1175,8 @@
     "filled": 13,
     "total": 213,
     "sources": {
-     "bullets": 12,
+     "specs": 5,
+     "bullets": 7,
      "description": 1
     }
    },
@@ -1247,12 +1250,10 @@
     "filled": 21,
     "total": 108,
     "sources": {
-     "specs": 3,
-     "name": 2,
-     "bullets": 9,
-     "breadcrumb": 4,
+     "specs": 13,
+     "bullets": 5,
      "description": 2,
-     "listing": 1
+     "breadcrumb": 1
     }
    },
    "chocolates_sweets": {
@@ -1260,15 +1261,17 @@
     "total": 105,
     "sources": {
      "name": 1,
-     "bullets": 9,
-     "description": 1
+     "bullets": 7,
+     "description": 1,
+     "specs": 2
     }
    },
    "hampers_combos": {
     "filled": 16,
     "total": 192,
     "sources": {
-     "bullets": 16
+     "specs": 8,
+     "bullets": 8
     }
    },
    "clothing": {
@@ -1293,7 +1296,8 @@
     "total": 213,
     "sources": {
      "qa": 4,
-     "bullets": 13,
+     "bullets": 7,
+     "specs": 6,
      "description": 2
     }
    },
@@ -1325,8 +1329,8 @@
     "filled": 3,
     "total": 110,
     "sources": {
-     "bullets": 1,
-     "name": 2
+     "specs": 2,
+     "name": 1
     }
    },
    "jewellery_watches": {
@@ -1383,7 +1387,8 @@
     "total": 192,
     "sources": {
      "description": 2,
-     "bullets": 5
+     "specs": 1,
+     "bullets": 4
     }
    },
    "clothing": {
@@ -1402,8 +1407,8 @@
     "sources": {
      "description": 5,
      "name": 6,
-     "bullets": 12,
-     "specs": 16
+     "bullets": 11,
+     "specs": 17
     }
    },
    "beauty_fragrance": {
@@ -1415,7 +1420,8 @@
     "filled": 2,
     "total": 106,
     "sources": {
-     "bullets": 2
+     "bullets": 1,
+     "specs": 1
     }
    },
    "vouchers": {
@@ -1469,7 +1475,8 @@
     "filled": 4,
     "total": 105,
     "sources": {
-     "bullets": 4
+     "bullets": 3,
+     "specs": 1
     }
    },
    "books_stationery": {
@@ -1483,7 +1490,8 @@
     "sources": {
      "description": 1,
      "name": 2,
-     "bullets": 2
+     "specs": 1,
+     "bullets": 1
     }
    },
    "chocolates_sweets": {
@@ -1498,9 +1506,10 @@
     "filled": 68,
     "total": 192,
     "sources": {
-     "bullets": 24,
+     "bullets": 22,
      "breadcrumb": 4,
-     "name": 38,
+     "specs": 13,
+     "name": 27,
      "description": 2
     }
    },
@@ -1508,8 +1517,9 @@
     "filled": 7,
     "total": 110,
     "sources": {
-     "bullets": 6,
-     "name": 1
+     "bullets": 2,
+     "name": 1,
+     "specs": 4
     }
    },
    "electronics": {
@@ -1521,18 +1531,19 @@
     "filled": 87,
     "total": 113,
     "sources": {
-     "name": 27,
+     "specs": 52,
      "description": 7,
-     "bullets": 9,
-     "specs": 44
+     "name": 22,
+     "bullets": 6
     }
    },
    "beauty_fragrance": {
     "filled": 117,
     "total": 213,
     "sources": {
-     "name": 11,
-     "bullets": 29,
+     "name": 8,
+     "bullets": 7,
+     "specs": 25,
      "breadcrumb": 71,
      "description": 6
     }
@@ -1541,8 +1552,9 @@
     "filled": 5,
     "total": 106,
     "sources": {
-     "bullets": 4,
-     "name": 1
+     "specs": 2,
+     "name": 1,
+     "bullets": 2
     }
    },
    "vouchers": {
@@ -1554,7 +1566,7 @@
     "filled": 3,
     "total": 106,
     "sources": {
-     "name": 1,
+     "specs": 1,
      "bullets": 2
     }
    },
@@ -1567,14 +1579,16 @@
     "filled": 2,
     "total": 110,
     "sources": {
-     "name": 2
+     "specs": 1,
+     "name": 1
     }
    },
    "jewellery_watches": {
     "filled": 2,
     "total": 106,
     "sources": {
-     "name": 2
+     "name": 1,
+     "specs": 1
     }
    },
    "toys_kids": {
@@ -1609,7 +1623,8 @@
     "sources": {
      "description": 5,
      "name": 5,
-     "bullets": 9
+     "bullets": 7,
+     "specs": 2
     }
    },
    "books_stationery": {
@@ -1621,8 +1636,9 @@
     "filled": 24,
     "total": 212,
     "sources": {
-     "bullets": 22,
-     "description": 2
+     "bullets": 20,
+     "description": 2,
+     "specs": 2
     }
    }
   },
@@ -1643,16 +1659,17 @@
     "filled": 10,
     "total": 105,
     "sources": {
-     "bullets": 10
+     "specs": 8,
+     "bullets": 2
     }
    },
    "toys_kids": {
     "filled": 64,
     "total": 212,
     "sources": {
-     "specs": 13,
-     "bullets": 23,
-     "name": 28
+     "specs": 45,
+     "bullets": 5,
+     "name": 14
     }
    }
   },
@@ -1661,16 +1678,17 @@
     "filled": 2,
     "total": 105,
     "sources": {
-     "bullets": 2
+     "specs": 1,
+     "bullets": 1
     }
    },
    "toys_kids": {
     "filled": 14,
     "total": 212,
     "sources": {
-     "bullets": 11,
+     "specs": 8,
      "description": 2,
-     "name": 1
+     "bullets": 4
     }
    }
   },
@@ -1785,17 +1803,20 @@
   },
   "author": {
    "books_stationery": {
-    "filled": 0,
+    "filled": 41,
     "total": 97,
-    "sources": {}
+    "sources": {
+     "specs": 41
+    }
    }
   },
   "language": {
    "books_stationery": {
-    "filled": 9,
+    "filled": 38,
     "total": 97,
     "sources": {
-     "name": 9
+     "specs": 34,
+     "name": 4
     }
    }
   },
@@ -1811,15 +1832,16 @@
     "filled": 98,
     "total": 108,
     "sources": {
-     "description": 45,
-     "specs": 53
+     "specs": 60,
+     "description": 38
     }
    },
    "chocolates_sweets": {
     "filled": 81,
     "total": 105,
     "sources": {
-     "description": 81
+     "description": 72,
+     "specs": 9
     }
    },
    "hampers_combos": {
@@ -1830,10 +1852,11 @@
     }
    },
    "beauty_fragrance": {
-    "filled": 19,
+    "filled": 35,
     "total": 213,
     "sources": {
-     "description": 19
+     "specs": 19,
+     "description": 16
     }
    },
    "grocery": {
@@ -1856,26 +1879,28 @@
     "filled": 104,
     "total": 108,
     "sources": {
-     "name": 63,
-     "specs": 25,
-     "bullets": 16
+     "specs": 70,
+     "name": 26,
+     "bullets": 8
     }
    },
    "chocolates_sweets": {
     "filled": 98,
     "total": 105,
     "sources": {
-     "bullets": 44,
+     "bullets": 29,
      "description": 5,
-     "name": 49
+     "name": 29,
+     "specs": 35
     }
    },
    "hampers_combos": {
     "filled": 116,
     "total": 192,
     "sources": {
-     "bullets": 80,
-     "name": 26,
+     "bullets": 62,
+     "specs": 26,
+     "name": 18,
      "description": 10
     }
    },
@@ -1908,8 +1933,9 @@
     "filled": 70,
     "total": 105,
     "sources": {
-     "name": 59,
-     "bullets": 11
+     "specs": 31,
+     "name": 29,
+     "bullets": 10
     }
    },
    "hampers_combos": {
@@ -1924,8 +1950,9 @@
     "filled": 66,
     "total": 77,
     "sources": {
-     "name": 9,
-     "bullets": 57
+     "name": 7,
+     "specs": 7,
+     "bullets": 52
     }
    },
    "grocery": {
@@ -2048,11 +2075,11 @@
   },
   "sizes": {
    "clothing": {
-    "filled": 22,
+    "filled": 20,
     "total": 110,
     "sources": {
-     "specs": 18,
-     "name": 4
+     "specs": 17,
+     "name": 3
     }
    }
   },
@@ -2061,21 +2088,22 @@
     "filled": 110,
     "total": 110,
     "sources": {
-     "name": 47,
+     "name": 34,
      "image": 19,
-     "bullets": 36,
-     "description": 8
+     "bullets": 28,
+     "description": 8,
+     "specs": 21
     }
    },
    "electronics": {
     "filled": 102,
     "total": 108,
     "sources": {
-     "name": 7,
+     "name": 5,
      "image": 45,
      "description": 22,
-     "bullets": 27,
-     "specs": 1
+     "bullets": 24,
+     "specs": 6
     }
    },
    "flowers_plants": {
@@ -2084,8 +2112,9 @@
     "sources": {
      "name": 60,
      "description": 10,
-     "bullets": 30,
+     "bullets": 29,
      "listing": 8,
+     "specs": 1,
      "image": 5
     }
    },
@@ -2095,7 +2124,8 @@
     "sources": {
      "image": 23,
      "bullets": 48,
-     "name": 31,
+     "name": 29,
+     "specs": 2,
      "description": 4
     }
    },
@@ -2104,8 +2134,9 @@
     "total": 106,
     "sources": {
      "image": 27,
-     "name": 39,
-     "bullets": 38,
+     "name": 33,
+     "bullets": 28,
+     "specs": 16,
      "description": 2
     }
    },
@@ -2114,10 +2145,10 @@
     "total": 110,
     "sources": {
      "image": 34,
-     "bullets": 39,
+     "bullets": 36,
      "description": 10,
-     "name": 18,
-     "specs": 4
+     "name": 13,
+     "specs": 12
     }
    },
    "jewellery_watches": {
@@ -2125,8 +2156,9 @@
     "total": 106,
     "sources": {
      "description": 1,
-     "name": 75,
-     "bullets": 21,
+     "name": 69,
+     "specs": 9,
+     "bullets": 18,
      "image": 9
     }
    }
@@ -2136,18 +2168,19 @@
     "filled": 76,
     "total": 110,
     "sources": {
-     "bullets": 28,
-     "name": 26,
-     "description": 13,
-     "specs": 9
+     "bullets": 12,
+     "specs": 42,
+     "name": 9,
+     "description": 13
     }
    },
    "personalized_gifts": {
     "filled": 60,
     "total": 106,
     "sources": {
-     "name": 32,
-     "bullets": 26,
+     "name": 23,
+     "specs": 12,
+     "bullets": 23,
      "description": 2
     }
    },
@@ -2155,8 +2188,9 @@
     "filled": 53,
     "total": 106,
     "sources": {
-     "name": 10,
-     "bullets": 40,
+     "specs": 31,
+     "name": 5,
+     "bullets": 14,
      "description": 3
     }
    },
@@ -2164,19 +2198,20 @@
     "filled": 75,
     "total": 110,
     "sources": {
-     "bullets": 43,
-     "name": 22,
-     "description": 4,
-     "specs": 6
+     "bullets": 21,
+     "specs": 42,
+     "name": 8,
+     "description": 4
     }
    },
    "jewellery_watches": {
     "filled": 93,
     "total": 106,
     "sources": {
-     "name": 61,
+     "name": 10,
+     "specs": 74,
      "description": 1,
-     "bullets": 31
+     "bullets": 8
     }
    }
   },
@@ -2221,10 +2256,10 @@
     "filled": 22,
     "total": 108,
     "sources": {
-     "specs": 7,
-     "bullets": 9,
+     "specs": 11,
      "description": 5,
-     "name": 1
+     "name": 1,
+     "bullets": 5
     }
    }
   },
@@ -2233,10 +2268,10 @@
     "filled": 24,
     "total": 108,
     "sources": {
-     "bullets": 15,
+     "bullets": 10,
+     "specs": 10,
      "description": 1,
-     "specs": 2,
-     "name": 6
+     "name": 3
     }
    }
   },
@@ -2245,9 +2280,9 @@
     "filled": 39,
     "total": 108,
     "sources": {
-     "name": 21,
-     "specs": 4,
-     "bullets": 13,
+     "specs": 16,
+     "name": 14,
+     "bullets": 8,
      "description": 1
     }
    }
@@ -2257,10 +2292,10 @@
     "filled": 54,
     "total": 108,
     "sources": {
-     "bullets": 22,
-     "name": 25,
-     "description": 5,
-     "specs": 2
+     "bullets": 14,
+     "specs": 18,
+     "name": 17,
+     "description": 5
     }
    }
   },
@@ -2269,10 +2304,10 @@
     "filled": 101,
     "total": 113,
     "sources": {
-     "name": 31,
+     "specs": 61,
+     "name": 26,
      "description": 7,
-     "bullets": 9,
-     "specs": 54
+     "bullets": 7
     }
    }
   },
@@ -2291,8 +2326,9 @@
     "filled": 65,
     "total": 113,
     "sources": {
-     "name": 28,
-     "bullets": 27,
+     "specs": 6,
+     "bullets": 25,
+     "name": 24,
      "description": 10
     }
    }
@@ -2302,9 +2338,9 @@
     "filled": 143,
     "total": 213,
     "sources": {
-     "name": 113,
-     "bullets": 13,
-     "specs": 16,
+     "name": 72,
+     "specs": 60,
+     "bullets": 10,
      "description": 1
     }
    },
@@ -2319,7 +2355,8 @@
     "filled": 2,
     "total": 2,
     "sources": {
-     "bullets": 2
+     "specs": 1,
+     "bullets": 1
     }
    }
   },
@@ -2344,15 +2381,17 @@
   },
   "dimensions": {
    "personalized_gifts": {
-    "filled": 0,
+    "filled": 1,
     "total": 106,
-    "sources": {}
+    "sources": {
+     "specs": 1
+    }
    },
    "home_lifestyle": {
-    "filled": 3,
+    "filled": 7,
     "total": 110,
     "sources": {
-     "specs": 3
+     "specs": 7
     }
    }
   },
@@ -2391,8 +2430,9 @@
     "filled": 18,
     "total": 106,
     "sources": {
-     "bullets": 14,
+     "specs": 8,
      "name": 3,
+     "bullets": 6,
      "description": 1
     }
    },
@@ -2400,9 +2440,10 @@
     "filled": 92,
     "total": 106,
     "sources": {
-     "name": 59,
+     "name": 10,
+     "specs": 73,
      "description": 1,
-     "bullets": 32
+     "bullets": 8
     }
    }
   },
@@ -2416,8 +2457,8 @@
     "filled": 39,
     "total": 106,
     "sources": {
-     "bullets": 2,
-     "name": 37
+     "specs": 32,
+     "name": 7
     }
    }
   },
@@ -2427,15 +2468,17 @@
     "total": 106,
     "sources": {
      "bullets": 3,
-     "name": 2
+     "specs": 1,
+     "name": 1
     }
    },
    "jewellery_watches": {
     "filled": 51,
     "total": 106,
     "sources": {
-     "bullets": 9,
-     "name": 42
+     "bullets": 2,
+     "specs": 41,
+     "name": 8
     }
    }
   },

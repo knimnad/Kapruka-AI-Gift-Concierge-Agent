@@ -38,6 +38,10 @@ def _card(h: CatalogHit, state: AgentState) -> dict:
     card["description"] = str(p.get("description") or "")[:DESCRIPTION_CHARS]
     if h.id in per:
         card["delivery"] = per[h.id].reason
+    view = state.model_copy(update={"catalog": CatalogResult(hits=[h])})
+    issues = [v.detail for v in check_draft(view, Draft(answer="", product_ids=[h.id]))
+              if v.blocking and v.type != "warning"]
+    card["code_safety_check"] = "; ".join(issues) or "passed"
     return card
 
 
@@ -172,11 +176,11 @@ def safe_fallback(state: AgentState, violations: list[Violation], allowed_ids: l
         parts.append("These options pass every safety check I can run:\n" + "\n".join(lines))
     elif state.faq and state.faq.sources:
         parts.append("You can check Kapruka's own pages here: " + ", ".join(state.faq.sources[:3]))
-    parts.append(FALLBACK_QUESTION)
-    draft = Draft(answer="\n\n".join(parts), product_ids=ids, asked_question=True, from_fallback=True)
+    body = Draft(answer="\n\n".join(parts), product_ids=ids)
     if ids:  # warning lines for unverified ingredients, max products
-        draft = (synthesiser or Synthesiser()).enforce_rules(draft, state)
-    return draft
+        body = (synthesiser or Synthesiser()).enforce_rules(body, state)
+    return Draft(answer=f"{body.answer}\n\n{FALLBACK_QUESTION}", product_ids=body.product_ids,
+                 asked_question=True, from_fallback=True)
 
 
 def _with_notes(draft: Draft, notes: list[Violation]) -> Draft:

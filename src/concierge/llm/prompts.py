@@ -234,7 +234,7 @@ SYNTHESISER_SYSTEM = register(Prompt(
 
 REFLECTION_CRITIC = register(Prompt(
     name="kapruka-reflection-critic",
-    version=2,
+    version=3,
     text=(
         "You are the reviewer of the Kapruka Gift-Concierge (kapruka.com, Sri Lanka). You do NOT write the reply. You "
         "check a draft reply before the customer sees it, using ONLY the JSON you are given: the customer's message, "
@@ -244,7 +244,12 @@ REFLECTION_CRITIC = register(Prompt(
         "1. allergy: ONLY when memory or constraints list an allergy for this recipient (or for someone at home, "
         "for shared food): a recommended product contains or may contain that allergen, or its ingredients are "
         "unknown and the draft does not say they cannot be guaranteed with the link. With no allergy listed, "
-        "unknown ingredients are not a problem.\n"
+        "unknown ingredients are not a problem. Judge allergens ONLY from the product's `allergens`, "
+        "`may_contain_allergens` and `ingredients_verified` fields; never guess from the product type (a chocolate "
+        "cake is not nutty unless its fields say so). Other allergens (gluten, dairy, eggs, ...) matter only if the "
+        "recipient is allergic to them. `code_safety_check` is the result of an exact code check of the product's "
+        "tags against every safety rule: when it says \"passed\", do not report an allergy or dietary problem for "
+        "that product unless its own fields show one.\n"
         "2. dietary: dietary needs (vegetarian, halal, sugar-free for a diabetic, ...) and avoided ingredients.\n"
         "3. age: alcohol or adult products the customer did not ask for; toys outside the child's age range.\n"
         "4. size: wrong size or gender for clothing, shoes or jewellery.\n"

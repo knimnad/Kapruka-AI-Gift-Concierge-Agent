@@ -257,3 +257,21 @@ def test_critic_memory_leaves_out_the_previous_recipient():
     Critic(chat_json_fn=fake).run(st, SAFE_DRAFT)
     mem = user_json(fake)["memory"]
     assert mem["recipients"] == [] and mem["structured"] == {}
+
+
+def test_critic_cards_carry_the_code_check_result():
+    fake = Fake(CriticVerdict(passed=True))
+    Critic(chat_json_fn=fake).run(state(), Draft(answer="Two cakes.", product_ids=["nut", "safe"]))
+    cards = {c["id"]: c for c in user_json(fake)["recommended_products"]}
+    assert cards["safe"]["code_safety_check"] == "passed"
+    assert "nuts" in cards["nut"]["code_safety_check"]
+
+
+def test_fallback_ends_with_the_question_after_warnings():
+    from concierge.agents.reflection import FALLBACK_QUESTION, safe_fallback
+    unverified = hit("u", "Chocolate Fudge Cake", allergens=["unknown"], ingredients_verified=False)
+    st = state([NUT_CAKE, unverified])
+    d = safe_fallback(st, CRITIQUE, ["u"], 3)
+    assert d.answer.rstrip().endswith(FALLBACK_QUESTION)
+    assert UNVERIFIED_INGREDIENTS_WARNING.format(url=unverified.payload["url"]) in d.answer
+    assert d.product_ids == ["u"] and "Almond" not in d.answer

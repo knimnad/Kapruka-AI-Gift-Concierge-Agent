@@ -237,6 +237,23 @@ def _check_other_allergens(hits: list[CatalogHit], al: AllergenSplit) -> list[Ca
 
 
 @tracing.observe(name="faq_search")
+def top_text_cosine(search_text: str, constraints: TurnConstraints, *, client: QdrantClient | None = None,
+                    emb: Embedders | None = None) -> float | None:
+    """Best raw dense `text` cosine among the products that pass the filter (catalog CRAG, design §5.4).
+
+    The fused RRF score cannot measure a weak result (rank 1 always scores 1/(1+k)), so one cheap text-only
+    query with the same filter and limit 1 gives the real similarity. None when nothing passes the filter.
+    """
+    client = client or get_qdrant()
+    emb = emb or default_embedders()
+    if not client.collection_exists(CATALOG):
+        return None
+    vec = emb.text([search_text], "query")[0]
+    res = client.query_points(CATALOG, query=vec.tolist(), using="text", query_filter=build_filter(constraints),
+                              limit=1, with_payload=False)
+    return float(res.points[0].score) if res.points else None
+
+
 def search_faq(question: str, k: int = 5, *, client: QdrantClient | None = None,
                emb: Embedders | None = None) -> list[FaqHit]:
     client = client or get_qdrant()

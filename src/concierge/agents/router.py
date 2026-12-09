@@ -1,0 +1,140 @@
+"""Router (CLAUDE.md Phase 3, design §5.2): one LLM call → a validated RouteDecision, then code post-processing.
+
+The router only decides where to go and extracts this turn's params. It never saves facts (Distill does).
+"""
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Callable
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from loguru import logger
+
+from concierge.config import Settings, get_settings
+from concierge.ingest.rules_config import get_tag_rules, normalise
+from concierge.llm.client import LLMError, chat_json
+from concierge.llm.prompts import get_prompt_text
+from concierge.memory.recall import RecallResult
+from concierge.memory.semantic import UserProfile
+from concierge.memory.short_term import Turn
+from concierge.state import RouteDecision
+
+PROMPT_NAME = "kapruka-router-system"
+COLOMBO = ZoneInfo("Asia/Colombo")
+FALLBACK_CLARIFY = "Sorry, could you say that again in a few words?"
+LOW_CONFIDENCE_CLARIFY = "Could you tell me a little more about what you need?"
+RECENT_TURNS = 4
+
+_TOKEN = re.compile(r"[a-z0-9]+(?:-free)?|[,&]")
+_TRIGGERS = {"no", "without", "avoid", "not"}
+_JOINERS = {"and", "or", ",", "&"}
+
+
+def clean_search_text(text: str) -> tuple[str, list[str]]:
+    """Remove negative phrases ("no X", "without X", "X-free", "allergic to X", …) from a search text.
+
+    Embeddings do not understand negation, so these words would pull matching products closer. Returns the cleaned
+    text and the removed words that are allergens (canonical names); other removed words are dropped.
+    """
+    rules = get_tag_rules()
+    tokens = _TOKEN.findall(text.lower())
+    out: list[str] = []
+    removed: list[str] = []
+    i = 0
+    while i < len(tokens):
+        t = tokens[i]
+        nxt = tokens[i + 1] if i + 1 < len(tokens) else ""
+        start = None
+        if t.endswith("-free"):
+            removed.append(t[:-5])
+            i += 1
+            continue
+        if nxt == "free" and t not in _JOINERS:
+            removed.append(t)
+            i += 2
+            continue
+        if t in _TRIGGERS:
+            start = i + 1
+        elif (t == "allergic" and nxt == "to") or (t == "free" and nxt in ("from", "of")):
+            start = i + 2
+        if start is None:
+            if t not in _JOINERS or out:
+                out.append(t)
+            i += 1
+            continue
+        i = start
+        if i < len(tokens):
+            removed.append(tokens[i])
+            i += 1
+        # "without peanuts or dairy": keep consuming while the next word is another allergen
+        while i + 1 < len(tokens) and tokens[i] in _JOINERS and normalise(tokens[i + 1], rules) in rules.allergens:
+            removed.append(tokens[i + 1])
+            i += 2
+    while out and out[-1] in _JOINERS:
+        out.pop()
+    allergens = [a for a in dict.fromkeys(normalise(w, rules) for w in removed) if a in rules.allergens]
+    return " ".join(w for w in out if w not in {",", "&"}), allergens
+
+
+def memory_brief(recall: RecallResult, profile: UserProfile | None, turns: list[Turn]) -> str:
+    """Recalled memory in short form for the router (design §5.2)."""
+    data: dict = {"recent_turns": [
+        {"user": t.user, "assistant": t.assistant[:300], "recipients": t.recipients,
+         "shown_products": [{"id": p.id, "name": p.name, "price_lkr": p.price_lkr} for p in t.shown_products]}
+        for t in turns[-RECENT_TURNS:]]}
+    if profile is not None:
+        data["sender"] = {"district": profile.user.district, "default_budget_lkr": profile.user.default_budget_lkr}
+        recs = {}
+        for key, r in profile.recipients.items():
+            recs[key] = {
+                "relation": r.relation, "name": r.name, "aliases": r.aliases, "age_group": r.age_group,
+                "district": r.logistics.district.value if r.logistics.district else None,
+                "budgets_lkr": {k: b.max for k, b in r.fit.budget_lkr.items() if b.max is not None},
+                "allergies": [a.value for a in r.safety.allergies],
+                "dietary": [d.value for d in r.safety.dietary],
+                "avoid_ingredients": [d.value for d in r.safety.avoid_ingredients],
+                "past_gifts": [{"product_id": g.product_id, "name": g.name, "occasion": g.occasion,
+                                "date": g.date.isoformat(), "outcome": g.outcome} for g in r.past_gifts[-3:]],
+            }
+        data["recipients"] = recs
+    data["matched_recipients"] = recall.recipients
+    data["recalled_taste"] = [f"{f.recipient}: {f.field} {f.value}" for f in recall.recalled_soft][:10]
+    return json.dumps(data, ensure_ascii=False)
+
+
+class Router:
+    def __init__(self, chat_json_fn: Callable[..., RouteDecision] = chat_json, settings: Settings | None = None) -> None:
+        self.chat_json_fn = chat_json_fn
+        self.settings = settings
+
+    def _post(self, d: RouteDecision, today) -> RouteDecision:
+        p = d.params
+        text, allergens = clean_search_text(p.search_text)
+        p.search_text = text
+        for a in allergens:
+            if a not in p.constraints.exclude_allergens:
+                p.constraints.exclude_allergens.append(a)
+        if p.delivery_date is not None and p.delivery_date < today:
+            logger.info("router date {} is in the past: dropped", p.delivery_date)
+            p.delivery_date = None
+        min_conf = (self.settings or get_settings()).router.min_confidence
+        if d.confidence < min_conf and set(d.intents) != {"faq", "catalog_search"}:
+            return RouteDecision(intents=["direct"], confidence=d.confidence, reasoning=d.reasoning, params=p,
+                                 clarify=d.clarify or LOW_CONFIDENCE_CLARIFY)
+        return d
+
+    def run(self, message: str, recall: RecallResult, profile: UserProfile | None, turns: list[Turn],
+            now: datetime) -> RouteDecision:
+        local = now.replace(tzinfo=COLOMBO) if now.tzinfo is None else now.astimezone(COLOMBO)
+        body = json.dumps({"today": local.date().isoformat(), "weekday": local.strftime("%A"),
+                           "time": local.strftime("%H:%M"), "message": message}, ensure_ascii=False)
+        messages = [{"role": "system", "content": get_prompt_text(PROMPT_NAME)},
+                    {"role": "user", "content": f"{body}\nMEMORY: {memory_brief(recall, profile, turns)}"}]
+        try:
+            d = self.chat_json_fn(messages, RouteDecision, name="router")
+        except LLMError as exc:
+            logger.warning("router failed: {}", exc)
+            return RouteDecision(intents=["direct"], confidence=0.0, reasoning="router error", clarify=FALLBACK_CLARIFY)
+        return self._post(d, local.date())

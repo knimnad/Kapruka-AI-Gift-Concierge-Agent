@@ -1,0 +1,88 @@
+"""Router: LLM JSON + code post-processing (design §5.2). Fake chat_json only."""
+from __future__ import annotations
+
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from concierge.agents.router import Router, clean_search_text, memory_brief
+from concierge.llm.client import LLMError
+from concierge.memory.recall import RecallResult
+from concierge.memory.semantic import UserProfile
+from concierge.memory.short_term import ShownProduct, Turn
+from concierge.state import RouteDecision
+
+NOW = datetime(2026, 12, 9, 10, tzinfo=ZoneInfo("Asia/Colombo"))
+
+
+class Fake:
+    def __init__(self, out):
+        self.out, self.messages, self.kwargs = out, None, None
+
+    def __call__(self, messages, schema, **kw):
+        self.messages, self.kwargs = messages, kw
+        if isinstance(self.out, Exception):
+            raise self.out
+        assert schema is RouteDecision
+        return RouteDecision.model_validate(self.out)
+
+
+def run(out, turns=None, profile=None):
+    fake = Fake(out)
+    r = Router(chat_json_fn=fake).run("msg", RecallResult(), profile, turns or [], NOW)
+    return r, fake
+
+
+def test_clean_search_text():
+    assert clean_search_text("nut-free chocolate cake no eggs") == ("chocolate cake", ["nuts", "eggs"])
+    assert clean_search_text("cake without peanuts or dairy") == ("cake", ["nuts", "dairy"])
+    assert clean_search_text("cake for someone allergic to sesame") == ("cake for someone", ["sesame"])
+    assert clean_search_text("red roses bouquet") == ("red roses bouquet", [])
+
+
+def test_negative_words_cleaned_and_allergen_added():
+    r, fake = run({"intents": ["catalog_search"], "confidence": 0.9,
+                   "params": {"search_text": "chocolate cake no nuts", "constraints": {"exclude_allergens": []}}})
+    assert r.params.search_text == "chocolate cake" and r.params.constraints.exclude_allergens == ["nuts"]
+    assert fake.kwargs["name"] == "router"
+
+
+def test_past_date_dropped_future_kept():
+    r, _ = run({"intents": ["logistics_check"], "confidence": 0.9, "params": {"delivery_date": "2026-12-01"}})
+    assert r.params.delivery_date is None
+    r, _ = run({"intents": ["logistics_check"], "confidence": 0.9, "params": {"delivery_date": "2026-12-13"}})
+    assert str(r.params.delivery_date) == "2026-12-13"
+
+
+def test_llm_error_is_direct_with_clarify():
+    r, _ = run(LLMError("bad json"))
+    assert r.intents == ["direct"] and r.confidence == 0.0 and r.clarify
+
+
+def test_low_confidence_goes_direct():
+    r, _ = run({"intents": ["logistics_check"], "confidence": 0.3, "clarify": "Which district is it for?"})
+    assert r.intents == ["direct"] and r.clarify == "Which district is it for?"
+    r, _ = run({"intents": ["catalog_search"], "confidence": 0.2})
+    assert r.intents == ["direct"] and r.clarify
+
+
+def test_low_confidence_faq_and_catalog_kept():
+    r, _ = run({"intents": ["catalog_search", "faq"], "confidence": 0.4})
+    assert set(r.intents) == {"faq", "catalog_search"}
+
+
+def test_prompt_has_today_and_earlier_allergy():
+    turns = [Turn(user="she's allergic to sesame", assistant="Noted, no sesame for your wife.", recipients=["wife"],
+                  shown_products=[ShownProduct(id="c1", name="Choco Cake", price_lkr=4500)], at=NOW)]
+    _, fake = run({"intents": ["catalog_search"], "confidence": 0.9}, turns=turns)
+    text = "\n".join(m["content"] for m in fake.messages)
+    assert "2026-12-09" in text and "Wednesday" in text
+    assert "allergic to sesame" in text and "Choco Cake" in text
+
+
+def test_memory_brief_has_profile_facts():
+    profile = UserProfile.model_validate({"user": {"district": "Colombo"}, "recipients": {"mother": {
+        "relation": "mother", "aliases": ["amma"],
+        "safety": {"allergies": [{"value": "nuts", "source": "seed", "added_at": "2026-01-01", "last_confirmed": "2026-01-01"}]},
+        "past_gifts": [{"product_id": "f1", "name": "Rose Basket", "occasion": "birthday", "date": "2025-12-01"}]}}})
+    brief = memory_brief(RecallResult(recipients=["mother"]), profile, [])
+    assert "amma" in brief and "nuts" in brief and "Rose Basket" in brief

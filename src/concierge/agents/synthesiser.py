@@ -11,6 +11,7 @@ from collections.abc import Callable
 
 from loguru import logger
 
+from concierge.agents.constraints import resolve_recipients
 from concierge.agents.safety_check import needs_warning
 from concierge.agents.types import AgentState, Draft
 from concierge.config import Settings, get_settings
@@ -24,6 +25,23 @@ MAX_PRODUCTS_IN_PROMPT = 8
 _PRICE = re.compile(r"\b(?:lkr|rs\.?|usd)\s*\d|\$\s*\d", re.I)
 NO_SEARCH_ANSWER = ("I haven't searched Kapruka's catalog for this yet. Would you like me to find some gift ideas? "
                     "Tell me who it is for and your budget.")
+
+
+def memory_view(state: AgentState) -> dict:
+    """Recalled memory for THIS turn's recipients only (the same people build_constraints uses).
+
+    "now a gift for my brother" after a turn about the wife: Recall still points at the wife, but her allergies and
+    tastes must not shape the brother's answer or its review.
+    """
+    r = state.recall
+    if r is None:
+        return {}
+    keys = r.recipients
+    if state.profile is not None and state.route is not None and not r.summary_mode:
+        keys = resolve_recipients(state.route, r, state.profile, state.message)
+    structured = r.recalled_structured if r.summary_mode else {k: v for k, v in r.recalled_structured.items() if k in keys}
+    return {"recipients": keys, "summary_mode": r.summary_mode, "structured": structured,
+            "taste": [f"{f.recipient}: {f.field} = {f.value}" for f in r.recalled_soft if f.recipient in keys]}
 
 
 def _hits(state: AgentState) -> dict[str, CatalogHit]:
@@ -62,11 +80,8 @@ class Synthesiser:
         data["constraints"] = state.constraints.model_dump(mode="json", exclude_defaults=True)
         if state.recall:
             r = state.recall
-            data["memory"] = {
-                "recipients": r.recipients, "summary_mode": r.summary_mode, "structured": r.recalled_structured,
-                "taste": [f"{f.recipient}: {f.field} = {f.value}" for f in r.recalled_soft],
-                "recent_turns": [{"user": t.user, "assistant": t.assistant[:300]} for t in r.recalled_st[-3:]],
-            }
+            data["memory"] = {**memory_view(state), "recent_turns": [
+                {"user": t.user, "assistant": t.assistant[:300]} for t in r.recalled_st[-3:]]}
             if r.stale_facts:
                 data["confirm_hint"] = ("Ask ONE short question to confirm this old fact: " +
                                         "; ".join(f"{f.recipient} {f.field} = {f.value}" for f in r.stale_facts[:1]))

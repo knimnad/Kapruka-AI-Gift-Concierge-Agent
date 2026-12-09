@@ -1,6 +1,7 @@
 """Synthesiser + Direct agent (design §5.7-5.8). Fake chat_json only."""
 from __future__ import annotations
 
+import json
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
@@ -114,3 +115,32 @@ def test_no_prices_when_no_products_were_searched():
     assert "LKR" not in d.answer and "3,490" not in d.answer and d.asked_question
     ok = s.enforce_rules(Draft(answer="Last time you sent her the Rose Basket."), st)
     assert ok.answer == "Last time you sent her the Rose Basket."
+
+
+def _brother_state() -> AgentState:
+    """'now a gift for my brother' after a turn about the wife: Recall still points at the wife."""
+    profile = UserProfile.model_validate({"recipients": {"wife": {"relation": "wife"}}})
+    return AgentState(
+        user_id="u", session_id="s", message="now a gift for my brother", now=NOW, profile=profile,
+        route=RouteDecision.model_validate({"intents": ["catalog_search"], "confidence": 0.9,
+                                            "params": {"recipient": "brother"}}),
+        recall=RecallResult(recipients=["wife"], recalled_structured={"wife": {"allergies": ["nuts (severe)"]}},
+                            recalled_soft=[UsedFact(recipient="wife", field="likes", value="dark chocolate", how="topic")]),
+        catalog=CatalogResult(hits=[hit("a")]))
+
+
+def test_memory_for_a_new_recipient_leaves_out_the_previous_one():
+    fake = Fake(Draft(answer="ok", product_ids=["a"]))
+    Synthesiser(chat_json_fn=fake).run(_brother_state())
+    mem = json.loads(fake.messages[-1]["content"])["memory"]
+    assert mem["recipients"] == [] and mem["structured"] == {} and mem["taste"] == []
+
+
+def test_memory_keeps_the_resolved_recipient():
+    st = _brother_state()
+    st.message, st.route = "a cake for my wife", RouteDecision.model_validate(
+        {"intents": ["catalog_search"], "confidence": 0.9, "params": {"recipient": "wife"}})
+    fake = Fake(Draft(answer="ok", product_ids=["a"]))
+    Synthesiser(chat_json_fn=fake).run(st)
+    mem = json.loads(fake.messages[-1]["content"])["memory"]
+    assert mem["recipients"] == ["wife"] and "wife" in mem["structured"] and mem["taste"] == ["wife: likes = dark chocolate"]

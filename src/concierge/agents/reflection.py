@@ -13,7 +13,7 @@ from loguru import logger
 
 from concierge import tracing
 from concierge.agents.safety_check import check_draft, recommended_ids
-from concierge.agents.synthesiser import Synthesiser
+from concierge.agents.synthesiser import Synthesiser, memory_view
 from concierge.agents.types import (AgentState, CatalogResult, CriticVerdict, Draft, ReflectOutcome,
                                     Violation)
 from concierge.config import Settings, get_settings
@@ -50,9 +50,7 @@ def critic_inputs(state: AgentState, draft: Draft, recommended: list[CatalogHit]
         data["route"] = {"intents": state.route.intents, "params": state.route.params.model_dump(
             mode="json", exclude={"constraints"}, exclude_defaults=True)}
     if state.recall:
-        r = state.recall
-        data["memory"] = {"recipients": r.recipients, "structured": r.recalled_structured,
-                          "taste": [f"{f.recipient}: {f.field} = {f.value}" for f in r.recalled_soft]}
+        data["memory"] = memory_view(state)
     if state.catalog and state.catalog.past_gift:
         data["past_gift"] = state.catalog.past_gift.model_dump(mode="json")
     if state.logistics and state.logistics.general:

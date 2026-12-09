@@ -247,3 +247,13 @@ def test_grounding_violation_rewords_but_keeps_the_product():
     out = r.run(state(), Draft(answer="The Simple Joy Chocolate Cake - LKR 3,490.", product_ids=["safe"]))
     assert out.passed and out.iterations == 2
     assert "safe" in [p["id"] for p in user_json(rf)["products"]]
+
+
+def test_critic_memory_leaves_out_the_previous_recipient():
+    st = state([SAFE_CAKE], TurnConstraints(), "now a gift for my brother")
+    st.route = RouteDecision.model_validate({"intents": ["catalog_search"], "confidence": 0.9,
+                                             "params": {"recipient": "brother"}})
+    fake = Fake(CriticVerdict(passed=True))
+    Critic(chat_json_fn=fake).run(st, SAFE_DRAFT)
+    mem = user_json(fake)["memory"]
+    assert mem["recipients"] == [] and mem["structured"] == {}

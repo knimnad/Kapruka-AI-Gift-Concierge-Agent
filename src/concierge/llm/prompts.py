@@ -125,3 +125,16 @@ Rules:
 # has allergies (user decision 2026-12-09). The Phase 4 safety check looks for it.
 UNVERIFIED_INGREDIENTS_WARNING = ("I can't guarantee the ingredients of this one: the Kapruka page does not list "
                                   "them. Please check here before ordering: {url}")
+
+FAQ_REWRITE = register(Prompt(
+    name="kapruka-faq-rewrite",
+    version=1,
+    text=(
+        "You rewrite a customer's question about Kapruka (a Sri Lankan online gift shop) into one short, clear "
+        "search query for Kapruka's help pages (FAQ, delivery, returns and refunds, payment, order tracking, "
+        "contact). Keep the meaning. Use the shop's own words (e.g. 'refund policy', 'cash on delivery', "
+        "'outstation delivery'). Remove greetings and personal details such as names. Do not answer the question. "
+        'Return JSON: {"query": "..."}.\n'
+        'Example: "hey can i send back a cake if my mum didnt like it" -> {"query": "Kapruka return and refund policy for cakes"}'
+    ),
+))

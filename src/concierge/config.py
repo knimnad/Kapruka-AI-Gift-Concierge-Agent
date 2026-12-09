@@ -142,6 +142,8 @@ class RouterSettings(_Section):
 class ReflectionSettings(_Section):
     max_iterations: int
     safety_check_enabled: bool
+    critic_enabled: bool = True
+    research_top_k: int = 15
 
 
 class EnrichmentSettings(_Section):

@@ -66,8 +66,10 @@ cag:
 router:
   min_confidence: 0.6
 reflection:
-  max_iterations: 3
-  safety_check_enabled: true
+  max_iterations: 3          # Reflect rounds per turn (2 revisions); still failing -> safe fallback answer
+  safety_check_enabled: true # the code safety check inside Reflect
+  critic_enabled: true       # the LLM critic inside Reflect (off: code check only, for the Phase 5 ablation)
+  research_top_k: 15         # Revise re-search size when a product was removed and too few safe ones remain
 tavily:
   max_calls_per_day: 20
   max_results: 3

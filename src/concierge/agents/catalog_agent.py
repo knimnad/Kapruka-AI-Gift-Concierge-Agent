@@ -10,9 +10,10 @@ from loguru import logger
 from qdrant_client import QdrantClient, models
 
 from concierge.agents.constraints import resolve_recipients
+from concierge.agents.safety_check import safety_reason, text_allergen_reason
 from concierge.agents.types import AgentState, CatalogResult, PastGiftOutcome
 from concierge.ingest.indexer import point_id
-from concierge.memory.long_term import CatalogHit, _check_other_allergens, _names, build_filter, split_allergens
+from concierge.memory.long_term import CatalogHit, _check_other_allergens, build_filter, split_allergens
 from concierge.memory.recall import RecallResult
 from concierge.memory.semantic import PastGift
 from concierge.memory.vector_store import CATALOG, get_qdrant
@@ -40,45 +41,6 @@ def qdrant_get_product(product_id: str, constraints: TurnConstraints | None,
     return dict(pts[0].payload) if pts and pts[0].payload else None
 
 
-def _text_allergen_reason(p: dict, c: TurnConstraints) -> str | None:
-    """Allergies the tags do not cover ("strawberry") are checked in the product text, as search_catalog does."""
-    al = split_allergens(c)
-    if hit := [w for w in al.other if _names(p, [w])]:
-        return f"mentions {', '.join(hit)}"
-    if p.get("contains_food") and (hit := [w for w in al.other_household if _names(p, [w])]):
-        return f"mentions {', '.join(hit)}, and someone at home is allergic"
-    return None
-
-
-def _safety_reason(p: dict, c: TurnConstraints) -> str | None:
-    """Why an unfiltered product breaks this turn's safety rules, in plain words (None if it does not)."""
-    if reason := _text_allergen_reason(p, c):
-        return reason
-    al = split_allergens(c)
-    allergens, may = set(p.get("allergens") or []), set(p.get("may_contain_allergens") or [])
-    if hit := sorted(allergens & set(al.named)):
-        return f"contains {', '.join(hit)}"
-    if hit := sorted(may & set(al.strict)):
-        return f"may contain traces of {', '.join(hit)}"
-    if p.get("contains_food") and (hit := sorted((allergens | may) & set(al.household))):
-        return f"contains {', '.join(hit)}, and someone at home is allergic"
-    if hit := sorted(set(p.get("ingredient_flags") or []) & set(c.exclude_ingredients)):
-        return f"contains {', '.join(hit)}"
-    if hit := sorted(set(p.get("toxic_to_pets") or []) & set(c.exclude_toxic_to_pets)):
-        return f"is toxic to a {', '.join(hit)}"
-    if p.get("age_restricted") and not c.allow_age_restricted:
-        return "is age-restricted"
-    if p.get("family") in c.exclude_families:
-        return f"is in an avoided category ({p.get('family')})"
-    if c.exclude_fragrant and p.get("fragrant"):
-        return "is fragrant (pollen or fragrance sensitivity)"
-    if hit := sorted(set(p.get("flower_types") or []) & set(c.exclude_flower_types)):
-        return f"has {', '.join(hit)}"
-    if p.get("contains_food") and (missing := [d for d in c.dietary if d not in (p.get("dietary") or [])]):
-        return f"is not tagged {', '.join(missing)}"
-    return None
-
-
 def _latest_gift(state: AgentState) -> PastGift | None:
     if state.profile is None or state.route is None:
         return None
@@ -100,7 +62,7 @@ class CatalogAgent:
         """(outcome, payload if it can be offered, text to search for something similar)."""
         repeat_c = c.model_copy(update=_FIT_FIELDS)
         ok = self.get_product(gift.product_id, repeat_c)
-        if ok is not None and (reason := _text_allergen_reason(ok, c)):
+        if ok is not None and (reason := text_allergen_reason(ok, c)):
             similar = f"{ok.get('name') or gift.name} {ok.get('product_type') or ''}".strip()
             return PastGiftOutcome(product_id=gift.product_id, name=gift.name, status="unsafe", detail=reason), None, similar
         if ok is not None:
@@ -111,8 +73,8 @@ class CatalogAgent:
                                    detail="it is no longer in the catalog"), None, gift.name
         similar = f"{p.get('name') or gift.name} {p.get('product_type') or ''}".strip()
         # safety first: a cake that is both sold out and unsafe must be reported as unsafe
-        if reason := _safety_reason(p, c):
-            return PastGiftOutcome(product_id=gift.product_id, name=gift.name, status="unsafe", detail=reason), None, similar
+        if found := safety_reason(p, c):
+            return PastGiftOutcome(product_id=gift.product_id, name=gift.name, status="unsafe", detail=found[1]), None, similar
         if p.get("availability") == "out_of_stock":
             return PastGiftOutcome(product_id=gift.product_id, name=gift.name, status="out_of_stock",
                                    detail="it is out of stock now"), None, similar

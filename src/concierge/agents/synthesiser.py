@@ -11,6 +11,7 @@ from collections.abc import Callable
 
 from loguru import logger
 
+from concierge.agents.safety_check import needs_warning
 from concierge.agents.types import AgentState, Draft
 from concierge.config import Settings, get_settings
 from concierge.llm.client import LLMError, chat_json
@@ -43,15 +44,6 @@ def shown_products(draft: Draft, state: AgentState) -> list[ShownProduct]:
             out.append(ShownProduct(id=pid, name=p.get("name") or pid, family=p.get("family"),
                                     price_lkr=p.get("price_lkr"), url=p.get("url")))
     return out
-
-
-def _needs_warning(hit: CatalogHit, state: AgentState) -> bool:
-    if hit.ingredients_verified:
-        return False
-    c = state.constraints
-    if c.exclude_allergens or c.exclude_allergens_strict:
-        return True
-    return bool(c.household_exclude_allergens and hit.payload.get("contains_food"))
 
 
 class Synthesiser:
@@ -126,7 +118,7 @@ class Synthesiser:
         for pid in ids:
             h = hits[pid]
             url = h.payload.get("url") or ""
-            if _needs_warning(h, state) and url and UNVERIFIED_INGREDIENTS_WARNING.format(url=url) not in answer:
+            if needs_warning(h, state) and url and UNVERIFIED_INGREDIENTS_WARNING.format(url=url) not in answer:
                 answer += f"\n\n{h.payload.get('name') or pid}: " + UNVERIFIED_INGREDIENTS_WARNING.format(url=url)
         return Draft(answer=answer, product_ids=ids, asked_question=draft.asked_question,
                      from_fallback=draft.from_fallback)

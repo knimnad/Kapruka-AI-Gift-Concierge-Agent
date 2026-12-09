@@ -89,6 +89,16 @@ class ReflectResult(BaseModel):
     violations: list[dict] = []
 
 
+class Violation(BaseModel):
+    """One problem Reflect found in a draft (Phase 4 design §4.3-4.4). `blocking=False` is a warning only."""
+
+    product_id: str | None = None
+    type: str
+    detail: str
+    source: Literal["critic", "safety_check"]
+    blocking: bool = True
+
+
 class AgentState(BaseModel):
     """Everything one turn knows. Memory is read once in Recall; specialists only read it from here."""
 

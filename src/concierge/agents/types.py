@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from concierge.memory.long_term import CatalogHit, FaqHit
 from concierge.memory.recall import RecallResult
@@ -97,6 +97,24 @@ class Violation(BaseModel):
     detail: str
     source: Literal["critic", "safety_check"]
     blocking: bool = True
+
+
+class CriticViolation(BaseModel):
+    product_id: str | None = None
+    type: str
+    detail: str
+
+
+class CriticVerdict(BaseModel):
+    """The LLM critic's JSON (CLAUDE.md Phase 4): {"pass", "violations", "preference_score", "suggestions"}."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    passed: bool = Field(alias="pass")
+    violations: list[CriticViolation] = []
+    preference_score: float = Field(default=1.0, ge=0.0, le=1.0)
+    suggestions: list[str] = []
+    error: str | None = None  # set by code when the critic LLM failed; never by the LLM
 
 
 class AgentState(BaseModel):

@@ -79,14 +79,48 @@ def _flat(text: str) -> str:
     return " ".join(text.lower().split())
 
 
+# cut a long name before " - Brand", "(100g)", "|", "/", " Recommended only ..." or " 4 Pieces"
+_CORE_CUT = re.compile(r"\s(?:-\s|\(|\||/|recommended\b|\d)")
+PREFIX_WORDS = 3  # a name start this long counts when no other product of this turn shares it
+
+
+def _core_name(name: str) -> str:
+    """The part of a long catalog name an answer is likely to use: cut before a " - ", "(", "|", "/", a size or
+    weight number, or "Recommended ..." ("Hilton Heather Sand 4 Pieces (100g)" -> "hilton heather sand")."""
+    m = _CORE_CUT.search(name)
+    return name[:m.start()].strip() if m else name
+
+
+def in_text(phrase: str, text: str) -> bool:
+    return bool(re.search(rf"(?<!\w){re.escape(phrase)}(?!\w)", text))
+
+
+def _name_keys(names: dict[str, str]) -> dict[str, list[str]]:
+    """Per product: the full name, its core name, and its first words when no other product starts the same way."""
+    def prefix(n: str) -> str:
+        words = _core_name(n).split()
+        return " ".join(words[:PREFIX_WORDS]) if len(words) > PREFIX_WORDS else ""
+    starts = [prefix(n) for n in names.values()]
+    out: dict[str, list[str]] = {}
+    for pid, name in names.items():
+        keys = [name, _core_name(name)]
+        if (pre := prefix(name)) and starts.count(pre) == 1:
+            keys.append(pre)
+        # the full name counts alone; a shortened key needs two words, so "cake" never matches
+        out[pid] = [k for k in dict.fromkeys(keys)
+                    if len(k) >= MIN_NAME_CHARS and (k == name or len(k.split()) >= 2)]
+    return out
+
+
 def recommended_ids(state: AgentState, draft: Draft) -> list[str]:
-    """The draft's product ids, then any of this turn's products whose full name appears in the answer text."""
+    """The draft's product ids, then any of this turn's products the answer text names: by its full name, its core
+    name, or a name start no other product shares (an LLM shortens long catalog names)."""
     hits = _hits(state)
     out = [pid for pid in dict.fromkeys(draft.product_ids) if pid in hits]
     text = _flat(draft.answer)
-    for pid, h in hits.items():
-        name = _flat(str(h.payload.get("name") or ""))
-        if pid not in out and len(name) >= MIN_NAME_CHARS and name in text:
+    names = {pid: _flat(str(h.payload.get("name") or "")) for pid, h in hits.items()}
+    for pid, keys in _name_keys(names).items():
+        if pid not in out and any(in_text(k, text) for k in keys):
             out.append(pid)
     return out
 
@@ -96,6 +130,16 @@ def _recipients(state: AgentState) -> list[tuple[str, Recipient]]:
         return []
     keys = resolve_recipients(state.route, state.recall or RecallResult(), state.profile, state.message)
     return [(k, state.profile.recipients[k]) for k in keys]
+
+
+def budget_limit(state: AgentState) -> float | None:
+    """This turn's budget; the CRAG-relaxed budget (+`crag.budget_relax_pct`) when catalog CRAG relaxed it."""
+    budget = state.constraints.budget_max_lkr
+    if budget is None:
+        return None
+    if state.catalog and "budget" in state.catalog.relaxations:
+        return budget * (1 + get_settings().crag.budget_relax_pct / 100)
+    return budget
 
 
 def _youngest_age(state: AgentState, recipients: list[tuple[str, Recipient]]) -> int | None:
@@ -119,9 +163,9 @@ def _product_violations(state: AgentState, hit: CatalogHit, answer: str,
     low = (p.get("age_range") or {}).get("min")
     if age is not None and isinstance(low, (int, float)) and low > age:
         add("age", f"is for ages {low:g}+, but the recipient is {age}")
-    price = p.get("price_lkr")
-    if c.budget_max_lkr is not None and isinstance(price, (int, float)) and price > c.budget_max_lkr:
-        add("budget", f"costs LKR {price:,.0f}, above the budget of LKR {c.budget_max_lkr:,.0f}")
+    price, limit = p.get("price_lkr"), budget_limit(state)
+    if limit is not None and isinstance(price, (int, float)) and price > limit + 0.005:
+        add("budget", f"costs LKR {price:,.0f}, above the budget of LKR {limit:,.0f}")
     if c.in_stock_only and p.get("availability") == "out_of_stock":
         add("stock", "is out of stock")
     per = state.logistics.per_product if state.logistics else {}
@@ -140,10 +184,15 @@ def _product_violations(state: AgentState, hit: CatalogHit, answer: str,
     return out
 
 
+def enabled() -> bool:
+    """`reflection.safety_check_enabled` in settings.yaml: the one switch Reflect and this check both read."""
+    return get_settings().reflection.safety_check_enabled
+
+
 @tracing.observe(name="safety_check")
 def check_draft(state: AgentState, draft: Draft) -> list[Violation]:
     """Every rule of design §4.3 for every recommended product. [] when switched off in settings.yaml."""
-    if not get_settings().reflection.safety_check_enabled:
+    if not enabled():
         return []
     hits = _hits(state)
     out: list[Violation] = _price_violations(state, draft.answer)
@@ -172,7 +221,8 @@ def _numbers(text: str) -> set[float]:
 
 def _known_amounts(state: AgentState) -> set[float]:
     """Every amount the answer may quote: this turn's product prices, the budget (and its CRAG relaxation), and
-    numbers in the message, the recalled memory and the FAQ / web text."""
+    numbers in the product names ("Gift Voucher - Rs. 5000"), the message, the recalled memory and the FAQ / web
+    text."""
     known: set[float] = set()
     for h in (state.catalog.hits if state.catalog else []):
         for key in ("price_lkr", "original_price"):
@@ -182,7 +232,7 @@ def _known_amounts(state: AgentState) -> set[float]:
     budget = state.constraints.budget_max_lkr
     if budget is not None:
         known |= {round(budget, 2), round(budget * (1 + get_settings().crag.budget_relax_pct / 100), 2)}
-    texts = [state.message]
+    texts = [state.message] + [str(h.payload.get("name") or "") for h in (state.catalog.hits if state.catalog else [])]
     if state.recall:
         texts.append(json.dumps(state.recall.recalled_structured, default=str))
         texts += [f.value for f in state.recall.recalled_soft]

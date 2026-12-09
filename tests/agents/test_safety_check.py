@@ -214,3 +214,40 @@ def test_price_check_runs_without_products():
     st = state([])
     vs = check_draft(st, Draft(answer="It costs LKR 3,490."))
     assert [v.type for v in vs] == ["grounding"]
+
+
+# ---------- final review fixes ----------
+
+NUTS = TurnConstraints(exclude_allergens=["nuts"])
+
+
+def test_product_named_by_its_core_name_is_checked():
+    long = hit("a", name="Chocolate Heaven Cheesecake Recommended only for colombo / suburbs Delivery",
+               allergens=["nuts"])
+    st = state([long, hit("b")], NUTS)
+    assert recommended_ids(st, draft("b", text="Try the chocolate heaven cheesecake or Product b.")) == ["b", "a"]
+    sized = hit("c", name="Hilton Heather Sand 4 Pieces (100g)", allergens=["nuts"])
+    assert recommended_ids(state([sized], NUTS), draft(text="The Hilton Heather Sand is lovely.")) == ["c"]
+
+
+def test_shared_name_start_is_not_matched_by_prefix():
+    one = hit("r1", name="Red Rose Bouquet With Teddy Bear")
+    two = hit("r2", name="Red Rose Bouquet And Ferrero Chocolates")
+    assert recommended_ids(state([one, two]), draft(text="A red rose bouquet is classic.")) == []
+    alone = hit("r3", name="Elegant Orchid Arrangement In Vase")
+    assert recommended_ids(state([one, alone]), draft(text="The Elegant Orchid Arrangement is calm.")) == ["r3"]
+
+
+def test_relaxed_budget_allows_the_crag_price():
+    st = state([hit("a", price_lkr=5500.0), hit("b", price_lkr=6500.0)], TurnConstraints(budget_max_lkr=5000))
+    st.catalog.relaxations = ["budget"]
+    vs = check_draft(st, draft("a", "b"))
+    assert [(v.product_id, v.type) for v in vs if v.blocking] == [("b", "budget")]
+
+
+def test_numbers_in_a_product_name_are_known_amounts():
+    voucher = hit("v", name="Yamamay Gift Voucher - Rs. 5000", price_lkr=10000.0, family="vouchers",
+                  contains_food=False, allergens=[])
+    st = state([voucher])
+    text = "The Yamamay Gift Voucher - Rs. 5000 costs LKR 10,000."
+    assert check_draft(st, draft("v", text=text)) == []

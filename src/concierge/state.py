@@ -72,11 +72,13 @@ class RouteParams(BaseModel):
     @classmethod
     def _lift_misplaced(cls, data: object) -> object:
         """gpt-4o-mini sometimes nests these turn params inside `constraints` (which forbids extra keys): move
-        them up instead of failing the whole route. A value already given at the top level wins."""
+        them up instead of failing the whole route. A real value at the top level wins; an empty one (null, false,
+        "") does not, because the LLM often writes every key with its default and puts the real value inside."""
         if isinstance(data, dict) and isinstance(data.get("constraints"), dict):
             cons = dict(data["constraints"])
             lifted = {k: cons.pop(k) for k in _PARAM_KEYS if k in cons}
-            data = {**lifted, **data, "constraints": cons}
+            top = {k: v for k, v in data.items() if not (k in lifted and v in (None, False, ""))}
+            data = {**lifted, **top, "constraints": cons}
         return data
 
 

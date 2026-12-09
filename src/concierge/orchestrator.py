@@ -20,11 +20,11 @@ from concierge.agents.constraints import build_constraints, resolve_recipients
 from concierge.agents.direct_agent import DirectAgent
 from concierge.agents.faq_agent import FaqAgent
 from concierge.agents.logistics_agent import LogisticsAgent
-from concierge.agents.reflection import Reflector
+from concierge.agents.reflection import Reflector, safe_fallback
 from concierge.agents.router import Router
 from concierge.agents.synthesiser import Synthesiser, shown_products
-from concierge.agents.types import (AgentState, CatalogResult, Draft, FaqResult, LogisticsResult, StepEvent,
-                                    TurnResult)
+from concierge.agents.types import (AgentState, CatalogResult, Draft, FaqResult, LogisticsResult, ReflectOutcome,
+                                    StepEvent, TurnResult)
 from concierge.config import Settings, get_settings
 from concierge.llm.client import usage_tracker
 from concierge.memory.long_term import CatalogHit
@@ -33,7 +33,6 @@ from concierge.memory.short_term import ShortTermMemory, Turn
 from concierge.state import RouteDecision
 
 COLOMBO = ZoneInfo("Asia/Colombo")
-MAX_DELIVERY_CHECKS = 8
 EventFn = Callable[[StepEvent], None]
 
 
@@ -169,7 +168,13 @@ class Orchestrator:
         draft = self._call(steps, "synthesise", lambda: self.synthesiser.run(state),
                            lambda e: self.synthesiser.enforce_rules(self.synthesiser.fallback(state), state),
                            lambda d: f"{len(d.product_ids)} product(s)")
-        outcome = self.reflector.run(state, draft, emit=steps.add, research=self._research)
+        t0 = time.perf_counter()
+        try:
+            outcome = self.reflector.run(state, draft, emit=steps.add, research=self._research)
+        except Exception as exc:  # an unchecked draft never reaches the user: an honest answer with no products
+            logger.error("reflect failed: {}", exc)
+            steps.add("reflect", "error", "the answer check failed: safe answer sent", t0)
+            outcome = ReflectOutcome(draft=safe_fallback(state, [], [], 0), passed=False, iterations=0)
         draft = outcome.draft
 
         if state.faq is not None and route.intents == ["faq"] and outcome.passed and not both_free:
@@ -234,7 +239,7 @@ class Orchestrator:
         if state.catalog and state.catalog.hits and (want_logistics or (params and params.delivery_date)):
             t0 = time.perf_counter()
             try:
-                per = self.logistics.check_products(state, state.catalog.hits[:MAX_DELIVERY_CHECKS])
+                per = self.logistics.check_products(state, state.catalog.hits)  # every hit: Reflect may use any
                 state.logistics = (state.logistics or LogisticsResult()).model_copy(update={"per_product": per})
                 if not want_logistics:  # the general check already sent its own event
                     ok = sum(1 for d in per.values() if d.feasible)
@@ -246,7 +251,7 @@ class Orchestrator:
     def _research(self, state: AgentState, removed: set[str]) -> list[CatalogHit]:
         """Reflect's re-search hook (design §4.5): same constraints, a larger k, minus the removed products.
 
-        New products get their own delivery check when this turn checks delivery per product.
+        New products get their own delivery check (all of them) when this turn checks delivery per product.
         """
         tool = getattr(self.catalog, "tool", None)
         if tool is None:
@@ -257,8 +262,10 @@ class Orchestrator:
                 if h.id not in removed]
         wants_delivery = state.route is not None and (
             "logistics_check" in state.route.intents or (params is not None and params.delivery_date))
-        if hits and wants_delivery:
-            per = self.logistics.check_products(state, hits[:MAX_DELIVERY_CHECKS])
+        have = {h.id for h in (state.catalog.hits if state.catalog else [])}
+        new = [h for h in hits if h.id not in have]
+        if new and wants_delivery:
+            per = self.logistics.check_products(state, new)
             old = state.logistics or LogisticsResult()
             state.logistics = old.model_copy(update={"per_product": {**old.per_product, **per}})
         return hits

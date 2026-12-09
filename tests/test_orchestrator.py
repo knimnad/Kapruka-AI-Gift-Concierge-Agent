@@ -345,3 +345,59 @@ def test_span_names_match_the_functions():
                 names[fn.name] = next(k.value.value for k in d.keywords if k.arg == "name")
     assert names.get("search_faq") == "faq_search"
     assert names.get("top_text_cosine") != "faq_search"
+
+
+# ---------- final review fixes ----------
+
+class RecordingLogistics(FakeLogistics):
+    def __init__(self):
+        super().__init__()
+        self.checked: list[list[str]] = []
+
+    def check_products(self, state, hits):
+        self.checked.append([h.id for h in hits])
+        return {}
+
+
+def _hits(*ids):
+    return [CatalogHit(id=i, score=0.5, ingredients_verified=True,
+                       payload={"name": i, "price_lkr": 3000, "url": f"https://www.kapruka.com/{i}"}) for i in ids]
+
+
+class ManyCatalog(FakeCatalog):
+    def run(self, state):
+        self.calls.append(state.constraints)
+        return CatalogResult(hits=_hits(*[f"c{i}" for i in range(1, 13)]))
+
+
+class ManyTool(Tool):
+    def search(self, text, c, top_k):
+        self.calls.append((text, top_k))
+        return _hits(*[f"c{i}" for i in range(1, 13)], *[f"n{i}" for i in range(1, 11)])
+
+
+def test_every_hit_gets_a_delivery_check(tmp_path):
+    cat = ManyCatalog()
+    cat.tool = ManyTool()
+    refl = FakeReflector(research_removed=["c1"])
+    orch, parts = make(tmp_path, CAT_LOG, catalog=cat, reflector=refl)
+    parts["logistics"] = orch.logistics = RecordingLogistics()
+    orch.run_turn("u1", "s1", "a nut-free cake to Kandy", now=NOW)
+    first, second = orch.logistics.checked
+    assert first == [f"c{i}" for i in range(1, 13)]  # all 12 dispatch hits, not only the first 8
+    assert second == [f"n{i}" for i in range(1, 11)]  # only the new re-search products, all of them
+    orch.close()
+
+
+class CrashingReflector:
+    def run(self, state, draft, emit=None, research=None):
+        raise RuntimeError("reflect bug")
+
+
+def test_reflect_crash_gives_a_safe_answer(tmp_path):
+    from concierge.agents.reflection import FALLBACK_QUESTION
+    orch, _ = make(tmp_path, CAT_LOG, reflector=CrashingReflector())
+    r = orch.run_turn("u1", "s1", "a nut-free cake to Kandy", now=NOW)
+    assert r.products == [] and FALLBACK_QUESTION in r.answer and "Here you go." not in r.answer
+    assert ("reflect", "error") in [(e.step, e.status) for e in r.events]
+    orch.close()

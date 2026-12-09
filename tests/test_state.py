@@ -35,5 +35,14 @@ def test_route_params_moved_out_of_constraints():
     assert d.params.repeat_past_gift and d.params.perishable and str(d.params.delivery_date) == "2026-12-13"
     assert d.params.constraints.exclude_allergens == ["nuts"]
     kept = RouteDecision.model_validate({"intents": ["catalog_search"], "confidence": 0.9, "params": {
-        "repeat_past_gift": False, "constraints": {"repeat_past_gift": True}}})
-    assert kept.params.repeat_past_gift is False  # the top-level value wins
+        "perishable": True, "constraints": {"perishable": False}}})
+    assert kept.params.perishable is True  # a real top-level value wins
+
+
+def test_nested_value_beats_a_top_level_null_or_default():
+    d = RouteDecision.model_validate({"intents": ["logistics_check"], "confidence": 0.9, "params": {
+        "district": None, "repeat_past_gift": False, "constraints": {"district": "Galle", "repeat_past_gift": True}}})
+    assert d.params.district == "Galle" and d.params.repeat_past_gift is True
+    kept = RouteDecision.model_validate({"intents": ["logistics_check"], "confidence": 0.9, "params": {
+        "district": "Kandy", "constraints": {"district": "Galle"}}})
+    assert kept.params.district == "Kandy"  # a real top-level value still wins

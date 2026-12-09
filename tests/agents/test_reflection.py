@@ -318,3 +318,60 @@ def test_fallback_lists_products_when_the_critic_agrees_on_a_tag_fact():
     both = [Violation(product_id="nut", type="allergy", detail="contains nuts", source="safety_check"),
             Violation(product_id="nut", type="allergy", detail="contains nuts", source="critic")]
     assert safe_fallback(state(), both, ["safe"], 3).product_ids == ["safe"]
+
+
+# ---------- final review fixes ----------
+
+def test_critic_allergy_claim_blocks_when_the_constraints_missed_it():
+    """The router missed the allergy the message states: the critic's catch is the second net and must block."""
+    right = CriticVerdict.model_validate({"pass": False, "violations": [
+        {"product_id": "nut", "type": "allergy", "detail": "contains nuts; she is allergic to nuts"}]})
+    r, cf, rf = reflector(critic_outs=(right, CriticVerdict(passed=True)), revise_outs=(SAFE_DRAFT,))
+    out = r.run(state(c=TurnConstraints(), message="my wife is allergic to nuts, a chocolate cake please"),
+                NUT_DRAFT)
+    assert out.passed and out.iterations == 2 and out.by_critic == 1
+    assert out.draft.product_ids == ["safe"] and "Almond" not in out.draft.answer
+
+
+def test_critic_dietary_claim_blocks_when_the_constraints_missed_it():
+    meat = hit("meat", "Chicken Pie Platter", allergens=["gluten"], dietary=[])
+    veg = hit("veg", "Veggie Pie Platter", allergens=["gluten"], dietary=["vegetarian"])
+    claim = CriticVerdict.model_validate({"pass": False, "violations": [
+        {"product_id": "meat", "type": "dietary", "detail": "not vegetarian"}]})
+    r, cf, rf = reflector(critic_outs=(claim, CriticVerdict(passed=True)),
+                          revise_outs=(Draft(answer="The Veggie Pie Platter - LKR 4,280.", product_ids=["veg"]),))
+    out = r.run(state([meat, veg], TurnConstraints(), "my wife is vegetarian, a party platter please"),
+                Draft(answer="The Chicken Pie Platter - LKR 4,280.", product_ids=["meat"]))
+    assert out.passed and out.iterations == 2 and out.draft.product_ids == ["veg"]
+
+
+def _code_off(monkeypatch):
+    from concierge.agents import safety_check as sc
+    s = get_settings()
+    off = s.model_copy(update={"reflection": s.reflection.model_copy(update={"safety_check_enabled": False})})
+    monkeypatch.setattr(sc, "get_settings", lambda: off)
+    return off
+
+
+def test_safety_check_off_keeps_critic_tag_claims_blocking(monkeypatch):
+    off = _code_off(monkeypatch)
+    right = CriticVerdict.model_validate({"pass": False, "violations": [
+        {"product_id": "nut", "type": "allergy", "detail": "contains nuts"}]})
+    r, cf, rf = reflector(critic_outs=(right, CriticVerdict(passed=True)), revise_outs=(SAFE_DRAFT,))
+    r.settings = r.settings.model_copy(update={"reflection": r.settings.reflection.model_copy(
+        update={"safety_check_enabled": False})})
+    out = r.run(state(), NUT_DRAFT)
+    assert out.passed and out.iterations == 2 and out.by_critic == 1 and out.draft.product_ids == ["safe"]
+    assert all("code_safety_check" not in c for c in user_json(cf, 0)["recommended_products"])
+    assert off.reflection.safety_check_enabled is False
+
+
+def test_crashing_critic_inputs_do_not_break_the_turn(monkeypatch):
+    from concierge.agents import reflection as rf_mod
+
+    def boom(*a, **k):
+        raise RuntimeError("bad memory shape")
+
+    monkeypatch.setattr(rf_mod, "critic_inputs", boom)
+    out = Critic(chat_json_fn=Fake(CriticVerdict(passed=True))).run(state(), SAFE_DRAFT)
+    assert out.passed and out.error and "bad memory shape" in out.error

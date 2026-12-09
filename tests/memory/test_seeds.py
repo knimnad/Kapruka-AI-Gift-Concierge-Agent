@@ -26,7 +26,7 @@ def test_brief_case_wife_severe_nut_allergy_and_last_year_cake():
     u = seeds()["u001"]
     wife = u.recipients["wife"]
     assert any(f.value == "nuts" and f.severity == "severe" for f in wife.safety.allergies)
-    assert wife.past_gifts and wife.past_gifts[0].product_id == "cake00ka002186"
+    assert wife.past_gifts and wife.past_gifts[0].product_id == "cake00ka002136"
     assert "amma" in u.recipients["mother"].aliases
 
 
@@ -76,3 +76,12 @@ def test_seed_has_no_phone_or_street_address():
     text = SEED.read_text("utf-8")
     assert not re.search(r"\b0\d{9}\b|\+94", text)
     assert "road" not in text.lower() and "mawatha" not in text.lower() and "lane" not in text.lower()
+
+
+def test_wife_past_cake_is_nut_free_in_the_catalog():
+    """The brief: "the nut-free chocolate one" (Phase 3 design §5.4 seed fix)."""
+    import json
+    from concierge.config import PROJECT_ROOT
+    cat = {p["id"]: p for p in json.loads((PROJECT_ROOT / "data/catalog_enriched.json").read_text("utf-8"))}
+    p = cat["cake00ka002136"]
+    assert "nuts" not in p["allergens"] and "nuts" not in p["may_contain_allergens"] and p["ingredients_verified"]

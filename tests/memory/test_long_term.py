@@ -263,3 +263,22 @@ def test_allergy_outside_the_groups_drops_named_food_and_unverifies_the_rest(cli
     assert "strawberry_cake" not in hits
     assert hits["cake_verified"].ingredients_verified is False  # nothing proves it has no strawberry
     assert hits["teddy"].ingredients_verified is True           # not food
+
+
+def _conds(f, part):
+    return [c for c in (getattr(f, part) or []) if isinstance(c, models.FieldCondition)]
+
+
+def test_build_filter_excludes_disliked_colours():
+    f = build_filter(TurnConstraints(exclude_colours=["black"]))
+    assert any(c.key == "colours" and c.match.any == ["black"] for c in _conds(f, "must_not"))
+
+
+def test_build_filter_kapruka_categories_any_of():
+    f = build_filter(TurnConstraints(kapruka_categories=["Cakes > A", "Cakes > B"]))
+    assert any(c.key == "category_prefixes" and c.match.any == ["Cakes > A", "Cakes > B"] for c in _conds(f, "must"))
+
+
+def test_build_filter_language_excludes_only_other_languages():
+    f = build_filter(TurnConstraints(language="sinhala"))
+    assert any(c.key == "language" and sorted(c.match.any) == ["english", "tamil"] for c in _conds(f, "must_not"))

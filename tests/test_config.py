@@ -51,3 +51,14 @@ def test_secret_fields_hidden_in_repr():
     s = load_settings(YAML, env={"OPENAI_API_KEY": "sk-test-123"})
     assert "sk-test-123" not in repr(s)
     assert s.env.openai_api_key.get_secret_value() == "sk-test-123"
+
+
+def test_phase3_settings_load():
+    from concierge.config import get_settings
+    s = get_settings()
+    assert s.orchestrator.distill_wait_s == 20 and s.orchestrator.max_workers == 3
+    assert s.orchestrator.distill_in_background is True
+    assert "poya" in s.cag.time_sensitive_keywords
+    assert s.crag.catalog_relax_steps == ["budget", "category", "colours"]
+    assert s.synthesiser.max_products == 3
+    assert s.tavily.max_results == 3 and s.tavily.usage_path == "data/tavily_usage.json"

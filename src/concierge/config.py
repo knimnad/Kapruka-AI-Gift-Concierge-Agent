@@ -125,12 +125,14 @@ class CragSettings(_Section):
     budget_relax_pct: float
     faq_min_score: float
     faq_retry_k: int
+    catalog_relax_steps: list[Literal["budget", "category", "colours"]] = ["budget", "category", "colours"]
 
 
 class CagSettings(_Section):
     threshold: float
     ttl_stable_hours: float
     ttl_time_sensitive_hours: float
+    time_sensitive_keywords: list[str] = []
 
 
 class RouterSettings(_Section):
@@ -149,6 +151,18 @@ class EnrichmentSettings(_Section):
 
 class TavilySettings(_Section):
     max_calls_per_day: int
+    max_results: int = 3
+    usage_path: str = "data/tavily_usage.json"
+
+
+class SynthesiserSettings(_Section):
+    max_products: int = 3
+
+
+class OrchestratorSettings(_Section):
+    max_workers: int = 3
+    distill_in_background: bool = True
+    distill_wait_s: float = 20
 
 
 class Settings(_Section):
@@ -167,6 +181,8 @@ class Settings(_Section):
     reflection: ReflectionSettings
     tavily: TavilySettings
     enrichment: EnrichmentSettings = EnrichmentSettings()
+    synthesiser: SynthesiserSettings = SynthesiserSettings()
+    orchestrator: OrchestratorSettings = OrchestratorSettings()
 
     @field_validator("recall")
     @classmethod

@@ -1,0 +1,117 @@
+"""Results passed between the orchestrator, the specialists and the synthesiser (Phase 3 design §5.1)."""
+from __future__ import annotations
+
+from datetime import date, datetime
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict
+
+from concierge.memory.long_term import CatalogHit, FaqHit
+from concierge.memory.recall import RecallResult
+from concierge.memory.semantic import UserProfile
+from concierge.memory.short_term import ShownProduct
+from concierge.state import RouteDecision, TurnConstraints
+
+
+class StepEvent(BaseModel):
+    """One small UI event per orchestrator step (CLAUDE.md §6)."""
+
+    step: str
+    status: Literal["ok", "skipped", "error"]
+    summary: str
+    latency_ms: int = 0
+
+
+class DeliveryResult(BaseModel):
+    district: str | None
+    feasible: bool
+    earliest_date: date | None
+    same_day: bool = False
+    reason: str
+    source: str | None = None
+    assumed: list[str] = []
+
+
+class LogisticsResult(BaseModel):
+    general: DeliveryResult | None = None
+    per_product: dict[str, DeliveryResult] = {}
+    error: str | None = None
+
+
+class PastGiftOutcome(BaseModel):
+    product_id: str
+    name: str
+    status: Literal["available", "not_in_catalog", "out_of_stock", "over_budget", "unsafe"]
+    detail: str = ""
+
+
+class CatalogResult(BaseModel):
+    hits: list[CatalogHit] = []
+    weak: bool = False
+    crag_triggered: bool = False
+    relaxations: list[str] = []
+    past_gift: PastGiftOutcome | None = None
+    error: str | None = None
+
+
+class WebHit(BaseModel):
+    url: str
+    title: str
+    content: str
+    score: float = 0.0
+
+
+class FaqResult(BaseModel):
+    cached_answer: str | None = None
+    chunks: list[FaqHit] = []
+    web: list[WebHit] = []
+    sources: list[str] = []
+    cag_hit: bool = False
+    crag_triggered: bool = False
+    tavily_called: bool = False
+    incomplete: bool = False
+    error: str | None = None
+
+
+class DirectResult(BaseModel):
+    note: str = ""
+
+
+class Draft(BaseModel):
+    answer: str
+    product_ids: list[str] = []
+    asked_question: bool = False
+
+
+class ReflectResult(BaseModel):
+    passed: bool
+    violations: list[dict] = []
+
+
+class AgentState(BaseModel):
+    """Everything one turn knows. Memory is read once in Recall; specialists only read it from here."""
+
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
+    user_id: str
+    session_id: str
+    message: str
+    now: datetime
+    recall: RecallResult | None = None
+    profile: UserProfile | None = None
+    route: RouteDecision | None = None
+    constraints: TurnConstraints = TurnConstraints()
+    catalog: CatalogResult | None = None
+    logistics: LogisticsResult | None = None
+    faq: FaqResult | None = None
+    direct: DirectResult | None = None
+
+
+class TurnResult(BaseModel):
+    answer: str
+    products: list[ShownProduct] = []
+    route: RouteDecision
+    constraints: TurnConstraints
+    events: list[StepEvent] = []
+    usage: dict[str, float] = {}
+    trace_url: str | None = None

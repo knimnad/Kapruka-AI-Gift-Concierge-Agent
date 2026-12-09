@@ -85,6 +85,9 @@ def split_allergens(c: TurnConstraints) -> AllergenSplit:
     return AllergenSplit(named=named, strict=strict, household=household, other=o1, other_household=o2)
 
 
+LANGUAGES = ("sinhala", "tamil", "english")
+
+
 def build_filter(c: TurnConstraints) -> models.Filter:
     must: list = []
     must_not: list = []
@@ -128,6 +131,15 @@ def build_filter(c: TurnConstraints) -> models.Filter:
         must.append(_is("category_prefixes", c.kapruka_category))
     if c.colours:
         must.append(_any("colours", c.colours))
+    if c.exclude_colours:
+        must_not.append(_any("colours", c.exclude_colours))
+    if c.kapruka_categories:
+        must.append(_any("category_prefixes", c.kapruka_categories))
+    if c.language:
+        # only books carry a language tag; a book in another language is hidden, untagged books stay
+        others = [x for x in LANGUAGES if x != c.language]
+        if others:
+            must_not.append(_any("language", others))
     if c.gender:
         must.append(_any("recipient_fit.gender", [c.gender, "any"]))
     if c.age_group:

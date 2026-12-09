@@ -1,0 +1,273 @@
+"""The orchestrator: one user turn in plain Python (CLAUDE.md §6 "Orchestrator loop", design §5.9).
+
+Recall → Route → Build constraints → Dispatch (parallel specialists) → Synthesise → Reflect → Answer,
+then Save Memory, CAG save (FAQ only) and a background Distill. No agent framework.
+"""
+from __future__ import annotations
+
+import time
+from collections.abc import Callable
+from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from loguru import logger
+
+from concierge import tracing
+from concierge.agents.catalog_agent import CatalogAgent
+from concierge.agents.constraints import build_constraints, resolve_recipients
+from concierge.agents.direct_agent import DirectAgent
+from concierge.agents.faq_agent import FaqAgent
+from concierge.agents.logistics_agent import LogisticsAgent
+from concierge.agents.reflection import reflect
+from concierge.agents.router import Router
+from concierge.agents.synthesiser import Synthesiser, shown_products
+from concierge.agents.types import (AgentState, CatalogResult, Draft, FaqResult, LogisticsResult, StepEvent,
+                                    TurnResult)
+from concierge.config import Settings, get_settings
+from concierge.llm.client import usage_tracker
+from concierge.memory.recall import RecallResult
+from concierge.memory.short_term import ShortTermMemory, Turn
+from concierge.state import RouteDecision
+
+COLOMBO = ZoneInfo("Asia/Colombo")
+MAX_DELIVERY_CHECKS = 8
+EventFn = Callable[[StepEvent], None]
+
+
+class _Steps:
+    """Collects StepEvents for the result and forwards each one to the UI hook."""
+
+    def __init__(self, on_event: EventFn | None) -> None:
+        self.events: list[StepEvent] = []
+        self.on_event = on_event
+
+    def add(self, step: str, status: str, summary: str, t0: float) -> None:
+        ev = StepEvent(step=step, status=status, summary=summary, latency_ms=int((time.perf_counter() - t0) * 1000))
+        self.events.append(ev)
+        if self.on_event:
+            try:
+                self.on_event(ev)
+            except Exception as exc:  # a broken UI hook must not break the turn
+                logger.warning("on_event failed: {}", exc)
+
+
+class Orchestrator:
+    def __init__(self, *, store, recall, router, catalog, logistics, faq, direct, synthesiser, distiller,
+                 st_factory: Callable[[str], ShortTermMemory] = ShortTermMemory, settings: Settings | None = None) -> None:
+        self.store, self.recall, self.router = store, recall, router
+        self.catalog, self.logistics, self.faq, self.direct = catalog, logistics, faq, direct
+        self.synthesiser, self.distiller, self.st_factory = synthesiser, distiller, st_factory
+        self.settings = settings or get_settings()
+        self._pool = ThreadPoolExecutor(max_workers=self.settings.orchestrator.max_workers, thread_name_prefix="agent")
+        self._bg = ThreadPoolExecutor(max_workers=1, thread_name_prefix="distill")  # two Distills never overlap
+        self._pending: dict[str, Future] = {}
+
+    @classmethod
+    def default(cls) -> "Orchestrator":
+        """Real components: seeded profiles, the Qdrant index and the configured LLM."""
+        from concierge.memory.distill import Distiller
+        from concierge.memory.fact_embeddings import FactEmbeddingCache
+        from concierge.memory.recall import Recall
+        from concierge.memory.semantic import ProfileStore
+
+        store = ProfileStore()
+        cache = FactEmbeddingCache()
+        cache.sync(store.load())
+        return cls(store=store, recall=Recall(store, cache), router=Router(), catalog=CatalogAgent(),
+                   logistics=LogisticsAgent(), faq=FaqAgent(), direct=DirectAgent(), synthesiser=Synthesiser(),
+                   distiller=Distiller(store, cache))
+
+    # ---------- background ----------
+
+    def _wait_for_session(self, session_id: str) -> None:
+        """Wait for the previous turn's Distill of this session, so a fact said a moment ago is in the profile."""
+        fut = self._pending.get(session_id)
+        if fut is None or fut.done():
+            return
+        try:
+            fut.result(timeout=self.settings.orchestrator.distill_wait_s)
+        except FutureTimeout:
+            logger.warning("previous Distill for session {} still running: continuing", session_id)
+        except Exception:
+            pass  # logged in _distill
+
+    def wait_for_background(self, timeout: float | None = None) -> None:
+        for fut in list(self._pending.values()):
+            try:
+                fut.result(timeout=timeout)
+            except Exception:
+                pass
+
+    def close(self) -> None:
+        self.wait_for_background()
+        self._pool.shutdown(wait=True)
+        self._bg.shutdown(wait=True)
+
+    def _distill(self, user_id: str, message: str, answer: str, shown, intents: list[str], recipients: list[str],
+                 steps: _Steps) -> None:
+        t0 = time.perf_counter()
+        try:
+            changes = self.distiller.run(user_id, message, answer, shown, intents, recipients)
+            steps.add("distill", "ok", f"{len(changes)} memory change(s) saved", t0)
+        except Exception as exc:
+            logger.error("distill failed: {}", exc)
+            steps.add("distill", "error", "could not update memory", t0)
+
+    # ---------- one turn ----------
+
+    def _call(self, steps: _Steps, step: str, fn: Callable, fallback, summary: Callable) -> object:
+        t0 = time.perf_counter()
+        try:
+            out = fn()
+            steps.add(step, "ok", summary(out), t0)
+            return out
+        except Exception as exc:  # a failed tool never ends the turn
+            logger.error("{} failed: {}", step, exc)
+            steps.add(step, "error", f"{step} unavailable", t0)
+            return fallback(exc)
+
+    def run_turn(self, user_id: str, session_id: str, message: str, *, now: datetime | None = None,
+                 on_event: EventFn | None = None) -> TurnResult:
+        now = now.astimezone(COLOMBO) if now and now.tzinfo else (now.replace(tzinfo=COLOMBO) if now else datetime.now(COLOMBO))
+        self._wait_for_session(session_id)
+        usage_before = usage_tracker.totals()
+        steps = _Steps(on_event)
+        with tracing.trace_turn(session_id=session_id, user_id=user_id):
+            result = self._turn(user_id, session_id, message, now, steps)
+            result.trace_url = tracing.get_trace_url()
+        after = usage_tracker.totals()
+        result.usage = {k: round(after.get(k, 0) - usage_before.get(k, 0), 6) for k in after}
+        return result
+
+    def _turn(self, user_id: str, session_id: str, message: str, now: datetime, steps: _Steps) -> TurnResult:
+        st = self.st_factory(session_id)
+        profile = self.store.get(user_id)
+
+        recall: RecallResult = self._call(
+            steps, "recall", lambda: self.recall.run(user_id, message, st), lambda e: RecallResult(recalled_st=st.turns),
+            lambda r: f"recipients: {', '.join(r.recipients) or 'none'}; {len(r.used_facts)} fact(s) used")
+        t0 = time.perf_counter()
+        route: RouteDecision = self.router.run(message, recall, profile, recall.recalled_st, now)
+        steps.add("route", "ok", f"{'+'.join(route.intents)} ({route.confidence:.2f})", t0)
+        tracing.score_trace("router_confidence", route.confidence)
+
+        t0 = time.perf_counter()
+        constraints = build_constraints(route, recall, profile)
+        steps.add("constraints", "ok", _constraints_summary(constraints), t0)
+        state = AgentState(user_id=user_id, session_id=session_id, message=message, now=now, recall=recall,
+                           profile=profile, route=route, constraints=constraints)
+
+        intents = set(route.intents)
+        both_free = route.confidence < self.settings.router.min_confidence and intents == {"faq", "catalog_search"}
+        self._dispatch(state, intents, both_free, steps)
+
+        draft = self._call(steps, "synthesise", lambda: self.synthesiser.run(state),
+                           lambda e: self.synthesiser.enforce_rules(self.synthesiser.fallback(state), state),
+                           lambda d: f"{len(d.product_ids)} product(s)")
+        t0 = time.perf_counter()
+        verdict = reflect(state, draft)
+        steps.add("reflect", "ok" if verdict.passed else "error",
+                  "passed" if verdict.passed else f"{len(verdict.violations)} violation(s)", t0)
+
+        if state.faq is not None and route.intents == ["faq"] and verdict.passed and not both_free:
+            try:
+                self.faq.save_to_cag(state, draft, state.faq)
+            except Exception as exc:
+                logger.error("CAG save failed: {}", exc)
+
+        shown = shown_products(draft, state)
+        recipients = resolve_recipients(route, recall, profile) or recall.recipients
+        t0 = time.perf_counter()
+        try:
+            st.add_turn(Turn(user=message, assistant=draft.answer, recipients=recipients, shown_products=shown, at=now))
+            steps.add("save_memory", "ok", "turn saved", t0)
+        except Exception as exc:
+            logger.error("save_memory failed: {}", exc)
+            steps.add("save_memory", "error", "could not save the turn", t0)
+
+        self._scores(state)
+        events = list(steps.events)  # the answer's events; Distill reports later through on_event only
+        if self.settings.orchestrator.distill_in_background:
+            self._pending[session_id] = self._bg.submit(self._distill, user_id, message, draft.answer, shown,
+                                                        list(route.intents), recipients, steps)
+        else:
+            self._distill(user_id, message, draft.answer, shown, list(route.intents), recipients, steps)
+        return TurnResult(answer=draft.answer, products=shown, route=route, constraints=constraints,
+                          events=events)
+
+    def _dispatch(self, state: AgentState, intents: set[str], both_free: bool, steps: _Steps) -> None:
+        want_catalog = "catalog_search" in intents
+        want_faq = "faq" in intents
+        want_logistics = "logistics_check" in intents
+        if not (want_catalog or want_faq or want_logistics) or intents & {"direct", "preference_update"}:
+            state.direct = self._call(steps, "direct", lambda: self.direct.run(state),
+                                      lambda e: None, lambda r: "memory note ready")
+        jobs: dict[str, Future] = {}
+        t0 = time.perf_counter()
+        if want_catalog:
+            jobs["catalog"] = self._pool.submit(self.catalog.run, state)
+        if want_faq:
+            allow = not both_free
+            jobs["faq"] = self._pool.submit(self.faq.run, state, allow_cag=allow, allow_web=allow)
+        if want_logistics:
+            jobs["logistics"] = self._pool.submit(self.logistics.run, state)
+        for name in ("catalog", "faq", "logistics"):
+            if name not in jobs:
+                continue
+            try:
+                out = jobs[name].result()
+                status = "error" if getattr(out, "error", None) else "ok"
+                summary = _result_summary(name, out)
+            except Exception as exc:
+                logger.error("{} agent failed: {}", name, exc)
+                out = {"catalog": CatalogResult, "faq": FaqResult, "logistics": LogisticsResult}[name](
+                    error=f"{name} is unavailable right now")
+                status, summary = "error", f"{name} unavailable"
+            setattr(state, name, out)
+            steps.add(name, status, summary, t0)
+        # delivery per product when the user asked about delivery or gave a date
+        params = state.route.params if state.route else None
+        if state.catalog and state.catalog.hits and (want_logistics or (params and params.delivery_date)):
+            try:
+                per = self.logistics.check_products(state, state.catalog.hits[:MAX_DELIVERY_CHECKS])
+                state.logistics = (state.logistics or LogisticsResult()).model_copy(update={"per_product": per})
+            except Exception as exc:
+                logger.error("per-product delivery check failed: {}", exc)
+
+    def _scores(self, state: AgentState) -> None:
+        if state.faq is not None:
+            tracing.score_trace("cag_hit", float(state.faq.cag_hit))
+            tracing.score_trace("faq_crag_triggered", float(state.faq.crag_triggered))
+            tracing.score_trace("tavily_called", float(state.faq.tavily_called))
+        if state.catalog is not None:
+            tracing.score_trace("catalog_crag_triggered", float(state.catalog.crag_triggered))
+
+
+def _constraints_summary(c) -> str:
+    parts = []
+    if c.exclude_allergens:
+        parts.append("no " + ", ".join(c.exclude_allergens))
+    if c.household_exclude_allergens:
+        parts.append("household: no " + ", ".join(c.household_exclude_allergens))
+    if c.dietary:
+        parts.append(", ".join(c.dietary))
+    if c.budget_max_lkr is not None:
+        parts.append(f"max LKR {c.budget_max_lkr:,.0f}")
+    if c.exclude_toxic_to_pets:
+        parts.append("pet-safe for " + ", ".join(c.exclude_toxic_to_pets))
+    return "; ".join(parts) or "no extra filters"
+
+
+def _result_summary(name: str, out) -> str:
+    if name == "catalog":
+        extra = f", relaxed: {', '.join(out.relaxations)}" if out.relaxations else ""
+        return f"{len(out.hits)} product(s){' (weak)' if out.weak else ''}{extra}"
+    if name == "faq":
+        if out.cag_hit:
+            return "answer from cache"
+        return f"{len(out.chunks)} FAQ chunk(s), {len(out.web)} web result(s)" + (" (may be incomplete)" if out.incomplete else "")
+    if out.general is None:
+        return out.error or "no delivery check"
+    return out.general.reason

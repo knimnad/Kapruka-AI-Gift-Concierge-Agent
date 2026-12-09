@@ -14,7 +14,7 @@ from loguru import logger
 from concierge import tracing
 from concierge.agents.safety_check import check_draft, recommended_ids
 from concierge.agents.synthesiser import Synthesiser
-from concierge.agents.types import (AgentState, CatalogResult, CriticVerdict, Draft, ReflectOutcome, ReflectResult,
+from concierge.agents.types import (AgentState, CatalogResult, CriticVerdict, Draft, ReflectOutcome,
                                     Violation)
 from concierge.config import Settings, get_settings
 from concierge.llm.client import chat_json
@@ -25,11 +25,6 @@ CRITIC_PROMPT = "kapruka-reflection-critic"
 REVISE_PROMPT = "kapruka-reflection-revise"
 DESCRIPTION_CHARS = 300
 FAQ_CHARS = 800
-
-
-def reflect(state: AgentState | None, draft: Draft) -> ReflectResult:
-    """Phase 3 pass-through slot; replaced by Reflector in the orchestrator (Task 4)."""
-    return ReflectResult(passed=True, violations=[])
 
 
 def _card(h: CatalogHit, state: AgentState) -> dict:

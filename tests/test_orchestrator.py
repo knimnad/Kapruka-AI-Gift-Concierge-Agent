@@ -8,8 +8,8 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from concierge.agents.reflection import reflect
-from concierge.agents.types import CatalogResult, DeliveryResult, DirectResult, Draft, FaqResult, LogisticsResult
+from concierge.agents.types import (CatalogResult, DeliveryResult, DirectResult, Draft, FaqResult, LogisticsResult,
+                                    ReflectOutcome)
 from concierge.memory.long_term import CatalogHit
 from concierge.memory.recall import RecallResult
 from concierge.memory.semantic import UserProfile
@@ -109,10 +109,26 @@ class FakeDistiller:
         return []
 
 
-def make(tmp_path, decision, *, catalog=None, distiller=None, max_workers=3):
+class FakeReflector:
+    """Pass-through by default; `outcome` replaces the draft; `rounds` are (step, status) events to emit."""
+
+    def __init__(self, outcome=None, rounds=(("reflect", "ok"),), research_removed=None):
+        self.outcome, self.rounds, self.research_removed = outcome, rounds, research_removed
+        self.calls, self.research_out = [], None
+
+    def run(self, state, draft, emit=None, research=None):
+        self.calls.append(draft)
+        for step, status in self.rounds:
+            emit(step, status, f"{step} {status}", time.perf_counter())
+        if self.research_removed is not None:
+            self.research_out = research(state, set(self.research_removed))
+        return self.outcome or ReflectOutcome(draft=draft, passed=True, iterations=1)
+
+
+def make(tmp_path, decision, *, catalog=None, distiller=None, max_workers=3, reflector=None):
     parts = dict(store=Store(), recall=FakeRecall(), router=FakeRouter(decision), catalog=catalog or FakeCatalog(),
                  logistics=FakeLogistics(), faq=FakeFaq(), direct=FakeDirect(), synthesiser=FakeSynth(),
-                 distiller=distiller or FakeDistiller(),
+                 distiller=distiller or FakeDistiller(), reflector=reflector or FakeReflector(),
                  st_factory=lambda sid: ShortTermMemory(sid, sessions_dir=tmp_path))
     return Orchestrator(**parts), parts
 
@@ -208,9 +224,74 @@ def test_second_turn_waits_for_slow_distill(tmp_path):
     orch.close()
 
 
-def test_reflect_slot_passes():
-    r = reflect(None, Draft(answer="x"))
-    assert r.passed and r.violations == []
+def test_reflector_draft_is_the_answer(tmp_path):
+    revised = Draft(answer="The Choco Cake has no nuts.", product_ids=["c1"])
+    refl = FakeReflector(ReflectOutcome(draft=revised, passed=True, iterations=2))
+    orch, parts = make(tmp_path, CAT_LOG, reflector=refl)
+    r = orch.run_turn("u1", "s1", "a nut-free cake to Kandy", now=NOW)
+    assert refl.calls[0].answer == "Here you go."
+    assert r.answer == revised.answer and [p.id for p in r.products] == ["c1"]
+    assert ShortTermMemory("s1", sessions_dir=tmp_path).turns[-1].assistant == revised.answer
+    orch.close()
+
+
+FAQ_ONLY = {"intents": ["faq"], "confidence": 0.95, "params": {"search_text": "cash on delivery"}}
+
+
+def test_cag_not_saved_when_reflect_fails(tmp_path):
+    failed = FakeReflector(ReflectOutcome(draft=Draft(answer="Sorry, please check the help pages.",
+                                                      asked_question=True, from_fallback=True),
+                                          passed=False, iterations=3), rounds=(("reflect", "error"),))
+    orch, parts = make(tmp_path, FAQ_ONLY, reflector=failed)
+    orch.run_turn("u1", "s1", "can I pay cash on delivery?", now=NOW)
+    assert parts["faq"].saved == 0
+    orch2, parts2 = make(tmp_path, FAQ_ONLY)
+    orch2.run_turn("u1", "s2", "can I pay cash on delivery?", now=NOW)
+    assert parts2["faq"].saved == 1
+    orch.close()
+    orch2.close()
+
+
+def test_reflect_and_revise_events_in_order(tmp_path):
+    refl = FakeReflector(rounds=(("reflect", "error"), ("revise", "ok"), ("reflect", "ok")))
+    orch, _ = make(tmp_path, CAT_LOG, reflector=refl)
+    r = orch.run_turn("u1", "s1", "a nut-free cake to Kandy", now=NOW)
+    steps = [(e.step, e.status) for e in r.events]
+    i = steps.index(("synthesise", "ok"))
+    assert steps[i + 1: i + 4] == [("reflect", "error"), ("revise", "ok"), ("reflect", "ok")]
+    assert steps[i + 4][0] == "save_memory"
+    orch.close()
+
+
+class Tool:
+    def __init__(self):
+        self.calls = []
+
+    def search(self, text, c, top_k):
+        self.calls.append((text, top_k))
+        mk = lambda pid: CatalogHit(id=pid, score=0.5, ingredients_verified=True,
+                                    payload={"name": pid, "price_lkr": 3000, "url": f"https://www.kapruka.com/{pid}"})
+        return [mk("c1"), mk("c2")]
+
+
+def test_research_hook_uses_catalog_tool(tmp_path):
+    cat = FakeCatalog()
+    cat.tool = Tool()
+    refl = FakeReflector(research_removed=["c1"])
+    orch, parts = make(tmp_path, CAT_LOG, catalog=cat, reflector=refl)
+    orch.run_turn("u1", "s1", "a nut-free cake to Kandy", now=NOW)
+    assert cat.tool.calls == [("cake", 15)]
+    assert [h.id for h in refl.research_out] == ["c2"]
+    assert parts["logistics"].product_calls == 2  # the dispatch check + the new products' delivery check
+    orch.close()
+
+
+def test_research_hook_without_tool_returns_nothing(tmp_path):
+    refl = FakeReflector(research_removed=["c1"])
+    orch, _ = make(tmp_path, CAT_LOG, reflector=refl)
+    orch.run_turn("u1", "s1", "a nut-free cake to Kandy", now=NOW)
+    assert refl.research_out == []
+    orch.close()
 
 
 def test_delivery_date_without_logistics_intent_checks_products(tmp_path):

@@ -20,13 +20,14 @@ from concierge.agents.constraints import build_constraints, resolve_recipients
 from concierge.agents.direct_agent import DirectAgent
 from concierge.agents.faq_agent import FaqAgent
 from concierge.agents.logistics_agent import LogisticsAgent
-from concierge.agents.reflection import reflect
+from concierge.agents.reflection import Reflector
 from concierge.agents.router import Router
 from concierge.agents.synthesiser import Synthesiser, shown_products
 from concierge.agents.types import (AgentState, CatalogResult, Draft, FaqResult, LogisticsResult, StepEvent,
                                     TurnResult)
 from concierge.config import Settings, get_settings
 from concierge.llm.client import usage_tracker
+from concierge.memory.long_term import CatalogHit
 from concierge.memory.recall import RecallResult
 from concierge.memory.short_term import ShortTermMemory, Turn
 from concierge.state import RouteDecision
@@ -55,10 +56,12 @@ class _Steps:
 
 class Orchestrator:
     def __init__(self, *, store, recall, router, catalog, logistics, faq, direct, synthesiser, distiller,
-                 st_factory: Callable[[str], ShortTermMemory] = ShortTermMemory, settings: Settings | None = None) -> None:
+                 st_factory: Callable[[str], ShortTermMemory] = ShortTermMemory, settings: Settings | None = None,
+                 reflector: Reflector | None = None) -> None:
         self.store, self.recall, self.router = store, recall, router
         self.catalog, self.logistics, self.faq, self.direct = catalog, logistics, faq, direct
         self.synthesiser, self.distiller, self.st_factory = synthesiser, distiller, st_factory
+        self.reflector = reflector or Reflector()
         self.settings = settings or get_settings()
         self._pool = ThreadPoolExecutor(max_workers=self.settings.orchestrator.max_workers, thread_name_prefix="agent")
         self._bg = ThreadPoolExecutor(max_workers=1, thread_name_prefix="distill")  # two Distills never overlap
@@ -166,12 +169,10 @@ class Orchestrator:
         draft = self._call(steps, "synthesise", lambda: self.synthesiser.run(state),
                            lambda e: self.synthesiser.enforce_rules(self.synthesiser.fallback(state), state),
                            lambda d: f"{len(d.product_ids)} product(s)")
-        t0 = time.perf_counter()
-        verdict = reflect(state, draft)
-        steps.add("reflect", "ok" if verdict.passed else "error",
-                  "passed" if verdict.passed else f"{len(verdict.violations)} violation(s)", t0)
+        outcome = self.reflector.run(state, draft, emit=steps.add, research=self._research)
+        draft = outcome.draft
 
-        if state.faq is not None and route.intents == ["faq"] and verdict.passed and not both_free:
+        if state.faq is not None and route.intents == ["faq"] and outcome.passed and not both_free:
             try:
                 self.faq.save_to_cag(state, draft, state.faq)
             except Exception as exc:
@@ -241,6 +242,26 @@ class Orchestrator:
             except Exception as exc:
                 logger.error("per-product delivery check failed: {}", exc)
                 steps.add("logistics", "error", "delivery check unavailable", t0)
+
+    def _research(self, state: AgentState, removed: set[str]) -> list[CatalogHit]:
+        """Reflect's re-search hook (design §4.5): same constraints, a larger k, minus the removed products.
+
+        New products get their own delivery check when this turn checks delivery per product.
+        """
+        tool = getattr(self.catalog, "tool", None)
+        if tool is None:
+            return []
+        params = state.route.params if state.route else None
+        text = (params.search_text if params else "") or state.message
+        hits = [h for h in tool.search(text, state.constraints, top_k=self.settings.reflection.research_top_k)
+                if h.id not in removed]
+        wants_delivery = state.route is not None and (
+            "logistics_check" in state.route.intents or (params is not None and params.delivery_date))
+        if hits and wants_delivery:
+            per = self.logistics.check_products(state, hits[:MAX_DELIVERY_CHECKS])
+            old = state.logistics or LogisticsResult()
+            state.logistics = old.model_copy(update={"per_product": {**old.per_product, **per}})
+        return hits
 
     def _scores(self, state: AgentState) -> None:
         if state.faq is not None:

@@ -84,11 +84,6 @@ class Draft(BaseModel):
     from_fallback: bool = False   # set by code when the synthesiser LLM failed; never cached (final review I5)
 
 
-class ReflectResult(BaseModel):
-    passed: bool
-    violations: list[dict] = []
-
-
 class Violation(BaseModel):
     """One problem Reflect found in a draft (Phase 4 design §4.3-4.4). `blocking=False` is a warning only."""
 

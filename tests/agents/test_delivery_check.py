@@ -77,5 +77,18 @@ def test_normalise_district():
     assert normalise_district(None, RULES) is None
 
 
+def test_normalise_district_spelling_variants():
+    rules = load_delivery_rules()
+    cases = {"Moneragala": "Monaragala", "send it to trinco": "Trincomalee", "Nuwara-Eliya": "Nuwara Eliya",
+             "nuwaraeliya": "Nuwara Eliya", "Mullativu": "Mullaitivu", "Kilinochi": "Kilinochchi",
+             "Rathnapura": "Ratnapura", "Kegalla": "Kegalle", "Batticoloa": "Batticaloa",
+             "Polonaruwa": "Polonnaruwa", "Anuradapura": "Anuradhapura", "Kurunagala": "Kurunegala",
+             "Hambanthota": "Hambantota", "Badula": "Badulla"}
+    for text, district in cases.items():
+        assert normalise_district(text, rules) == district, text
+    assert normalise_district("Trinity College", rules) is None  # 'trinco' must be a whole word
+    assert normalise_district("Moneragala", RULES) is None  # an alias only maps to a district the rules hold
+
+
 def test_real_rules_cover_25_districts():
     assert len(load_delivery_rules()) == 25

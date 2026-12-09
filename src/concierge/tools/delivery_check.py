@@ -27,13 +27,33 @@ def load_delivery_rules(path: Path = DELIVERY_RULES_PATH) -> dict[str, dict]:
     return {d["district"]: d for d in data.get("districts", [])}
 
 
+# Common spellings and short names people use → the district name in delivery_rules.json.
+DISTRICT_ALIASES: dict[str, str] = {
+    "moneragala": "Monaragala", "trinco": "Trincomalee", "nuwaraeliya": "Nuwara Eliya",
+    "mullativu": "Mullaitivu", "mullaithivu": "Mullaitivu", "kilinochi": "Kilinochchi",
+    "rathnapura": "Ratnapura", "kegalla": "Kegalle", "batticoloa": "Batticaloa", "polonaruwa": "Polonnaruwa",
+    "anuradapura": "Anuradhapura", "kurunagala": "Kurunegala", "hambanthota": "Hambantota", "badula": "Badulla",
+    "vavuna": "Vavuniya", "puttalama": "Puttalam",
+}
+
+
+def _has_word(phrase: str, text: str) -> bool:
+    return re.search(rf"(?<![a-z]){re.escape(phrase)}(?![a-z])", text) is not None
+
+
 def normalise_district(text: str | None, rules: dict) -> str | None:
-    """The district whose name appears in the text as whole words, case ignored ("Colombo 07" → "Colombo")."""
+    """The district whose name (or a known spelling of it) appears in the text as whole words, case ignored.
+
+    "Colombo 07" → "Colombo", "Moneragala" → "Monaragala", "trinco" → "Trincomalee", "Nuwara-Eliya" → "Nuwara Eliya".
+    """
     if not text:
         return None
-    low = " ".join(text.lower().split())
+    low = " ".join(text.lower().replace("-", " ").split())
     for name in sorted(rules, key=len, reverse=True):
-        if re.search(rf"(?<![a-z]){re.escape(name.lower())}(?![a-z])", low):
+        if _has_word(name.lower(), low):
+            return name
+    for alias, name in DISTRICT_ALIASES.items():
+        if name in rules and _has_word(alias, low):
             return name
     return None
 

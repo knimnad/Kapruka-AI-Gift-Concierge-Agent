@@ -45,7 +45,10 @@ Embeddings run locally with FastEmbed (`BAAI/bge-small-en-v1.5`, free). The mode
 | `make seed` | resets the demo recipient profiles from `data/seed_profiles.json` and rebuilds the fact embedding cache |
 | `make eval` | **Phase 5**: the retrieval ablation (free), then prints the cost estimate of the scenario run; `make eval YES=1` spends it (about US$0.11) |
 | `python eval/run_eval.py --rescore <rows.jsonl>` | rebuilds the judgement, `reports/metrics.json` and the charts from a saved run (no LLM call) |
-| `make api` / `ui` | later phases |
+| `make api` | **Phase 6**: the FastAPI backend on http://localhost:8000 (`/health`, `/users`, `/profiles/{user_id}`, SSE `POST /chat`) |
+| `make ui-install` | installs the React UI packages into `frontend/node_modules` (once; needs Node 20+) |
+| `make ui` | the React UI on http://localhost:5173 (start `make api` first) |
+| `npm --prefix frontend test` | the UI's unit tests (SSE parser, chat state) |
 
 ## Project layout
 
@@ -67,6 +70,8 @@ eval/                    CRAG calibration set, critic_check.py (labelled check o
                          Phase 5: scenarios.json, run_eval.py, judge.py, baseline.py, metrics.py, charts.py,
                          retrieval_set.json + retrieval_ablation.py
 reports/                 metrics.json, figures/*.png, eval_runs/*.jsonl (one row per judged answer)
+api/                     Phase 6: FastAPI app (main.py), request/event models (schemas.py), SSE frames (events.py)
+frontend/                Phase 6: React + TypeScript + Vite + Tailwind UI (components/, hooks/, api/)
 tests/                   pytest suite
 ```
 
@@ -80,7 +85,7 @@ tests/                   pytest suite
 | 3 | Router + catalog / logistics / FAQ agents | done |
 | 4 | Reflection loop (LLM critic + code safety check, Revise, safe fallback) | done |
 | 5 | Evaluation (scenarios, baseline vs agent, retrieval ablation, metrics, charts) | done; report in Phase 7 |
-| 6 | Concierge UI (bonus) | |
+| 6 | Concierge UI (bonus): FastAPI + SSE, React "Thinking…" panel, memory badges | done |
 
 ## Phase 1: the crawler
 
@@ -285,6 +290,39 @@ branches together are the best on every measure.
 runs; the judge is an LLM for two of its checks; the delivery measure has only one scenario per system; the latency
 is from one machine. A LangFuse screenshot of an `eval` trace for the report is still to be added to
 `reports/figures/` by hand.
+
+## Phase 6: the Concierge UI
+
+![The Concierge UI](reports/figures/ui_demo.png)
+
+Run it in two terminals: `make api`, then `make ui-install` (once) and `make ui`, and open http://localhost:5173.
+Pick a demo customer and chat. The screenshot is a real turn for u001: "I need a cake for my wife's birthday this
+Sunday. Same as last year." (about US$0.002).
+
+- **Left:** the demo customer and their recipients (allergies, likes, dislikes, district, past gifts). It reloads
+  whenever Distill saves a new fact.
+- **Centre:** the chat. Each answer shows real product cards (photo from the original `image_url`, price in LKR,
+  stock, a delivery badge and a link to kapruka.com), FAQ source links with a "From cache" or "Live from
+  kapruka.com" badge, a **Memory found** badge with the facts the agent used, and a **Memory saved** note for each
+  fact Distill stores.
+- **Right:** the **Thinking…** panel, each step as it happens, with its summary and time. On a phone the two side
+  panels become buttons above the chat.
+
+**How it works.** `POST /chat` runs `Orchestrator.run_turn` in a worker thread and turns every step event into a
+Server-Sent Event: `recall`, `route`, `constraints`, `catalog`, `crag_retry`, `faq`, `cache_hit`, `web_search`,
+`logistics`, `direct`, `synthesise`, `reflect`, `revise`, `save_memory`, then `answer` (text, product cards, FAQ
+sources, used facts), then `memory_saved` and `distill` from the background Distill, then `done` (`error` if the turn
+fails, with a fixed message and no internal details). After `answer` the stream stays open until Distill reports or
+`api.distill_wait_s` (20 s) passes. The API and the UI hold no agent logic: the API only calls the orchestrator and
+reads profiles; the UI only renders.
+
+**Safety of the API:** the session id is checked (letters, digits, `_`, `-`) before it can reach a file name; an
+unknown user gives 404; an empty or very long message gives 422; CORS allows only the Vite dev server; no key or
+prompt is ever sent. If a browser closes the stream, the turn still finishes in its thread and the next turn works.
+
+**Note on photos:** Kapruka's image server blocks headless test browsers, so the demo screenshot was taken with a
+normal browser user agent. Real browsers load the photos; when a photo cannot load, the card shows a "No photo" box.
+The UI is labelled a student prototype and uses no Kapruka logo or look.
 
 ## Assumptions
 

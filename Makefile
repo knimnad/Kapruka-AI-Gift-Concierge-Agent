@@ -6,7 +6,7 @@ else
   PY := .venv/bin/python
 endif
 
-.PHONY: venv install kernel test smoke prompts notebooks check crawl crawl-sample crawl-report crawl-status ingest seed eval api ui
+.PHONY: venv install kernel test smoke prompts notebooks check crawl crawl-sample crawl-report crawl-status ingest seed eval api ui ui-install
 
 venv:            ## create the project virtualenv
 	python -m venv .venv
@@ -60,6 +60,8 @@ eval:            ## Phase 5: retrieval ablation (free), then the scenario run (p
 api:             ## Phase 6: FastAPI backend on http://localhost:8000 (SSE /chat for the UI)
 	$(PY) -m uvicorn api.main:app --port 8000
 
-ui:              ## Phase 6 (npm --prefix frontend run dev)
-	@echo Phase 6 UI - not built yet
-	@exit 1
+ui-install:      ## Phase 6: install the React UI packages (once)
+	npm --prefix frontend install
+
+ui:              ## Phase 6: React UI dev server on http://localhost:5173 (start `make api` first)
+	npm --prefix frontend run dev

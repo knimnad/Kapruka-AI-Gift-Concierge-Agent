@@ -216,7 +216,8 @@ def test_events_and_scores_per_round(monkeypatch):
     assert [(s, st) for s, st, _ in events] == [("reflect", "error"), ("revise", "ok"), ("reflect", "ok")]
     assert "safety check" in events[0][2] and "removed" in events[1][2]
     assert scores == {"reflection_pass": 1.0, "reflection_iterations": 2.0, "violations_caught_by_critic": 0.0,
-                      "violations_caught_by_safety_check": 1.0, "violations_missed_by_critic": 1.0}
+                      "violations_caught_by_safety_check": 1.0, "violations_missed_by_critic": 1.0,
+                      "preference_score": 1.0}
 
 
 def test_intolerance_note_added_on_pass():
@@ -393,3 +394,15 @@ def test_critic_uses_the_main_model_when_unset():
     fake = Fake(CriticVerdict(passed=True))
     Critic(chat_json_fn=fake).run(state(), SAFE_DRAFT)
     assert fake.calls[0].get("model") is None
+
+
+def test_outcome_keeps_the_last_preference_score():
+    low = CriticVerdict.model_validate({"pass": False, "preference_score": 0.4, "violations": [
+        {"product_id": "safe", "type": "occasion", "detail": "a party cake for a funeral"}]})
+    high = CriticVerdict.model_validate({"pass": True, "preference_score": 0.9})
+    r, cf, rf = reflector(critic_outs=(low, high), revise_outs=(SAFE_DRAFT,))
+    assert r.run(state(), SAFE_DRAFT).preference_score == 0.9
+    r2, _, _ = reflector(critic_outs=(CriticVerdict(passed=True),))
+    r2.settings = r2.settings.model_copy(update={"reflection": r2.settings.reflection.model_copy(
+        update={"critic_enabled": False})})
+    assert r2.run(state(), SAFE_DRAFT).preference_score is None

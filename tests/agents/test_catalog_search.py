@@ -132,3 +132,11 @@ def test_top_text_cosine_uses_the_filter():
     filtered = top_text_cosine(card_b, TurnConstraints(families=["cakes_bakery"]), client=c, emb=emb)
     assert best is not None and best > filtered
     assert top_text_cosine("x", TurnConstraints(families=["nothing"]), client=c, emb=emb) is None
+
+
+def test_crag_records_hits_before_the_retry():
+    rec = Recorder(lambda c: hits(5) if c.budget_max_lkr and c.budget_max_lkr > 5000 else hits(1))
+    r = tool(rec).search_with_crag("chocolate cake", TurnConstraints(budget_max_lkr=5000))
+    assert r.crag_triggered and r.hits_before_crag == 1 and len(r.hits) == 5
+    strong = tool(Recorder(lambda c: hits(5))).search_with_crag("cake", TurnConstraints())
+    assert strong.hits_before_crag is None

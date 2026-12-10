@@ -101,3 +101,14 @@ def test_cacheable_rejections():
     for change in cases:
         ok, why = cacheable(**{**OK, **change})
         assert not ok and why, change
+
+
+def test_cag_cache_uses_its_collection():
+    c = QdrantClient(location=":memory:")
+    vec = models.VectorParams(size=4, distance=models.Distance.COSINE)
+    c.create_collection("cag_eval", vectors_config={"text": vec})
+    now = [T0]
+    cache = CagCache(client=c, embed_fn=fake_embed, now_fn=lambda: now[0], collection="cag_eval")
+    assert cache.save("What is your return policy?", "Returns within 7 days.", SRC, "stable")
+    assert cache.lookup("What is your return policy?") is not None
+    assert not c.collection_exists(CAG) and c.count("cag_eval").count == 1

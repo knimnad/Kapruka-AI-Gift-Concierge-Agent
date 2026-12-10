@@ -144,7 +144,9 @@ class CatalogSearchTool:
     def search_with_crag(self, text: str, c: TurnConstraints) -> CatalogResult:
         try:
             hits, weak = self._try(text, c, get_settings().catalog_search.top_k)
-            return self._crag(text, c, hits) if weak else CatalogResult(hits=hits)
+            if not weak:
+                return CatalogResult(hits=hits)
+            return self._crag(text, c, hits).model_copy(update={"hits_before_crag": len(hits)})
         except Exception as exc:  # Qdrant or index errors: the answer says search is unavailable
             logger.error("catalog search failed: {}", exc)
             return CatalogResult(weak=True, error=f"catalog search failed: {exc}")

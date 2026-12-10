@@ -85,8 +85,9 @@ def _utcnow() -> datetime:
 
 class CagCache:
     def __init__(self, client: QdrantClient | None = None, embed_fn: Callable = embed,
-                 now_fn: Callable[[], datetime] = _utcnow) -> None:
+                 now_fn: Callable[[], datetime] = _utcnow, collection: str = CAG) -> None:
         self._client, self.embed_fn, self.now_fn = client, embed_fn, now_fn
+        self.collection = collection  # the eval uses its own collection, never the real cache
 
     @property
     def client(self) -> QdrantClient:
@@ -99,19 +100,19 @@ class CagCache:
 
     @tracing.observe(name="cag_lookup")
     def lookup(self, question: str) -> CagEntry | None:
-        if not self.client.collection_exists(CAG):
+        if not self.client.collection_exists(self.collection):
             return None
-        res = self.client.query_points(CAG, query=self._vec(question), using="text", limit=5, with_payload=True,
-                                       score_threshold=get_settings().cag.threshold)
+        res = self.client.query_points(self.collection, query=self._vec(question), using="text", limit=5,
+                                       with_payload=True, score_threshold=get_settings().cag.threshold)
         now = self.now_fn()
         for p in res.points:
             try:
                 entry = CagEntry.model_validate(p.payload)
             except Exception:  # a broken entry is removed, never served
-                self.client.delete(CAG, points_selector=models.PointIdsList(points=[p.id]))
+                self.client.delete(self.collection, points_selector=models.PointIdsList(points=[p.id]))
                 continue
             if entry.expires_at <= now:
-                self.client.delete(CAG, points_selector=models.PointIdsList(points=[p.id]))
+                self.client.delete(self.collection, points_selector=models.PointIdsList(points=[p.id]))
                 continue
             return entry
         return None
@@ -120,23 +121,23 @@ class CagCache:
     def save(self, question: str, answer: str, sources: list[str], kind: Kind) -> bool:
         s = get_settings().cag
         hours = s.ttl_time_sensitive_hours if kind == "time_sensitive" else s.ttl_stable_hours
-        if hours <= 0 or not self.client.collection_exists(CAG):
+        if hours <= 0 or not self.client.collection_exists(self.collection):
             return False
         now = self.now_fn()
         entry = CagEntry(question=question, answer=answer, sources=sources, kind=kind, created_at=now,
                          expires_at=now + timedelta(hours=hours))
         pid = str(uuid.uuid5(uuid.NAMESPACE_URL, " ".join(question.lower().split())))
-        self.client.upsert(CAG, points=[models.PointStruct(id=pid, vector={"text": self._vec(question)},
-                                                           payload=entry.model_dump(mode="json"))])
+        point = models.PointStruct(id=pid, vector={"text": self._vec(question)}, payload=entry.model_dump(mode="json"))
+        self.client.upsert(self.collection, points=[point])
         logger.info("CAG saved ({}, {} h): {}", kind, hours, question[:60])
         return True
 
     def purge_expired(self) -> int:
-        if not self.client.collection_exists(CAG):
+        if not self.client.collection_exists(self.collection):
             return 0
         now, expired, offset = self.now_fn(), [], None
         while True:
-            pts, offset = self.client.scroll(CAG, limit=256, offset=offset, with_payload=True)
+            pts, offset = self.client.scroll(self.collection, limit=256, offset=offset, with_payload=True)
             for p in pts:
                 try:
                     if CagEntry.model_validate(p.payload).expires_at <= now:
@@ -146,5 +147,5 @@ class CagCache:
             if offset is None:
                 break
         if expired:
-            self.client.delete(CAG, points_selector=models.PointIdsList(points=expired))
+            self.client.delete(self.collection, points_selector=models.PointIdsList(points=expired))
         return len(expired)

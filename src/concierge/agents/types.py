@@ -50,6 +50,7 @@ class CatalogResult(BaseModel):
     weak: bool = False
     crag_triggered: bool = False
     relaxations: list[str] = []
+    hits_before_crag: int | None = None  # first search's hit count when CRAG ran
     past_gift: PastGiftOutcome | None = None
     error: str | None = None
 
@@ -123,6 +124,7 @@ class ReflectOutcome(BaseModel):
     by_safety_check: int = 0           # blocking violations found by the code safety check (all rounds)
     missed_by_critic: int = 0          # code-check violations the critic did not flag on the same product
     critic_errors: int = 0
+    preference_score: float | None = None  # the last critic verdict's score (None: no critic verdict)
 
 
 class AgentState(BaseModel):
@@ -151,4 +153,5 @@ class TurnResult(BaseModel):
     constraints: TurnConstraints
     events: list[StepEvent] = []
     usage: dict[str, float] = {}
+    metrics: dict[str, float] = {}  # this turn's LangFuse scores (Phase 5)
     trace_url: str | None = None

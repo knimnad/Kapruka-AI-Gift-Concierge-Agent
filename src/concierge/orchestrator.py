@@ -131,12 +131,12 @@ class Orchestrator:
             return fallback(exc)
 
     def run_turn(self, user_id: str, session_id: str, message: str, *, now: datetime | None = None,
-                 on_event: EventFn | None = None) -> TurnResult:
+                 on_event: EventFn | None = None, tags: list[str] | None = None) -> TurnResult:
         now = now.astimezone(COLOMBO) if now and now.tzinfo else (now.replace(tzinfo=COLOMBO) if now else datetime.now(COLOMBO))
         self._wait_for_session(session_id)
         usage_before = usage_tracker.totals()
         steps = _Steps(on_event)
-        with tracing.trace_turn(session_id=session_id, user_id=user_id):
+        with tracing.trace_turn(session_id=session_id, user_id=user_id, tags=tags):
             result = self._turn(user_id, session_id, message, now, steps)
             result.trace_url = tracing.get_trace_url()
         after = usage_tracker.totals()
@@ -153,7 +153,6 @@ class Orchestrator:
         t0 = time.perf_counter()
         route: RouteDecision = self.router.run(message, recall, profile, recall.recalled_st, now)
         steps.add("route", "ok", f"{'+'.join(route.intents)} ({route.confidence:.2f})", t0)
-        tracing.score_trace("router_confidence", route.confidence)
 
         t0 = time.perf_counter()
         constraints = build_constraints(route, recall, profile, message)
@@ -193,7 +192,7 @@ class Orchestrator:
             logger.error("save_memory failed: {}", exc)
             steps.add("save_memory", "error", "could not save the turn", t0)
 
-        self._scores(state)
+        metrics = self._metrics(state, outcome)
         events = list(steps.events)  # the answer's events; Distill reports later through on_event only
         if self.settings.orchestrator.distill_in_background:
             self._pending[session_id] = tracing.submit_in_context(self._bg, self._distill, user_id, message, draft.answer, shown,
@@ -201,7 +200,7 @@ class Orchestrator:
         else:
             self._distill(user_id, message, draft.answer, shown, list(route.intents), recipients, steps)
         return TurnResult(answer=draft.answer, products=shown, route=route, constraints=constraints,
-                          events=events)
+                          events=events, metrics=metrics)
 
     @tracing.observe(name="dispatch")
     def _dispatch(self, state: AgentState, intents: set[str], both_free: bool, steps: _Steps) -> None:
@@ -270,13 +269,29 @@ class Orchestrator:
             state.logistics = old.model_copy(update={"per_product": {**old.per_product, **per}})
         return hits
 
-    def _scores(self, state: AgentState) -> None:
+    @staticmethod
+    def _metrics(state: AgentState, outcome: ReflectOutcome) -> dict[str, float]:
+        """This turn's scores: the ones sent here go to LangFuse; Reflect already sent its own (same values)."""
+        sent: dict[str, float] = {"router_confidence": state.route.confidence if state.route else 0.0}
         if state.faq is not None:
-            tracing.score_trace("cag_hit", float(state.faq.cag_hit))
-            tracing.score_trace("faq_crag_triggered", float(state.faq.crag_triggered))
-            tracing.score_trace("tavily_called", float(state.faq.tavily_called))
+            sent |= {"cag_hit": float(state.faq.cag_hit), "faq_crag_triggered": float(state.faq.crag_triggered),
+                     "tavily_called": float(state.faq.tavily_called)}
         if state.catalog is not None:
-            tracing.score_trace("catalog_crag_triggered", float(state.catalog.crag_triggered))
+            sent["catalog_crag_triggered"] = float(state.catalog.crag_triggered)
+        for name, value in sent.items():
+            tracing.score_trace(name, value)
+        metrics = dict(sent)
+        if state.catalog is not None and state.catalog.hits_before_crag is not None:
+            metrics |= {"catalog_hits_before_crag": float(state.catalog.hits_before_crag),
+                        "catalog_hits_after_crag": float(len(state.catalog.hits))}
+        metrics |= {"reflection_pass": float(outcome.passed), "reflection_iterations": float(outcome.iterations),
+                    "violations_caught_by_critic": float(outcome.by_critic),
+                    "violations_caught_by_safety_check": float(outcome.by_safety_check),
+                    "violations_missed_by_critic": float(outcome.missed_by_critic),
+                    "critic_errors": float(outcome.critic_errors)}
+        if outcome.preference_score is not None:
+            metrics["preference_score"] = outcome.preference_score
+        return metrics
 
 
 def _constraints_summary(c) -> str:

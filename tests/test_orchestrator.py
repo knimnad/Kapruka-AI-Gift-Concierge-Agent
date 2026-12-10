@@ -401,3 +401,31 @@ def test_reflect_crash_gives_a_safe_answer(tmp_path):
     assert r.products == [] and FALLBACK_QUESTION in r.answer and "Here you go." not in r.answer
     assert ("reflect", "error") in [(e.step, e.status) for e in r.events]
     orch.close()
+
+
+# ---------- Phase 5: per-turn metrics and trace tags ----------
+
+def test_turn_result_carries_the_turn_metrics(tmp_path):
+    orch, parts = make(tmp_path, CAT_LOG)
+    r = orch.run_turn("u1", "s1", "a nut-free cake to Kandy", now=NOW)
+    assert r.metrics["router_confidence"] == 0.9
+    assert r.metrics["reflection_pass"] == 1.0 and r.metrics["reflection_iterations"] == 1.0
+    assert r.metrics["catalog_crag_triggered"] == 0.0 and "cag_hit" not in r.metrics
+    orch.close()
+
+
+def test_run_turn_passes_tags_to_the_trace(tmp_path, monkeypatch):
+    import contextlib
+    from concierge import tracing
+    seen = {}
+
+    @contextlib.contextmanager
+    def fake_trace(**kw):
+        seen.update(kw)
+        yield
+
+    monkeypatch.setattr(tracing, "trace_turn", fake_trace)
+    orch, parts = make(tmp_path, CAT_LOG)
+    orch.run_turn("u1", "s1", "a cake", now=NOW, tags=["eval"])
+    assert seen["tags"] == ["eval"]
+    orch.close()

@@ -237,6 +237,7 @@ class Reflector:
         every: list[Violation] = []
         by_critic = by_code = missed = critic_errors = 0
         researched = passed = False
+        preference: float | None = None
         last_blocking: list[Violation] = []
         i = 0
         for i in range(1, cfg.max_iterations + 1):
@@ -249,6 +250,8 @@ class Reflector:
                 verdict = self.critic.run(state, draft, [hits[x] for x in recommended_ids(state, draft)])
                 critic_ran = verdict.error is None
                 critic_errors += verdict.error is not None
+                if critic_ran:
+                    preference = verdict.preference_score
                 if not verdict.passed:
                     critic = [Violation(product_id=v.product_id, type=v.type, detail=v.detail, source="critic")
                               for v in verdict.violations]
@@ -286,5 +289,8 @@ class Reflector:
                             ("violations_caught_by_critic", by_critic),
                             ("violations_caught_by_safety_check", by_code), ("violations_missed_by_critic", missed)):
             tracing.score_trace(name, float(value))
+        if preference is not None:
+            tracing.score_trace("preference_score", preference)
         return ReflectOutcome(draft=draft, passed=passed, iterations=i, violations=every, by_critic=by_critic,
-                              by_safety_check=by_code, missed_by_critic=missed, critic_errors=critic_errors)
+                              by_safety_check=by_code, missed_by_critic=missed, critic_errors=critic_errors,
+                              preference_score=preference)

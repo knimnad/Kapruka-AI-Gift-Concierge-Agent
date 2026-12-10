@@ -238,6 +238,17 @@ def test_shared_name_start_is_not_matched_by_prefix():
     assert recommended_ids(state([one, alone]), draft(text="The Elegant Orchid Arrangement is calm.")) == ["r3"]
 
 
+def test_a_short_name_inside_another_products_name_is_not_a_mention():
+    # eval S02: "Cadbury Dairy Milk 10 Mini Bars Pack" shortens to "cadbury dairy milk", which is also the start of
+    # the bar the answer really named: the pack was flagged every round and the turn ended in the fallback
+    bar = hit("bar", name="Cadbury Dairy Milk Chocolate Bar 130g")
+    pack = hit("pack", name="Cadbury Dairy Milk 10 Mini Bars Pack")
+    st = state([bar, pack])
+    assert recommended_ids(st, draft("bar", text="The Cadbury Dairy Milk Chocolate Bar 130g is a classic.")) == ["bar"]
+    assert recommended_ids(st, draft(text="Try the Cadbury Dairy Milk Chocolate Bar.")) == ["bar"]
+    assert recommended_ids(st, draft(text="The Cadbury Dairy Milk 10 Mini Bars Pack is fun.")) == ["pack"]
+
+
 def test_relaxed_budget_allows_the_crag_price():
     st = state([hit("a", price_lkr=5500.0), hit("b", price_lkr=6500.0)], TurnConstraints(budget_max_lkr=5000))
     st.catalog.relaxations = ["budget"]

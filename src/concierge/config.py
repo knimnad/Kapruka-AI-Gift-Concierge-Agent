@@ -138,6 +138,8 @@ class CagSettings(_Section):
 
 class RouterSettings(_Section):
     min_confidence: float
+    # a delivery date is kept only when the message says one of these (or a number such as "15th", "12/25")
+    date_words: list[str] = []
 
 
 class ReflectionSettings(_Section):

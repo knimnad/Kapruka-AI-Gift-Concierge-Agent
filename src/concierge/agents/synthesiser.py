@@ -22,6 +22,7 @@ from concierge.memory.short_term import ShownProduct
 
 PROMPT_NAME = "kapruka-synthesiser-system"
 MAX_PRODUCTS_IN_PROMPT = 8
+DESCRIPTION_CHARS = 160  # enough for what a product is for; the whole page is too long
 _PRICE = re.compile(r"\b(?:lkr|rs\.?|usd)\s*\d|\$\s*\d", re.I)
 NO_SEARCH_ANSWER = ("I haven't searched Kapruka's catalog for this yet. Would you like me to find some gift ideas? "
                     "Tell me who it is for and your budget.")
@@ -94,6 +95,9 @@ class Synthesiser:
                 "family": h.payload.get("family"), "ingredients_verified": h.ingredients_verified,
                 "allergens": h.payload.get("allergens"), "may_contain": h.payload.get("may_contain_allergens"),
                 "delivery": per[h.id].reason if h.id in per else None,
+                # the critic judges occasion fit from these, so the writer must see them too (eval S06 / S10)
+                "occasions": h.payload.get("occasions") or [],
+                "description": str(h.payload.get("description") or "")[:DESCRIPTION_CHARS],
             } for h in c.hits[:MAX_PRODUCTS_IN_PROMPT]]
             data["catalog_notes"] = {"weak": c.weak, "relaxed": c.relaxations, "error": c.error}
             if c.past_gift:

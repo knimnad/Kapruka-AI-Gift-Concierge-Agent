@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Callable
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from loguru import logger
@@ -120,12 +120,46 @@ def memory_brief(recall: RecallResult, profile: UserProfile | None, turns: list[
     return json.dumps(data, ensure_ascii=False)
 
 
+_NUMBER_DATE = re.compile(r"\b\d{1,2}(?:st|nd|rd|th)\b|\b\d{1,4}[/.-]\d{1,2}(?:[/.-]\d{1,4})?\b"
+                          r"|\b\d{1,2}\s*(?:days?|weeks?)\b")
+
+
+def says_a_date(message: str, words: list[str]) -> bool:
+    """Does the customer give a day or date? ("today", "this Sunday", "15th", "12/25", "in 3 days")"""
+    text = message.lower()
+    return bool(_NUMBER_DATE.search(text)) or any(re.search(rf"(?<!\w){re.escape(w)}(?!\w)", text) for w in words)
+
+
+def occasion_date(profile: UserProfile | None, recipient: str | None, occasion: str | None, today: date) -> date | None:
+    """The next date of this recipient's occasion from memory ("birthday" on "02-03" -> the next 3 February)."""
+    if profile is None or not recipient or not occasion:
+        return None
+    rec = profile.recipients.get(recipient) or next(
+        (r for r in profile.recipients.values() if (r.relation or "").lower() == recipient.lower()), None)
+    for d in (rec.occasions.important_dates if rec else []):
+        if d.occasion.lower() != occasion.lower():
+            continue
+        try:
+            month, day = (int(x) for x in d.date.split("-"))
+        except ValueError:
+            return None
+        for year in (today.year, today.year + 1):
+            try:
+                when = date(year, month, day)
+            except ValueError:  # 29 February in a short year
+                when = date(year, month, 28)
+            if when >= today:
+                return when
+    return None
+
+
 class Router:
     def __init__(self, chat_json_fn: Callable[..., RouteDecision] = chat_json, settings: Settings | None = None) -> None:
         self.chat_json_fn = chat_json_fn
         self.settings = settings
 
-    def _post(self, d: RouteDecision, today) -> RouteDecision:
+    def _post(self, d: RouteDecision, today: date, message: str = "",
+              profile: UserProfile | None = None) -> RouteDecision:
         p = d.params
         text, allergens = clean_search_text(p.search_text)
         p.search_text = text
@@ -135,7 +169,12 @@ class Router:
         if p.delivery_date is not None and p.delivery_date < today:
             logger.info("router date {} is in the past: dropped", p.delivery_date)
             p.delivery_date = None
-        min_conf = (self.settings or get_settings()).router.min_confidence
+        settings = self.settings or get_settings()
+        if not says_a_date(message, settings.router.date_words):
+            if p.delivery_date is not None:
+                logger.info("router date {} was never said in the message: dropped", p.delivery_date)
+            p.delivery_date = occasion_date(profile, p.recipient, p.occasion, today)
+        min_conf = settings.router.min_confidence
         if d.confidence < min_conf and set(d.intents) != {"faq", "catalog_search"}:
             return RouteDecision(intents=["direct"], confidence=d.confidence, reasoning=d.reasoning, params=p,
                                  clarify=d.clarify or LOW_CONFIDENCE_CLARIFY)
@@ -155,4 +194,4 @@ class Router:
         except LLMError as exc:
             logger.warning("router failed: {}", exc)
             return RouteDecision(intents=["direct"], confidence=0.0, reasoning="router error", clarify=FALLBACK_CLARIFY)
-        return self._post(d, local.date())
+        return self._post(d, local.date(), message, profile)

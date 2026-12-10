@@ -70,6 +70,12 @@ cag:
   time_sensitive_keywords: [today, tomorrow, tonight, this week, now, poya, avurudu, christmas, vesak, delay, closed, closure, holiday]
 router:
   min_confidence: 0.6
+  # words that give a delivery date; with none of them, a date the router returns is dropped (eval S06/S09)
+  date_words: [today, tonight, tomorrow, now, asap, urgent, urgently, immediately, same day, same-day,
+               this week, next week, weekend, monday, tuesday, wednesday, thursday, friday, saturday, sunday,
+               january, february, march, april, june, july, august, september, october, november,
+               december, jan, feb, mar, apr, jun, jul, aug, sep, sept, oct, nov, dec, poya, avurudu,
+               christmas, vesak, new year, valentine, days, day after, by then, date]
 reflection:
   max_iterations: 3          # Reflect rounds per turn (2 revisions); still failing -> safe fallback answer
   safety_check_enabled: true # the code safety check inside Reflect

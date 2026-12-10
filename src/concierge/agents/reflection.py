@@ -26,6 +26,7 @@ CRITIC_PROMPT = "kapruka-reflection-critic"
 REVISE_PROMPT = "kapruka-reflection-revise"
 DESCRIPTION_CHARS = 300
 FAQ_CHARS = 800
+MAX_DELIVERY_CHECKS = 8  # enough to show the pattern (they share the district and date) without a long input
 
 
 def _card(h: CatalogHit, state: AgentState) -> dict:
@@ -56,6 +57,14 @@ def critic_inputs(state: AgentState, draft: Draft, recommended: list[CatalogHit]
         data["past_gift"] = state.catalog.past_gift.model_dump(mode="json")
     if state.logistics and state.logistics.general:
         data["delivery"] = state.logistics.general.model_dump(mode="json")
+    if state.logistics and state.logistics.per_product:
+        # every product checked this turn, not only the recommended ones: an answer that says "none of them can
+        # arrive in time" recommends nothing, and must still be checkable (eval S09)
+        hits = _hit_map(state)
+        data["delivery_checks"] = [
+            {"product": str(hits[pid].payload.get("name") or pid) if pid in hits else pid,
+             "feasible": r.feasible, "reason": r.reason}
+            for pid, r in list(state.logistics.per_product.items())[:MAX_DELIVERY_CHECKS]]
     if state.faq:
         f = state.faq
         data["faq_sources"] = {"cached_answer": f.cached_answer,

@@ -144,3 +144,29 @@ def test_memory_keeps_the_resolved_recipient():
     Synthesiser(chat_json_fn=fake).run(st)
     mem = json.loads(fake.messages[-1]["content"])["memory"]
     assert mem["recipients"] == ["wife"] and "wife" in mem["structured"] and mem["taste"] == ["wife: likes = dark chocolate"]
+
+
+def test_the_writer_sees_each_products_occasions_and_description():
+    # eval S06 / S10: the critic saw occasions and descriptions, the writer did not, so a New Year cake for a
+    # birthday and romantic roses for a funeral came back round after round
+    h = hit("ny", name="New Year 2027 Celebration Ribbon Cake")
+    h.payload |= {"occasions": ["christmas", "avurudu"], "description": "Welcome 2027 with a Happy New Year topper. " * 20}
+    fake = Fake(Draft(answer="x"))
+    Synthesiser(chat_json_fn=fake).run(state([h]))
+    product = json.loads(fake.messages[-1]["content"])["products"][0]
+    assert product["occasions"] == ["christmas", "avurudu"]
+    assert product["description"].startswith("Welcome 2027") and len(product["description"]) <= 200
+
+
+def test_writer_prompt_asks_for_occasion_fit_and_no_blanket_safety_claims():
+    from concierge.llm.prompts import SYNTHESISER_SYSTEM
+    text = SYNTHESISER_SYSTEM.text
+    assert "fit the occasion" in text and "fewer" in text
+    assert "never say a product is safe" in text.lower()
+
+
+def test_writer_prompts_leave_product_links_to_the_product_cards():
+    # speed: every "[View here](https://...)" is ~25 output tokens; the app shows each product's link on its card
+    from concierge.llm.prompts import REFLECTION_REVISE, SYNTHESISER_SYSTEM
+    for p in (SYNTHESISER_SYSTEM, REFLECTION_REVISE):
+        assert "do not write product links" in p.text.lower()

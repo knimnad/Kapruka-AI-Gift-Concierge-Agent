@@ -26,10 +26,37 @@ class Fake:
         return RouteDecision.model_validate(self.out)
 
 
-def run(out, turns=None, profile=None):
+def run(out, turns=None, profile=None, message="msg"):
     fake = Fake(out)
-    r = Router(chat_json_fn=fake).run("msg", RecallResult(), profile, turns or [], NOW)
+    r = Router(chat_json_fn=fake).run(message, RecallResult(), profile, turns or [], NOW)
     return r, fake
+
+
+SISTER = UserProfile.model_validate({"recipients": {"sister": {
+    "relation": "sister", "occasions": {"important_dates": [{"occasion": "birthday", "date": "02-03"}]}}}})
+
+
+def test_a_date_the_message_never_gave_is_dropped():
+    # eval S06 / S09: "Flowers for my sister's birthday" came back with today's date, so nothing could arrive
+    r, _ = run({"intents": ["catalog_search"], "confidence": 0.9, "params": {"delivery_date": "2026-12-09"}},
+               message="Flowers for my colleague")
+    assert r.params.delivery_date is None
+    r, _ = run({"intents": ["catalog_search"], "confidence": 0.9, "params": {"delivery_date": "2026-12-09"}},
+               message="Flowers for my colleague today please")
+    assert str(r.params.delivery_date) == "2026-12-09"
+    r, _ = run({"intents": ["catalog_search"], "confidence": 0.9, "params": {"delivery_date": "2026-12-13"}},
+               message="A cake for my wife this Sunday")
+    assert str(r.params.delivery_date) == "2026-12-13"
+
+
+def test_the_occasion_date_in_memory_is_the_default_delivery_date():
+    out = {"intents": ["catalog_search"], "confidence": 0.9,
+           "params": {"recipient": "sister", "occasion": "birthday", "delivery_date": "2026-12-09"}}
+    r, _ = run(out, profile=SISTER, message="Flowers for my sister's birthday")
+    assert str(r.params.delivery_date) == "2027-02-03"  # the next birthday, not today
+    r, _ = run({**out, "params": {**out["params"], "delivery_date": "2026-12-11"}}, profile=SISTER,
+               message="Flowers for my sister's birthday on Friday")
+    assert str(r.params.delivery_date) == "2026-12-11"  # a day the customer said wins
 
 
 def test_clean_search_text():
@@ -49,7 +76,8 @@ def test_negative_words_cleaned_and_allergen_added():
 def test_past_date_dropped_future_kept():
     r, _ = run({"intents": ["logistics_check"], "confidence": 0.9, "params": {"delivery_date": "2026-12-01"}})
     assert r.params.delivery_date is None
-    r, _ = run({"intents": ["logistics_check"], "confidence": 0.9, "params": {"delivery_date": "2026-12-13"}})
+    r, _ = run({"intents": ["logistics_check"], "confidence": 0.9, "params": {"delivery_date": "2026-12-13"}},
+               message="can it reach Kandy by Sunday?")
     assert str(r.params.delivery_date) == "2026-12-13"
 
 
@@ -97,3 +125,10 @@ def test_clean_search_text_two_word_allergens_and_fillers():
         cleaned, removed = clean_search_text(text)
         assert removed == [allergen], (text, removed)
         assert not set(cleaned.split()) & {"nuts", "nut", "peanuts", "tree", "sea", "food"}, (text, cleaned)
+
+
+def test_router_prompt_maps_a_death_to_sympathy_and_never_invents_a_date():
+    from concierge.llm.prompts import ROUTER_SYSTEM
+    text = ROUTER_SYSTEM.text
+    assert "passed away" in text and "sympathy" in text  # eval S10: the occasion was missed, romantic roses came back
+    assert "null when the message gives no day or date" in text  # eval S06 / S09

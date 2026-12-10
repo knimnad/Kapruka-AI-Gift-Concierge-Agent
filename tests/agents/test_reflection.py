@@ -85,6 +85,21 @@ def test_critic_inputs_hold_products_and_memory_not_keys(monkeypatch):
     assert "sk-test-secret-123" not in json.dumps(fake.calls[0]["messages"])
 
 
+def test_critic_sees_the_per_product_delivery_results_when_nothing_is_recommended():
+    # eval S09: every flower failed delivery, the honest "nothing can arrive by then" answer had no products, and the
+    # critic called it ungrounded because it saw no delivery result at all
+    from concierge.agents.types import DeliveryResult, LogisticsResult
+    st = state()
+    late = DeliveryResult(district="Kurunegala", feasible=False, earliest_date=None,
+                          reason="the earliest delivery to Kurunegala is 2026-12-13, after 2026-12-10")
+    st.logistics = LogisticsResult(per_product={"nut": late, "safe": late})
+    fake = Fake(CriticVerdict(passed=True))
+    Critic(chat_json_fn=fake).run(st, Draft(answer="Nothing can arrive by then.", product_ids=[]))
+    checks = user_json(fake)["delivery_checks"]
+    assert {c["product"] for c in checks} == {"Crunchy Almond Gateau", "Simple Joy Chocolate Cake"}
+    assert all(c["feasible"] is False and "2026-12-13" in c["reason"] for c in checks)
+
+
 def test_critic_llm_error_passes_with_error():
     out = Critic(chat_json_fn=Fake(LLMError("down"))).run(state(), Draft(answer="x"))
     assert out.passed and out.error and "down" in out.error
@@ -406,3 +421,17 @@ def test_outcome_keeps_the_last_preference_score():
     r2.settings = r2.settings.model_copy(update={"reflection": r2.settings.reflection.model_copy(
         update={"critic_enabled": False})})
     assert r2.run(state(), SAFE_DRAFT).preference_score is None
+
+
+def test_critic_prompt_keeps_its_output_short_and_reads_every_delivery_check():
+    from concierge.llm.prompts import REFLECTION_CRITIC
+    text = REFLECTION_CRITIC.text
+    # speed: suggestions were ~1,000 output tokens per call and no code reads them
+    assert "suggestions: [] when the draft passes" in text and "at most 2" in text
+    assert "delivery_checks" in text  # eval S09: "nothing can arrive in time" must be checkable with no products
+
+
+def test_revise_prompt_prefers_fewer_products_to_a_poor_fit():
+    # eval S10: each revise filled the list back to 3 with another romantic bouquet, so every round failed
+    from concierge.llm.prompts import REFLECTION_REVISE
+    assert "never fill the list" in REFLECTION_REVISE.text.lower()

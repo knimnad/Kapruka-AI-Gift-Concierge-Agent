@@ -238,6 +238,46 @@ def test_reflector_draft_is_the_answer(tmp_path):
 FAQ_ONLY = {"intents": ["faq"], "confidence": 0.95, "params": {"search_text": "cash on delivery"}}
 
 
+class CachedFaq(FakeFaq):
+    def run(self, state, *, allow_cag=True, allow_web=True):
+        self.calls.append((allow_cag, allow_web))
+        return FaqResult(cached_answer="You can return items within 7 days. Source: https://www.kapruka.com/shop/faq",
+                         sources=["https://www.kapruka.com/shop/faq"], cag_hit=True)
+
+
+class CountingSynth(FakeSynth):
+    def __init__(self):
+        self.calls = 0
+
+    def run(self, state):
+        self.calls += 1
+        return super().run(state)
+
+
+def test_a_cache_hit_on_a_faq_only_turn_answers_with_no_llm(tmp_path):
+    # CLAUDE.md §6: a CAG hit returns the cached answer immediately (no LLM): no Synthesise, no Reflect
+    refl, synth = FakeReflector(), CountingSynth()
+    orch, parts = make(tmp_path, FAQ_ONLY, reflector=refl)
+    orch.faq, orch.synthesiser = CachedFaq(), synth
+    r = orch.run_turn("u1", "s1", "what's your return policy?", now=NOW)
+    assert r.answer.startswith("You can return items within 7 days")
+    assert synth.calls == 0 and refl.calls == []
+    steps = [e.step for e in r.events]
+    assert "cache_hit" in steps and "synthesise" not in steps and "reflect" not in steps
+    assert orch.faq.saved == 0  # it is in the cache already
+    assert r.metrics["cag_hit"] == 1.0 and "reflection_pass" not in r.metrics  # no Reflect ran this turn
+    orch.close()
+
+
+def test_a_cache_hit_in_a_mixed_turn_still_goes_through_synthesise_and_reflect(tmp_path):
+    refl, synth = FakeReflector(), CountingSynth()
+    orch, _ = make(tmp_path, {"intents": ["catalog_search", "faq"], "confidence": 0.9}, reflector=refl)
+    orch.faq, orch.synthesiser = CachedFaq(), synth
+    orch.run_turn("u1", "s1", "a cake for my wife, and what's your return policy?", now=NOW)
+    assert synth.calls == 1 and len(refl.calls) == 1
+    orch.close()
+
+
 def test_cag_not_saved_when_reflect_fails(tmp_path):
     failed = FakeReflector(ReflectOutcome(draft=Draft(answer="Sorry, please check the help pages.",
                                                       asked_question=True, from_fallback=True),

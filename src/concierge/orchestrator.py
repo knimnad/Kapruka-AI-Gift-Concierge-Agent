@@ -164,19 +164,17 @@ class Orchestrator:
         both_free = route.confidence < self.settings.router.min_confidence and intents == {"faq", "catalog_search"}
         self._dispatch(state, intents, both_free, steps)
 
-        draft = self._call(steps, "synthesise", lambda: self.synthesiser.run(state),
-                           lambda e: self.synthesiser.enforce_rules(self.synthesiser.fallback(state), state),
-                           lambda d: f"{len(d.product_ids)} product(s)")
-        t0 = time.perf_counter()
-        try:
-            outcome = self.reflector.run(state, draft, emit=steps.add, research=self._research)
-        except Exception as exc:  # an unchecked draft never reaches the user: an honest answer with no products
-            logger.error("reflect failed: {}", exc)
-            steps.add("reflect", "error", "the answer check failed: safe answer sent", t0)
-            outcome = ReflectOutcome(draft=safe_fallback(state, [], [], 0), passed=False, iterations=0)
+        cached = state.faq.cached_answer if state.faq and state.faq.cag_hit and route.intents == ["faq"] else None
+        if cached and not both_free:
+            # CLAUDE.md §6: a CAG hit returns the cached answer immediately, no LLM. It passed Reflect when it was
+            # saved, and the cache only holds answers with no personal data, products, prices or stock.
+            steps.add("cache_hit", "ok", "answer from the FAQ cache (no LLM call)", time.perf_counter())
+            outcome = ReflectOutcome(draft=Draft(answer=cached), passed=True, iterations=0)
+        else:
+            outcome = self._draft_and_reflect(state, steps)
         draft = outcome.draft
 
-        if state.faq is not None and route.intents == ["faq"] and outcome.passed and not both_free:
+        if state.faq is not None and route.intents == ["faq"] and outcome.passed and not both_free and not cached:
             try:
                 self.faq.save_to_cag(state, draft, state.faq)
             except Exception as exc:
@@ -192,7 +190,7 @@ class Orchestrator:
             logger.error("save_memory failed: {}", exc)
             steps.add("save_memory", "error", "could not save the turn", t0)
 
-        metrics = self._metrics(state, outcome)
+        metrics = self._metrics(state, outcome, reflected=not cached)
         events = list(steps.events)  # the answer's events; Distill reports later through on_event only
         if self.settings.orchestrator.distill_in_background:
             self._pending[session_id] = tracing.submit_in_context(self._bg, self._distill, user_id, message, draft.answer, shown,
@@ -201,6 +199,18 @@ class Orchestrator:
             self._distill(user_id, message, draft.answer, shown, list(route.intents), recipients, steps)
         return TurnResult(answer=draft.answer, products=shown, route=route, constraints=constraints,
                           events=events, metrics=metrics)
+
+    def _draft_and_reflect(self, state: AgentState, steps: _Steps) -> ReflectOutcome:
+        draft = self._call(steps, "synthesise", lambda: self.synthesiser.run(state),
+                           lambda e: self.synthesiser.enforce_rules(self.synthesiser.fallback(state), state),
+                           lambda d: f"{len(d.product_ids)} product(s)")
+        t0 = time.perf_counter()
+        try:
+            return self.reflector.run(state, draft, emit=steps.add, research=self._research)
+        except Exception as exc:  # an unchecked draft never reaches the user: an honest answer with no products
+            logger.error("reflect failed: {}", exc)
+            steps.add("reflect", "error", "the answer check failed: safe answer sent", t0)
+            return ReflectOutcome(draft=safe_fallback(state, [], [], 0), passed=False, iterations=0)
 
     @tracing.observe(name="dispatch")
     def _dispatch(self, state: AgentState, intents: set[str], both_free: bool, steps: _Steps) -> None:
@@ -270,7 +280,7 @@ class Orchestrator:
         return hits
 
     @staticmethod
-    def _metrics(state: AgentState, outcome: ReflectOutcome) -> dict[str, float]:
+    def _metrics(state: AgentState, outcome: ReflectOutcome, reflected: bool = True) -> dict[str, float]:
         """This turn's scores: the ones sent here go to LangFuse; Reflect already sent its own (same values)."""
         sent: dict[str, float] = {"router_confidence": state.route.confidence if state.route else 0.0}
         if state.faq is not None:
@@ -284,6 +294,8 @@ class Orchestrator:
         if state.catalog is not None and state.catalog.hits_before_crag is not None:
             metrics |= {"catalog_hits_before_crag": float(state.catalog.hits_before_crag),
                         "catalog_hits_after_crag": float(len(state.catalog.hits))}
+        if not reflected:  # a cache hit: no Reflect ran this turn, so there is nothing to count
+            return metrics
         metrics |= {"reflection_pass": float(outcome.passed), "reflection_iterations": float(outcome.iterations),
                     "violations_caught_by_critic": float(outcome.by_critic),
                     "violations_caught_by_safety_check": float(outcome.by_safety_check),

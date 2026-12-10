@@ -101,15 +101,25 @@ def _name_keys(names: dict[str, str]) -> dict[str, list[str]]:
         words = _core_name(n).split()
         return " ".join(words[:PREFIX_WORDS]) if len(words) > PREFIX_WORDS else ""
     starts = [prefix(n) for n in names.values()]
+    joined = "\n".join(names.values())
     out: dict[str, list[str]] = {}
     for pid, name in names.items():
         keys = [name, _core_name(name)]
         if (pre := prefix(name)) and starts.count(pre) == 1:
             keys.append(pre)
-        # the full name counts alone; a shortened key needs two words, so "cake" never matches
+        # the full name counts alone; a shortened key needs two words, so "cake" never matches, and must not sit
+        # inside another product's name ("cadbury dairy milk" for a pack is also the start of the bar)
         out[pid] = [k for k in dict.fromkeys(keys)
-                    if len(k) >= MIN_NAME_CHARS and (k == name or len(k.split()) >= 2)]
+                    if len(k) >= MIN_NAME_CHARS and (k == name or (len(k.split()) >= 2
+                                                                    and not _elsewhere(k, pid, names, joined)))]
     return out
+
+
+def _elsewhere(key: str, pid: str, names: dict[str, str], joined: str) -> bool:
+    """Is `key` a whole phrase inside another product's name? A plain substring count first: fast on a catalog."""
+    if joined.count(key) <= names[pid].count(key):
+        return False
+    return any(key in n and in_text(key, n) for p, n in names.items() if p != pid)
 
 
 def recommended_ids(state: AgentState, draft: Draft) -> list[str]:

@@ -58,3 +58,56 @@ def test_eval_orchestrator_never_uses_the_real_profile_file(tmp_path):
         assert set(orch.store.load()) == set(seeds)
     finally:
         orch.close()
+
+
+def test_rescore_reads_the_run_details_from_the_rows_file(tmp_path, monkeypatch):
+    rows_file = tmp_path / "run.jsonl"
+    rows = run_eval.run([sc(1)], ["agent"], rows_file, agent_fn=lambda s, r: turn(),
+                        judge_fn=lambda s, a: SoftVerdict(), catalog={}, run_id="t")
+    run_eval.append_meta(rows_file, {"run_id": "t", "total_cost_usd": 0.01})
+    monkeypatch.setattr(run_eval, "METRICS_PATH", tmp_path / "metrics.json")
+    monkeypatch.setattr(run_eval, "FIGURES_DIR", tmp_path / "figures")
+    monkeypatch.setattr(run_eval, "PROJECT_ROOT", tmp_path)
+    m = run_eval.rescore(rows_file)
+    assert m["run"]["run_id"] == "t" and m["run"]["total_cost_usd"] == 0.01 and m["run"]["rescored"] is True
+    assert m["per_system"]["agent"]["turns"] == len(rows) == 1
+
+
+def test_rescore_saves_the_new_judgement_back_to_the_rows_file(tmp_path, monkeypatch):
+    rows_file = tmp_path / "run.jsonl"
+    run_eval.run([sc(1)], ["agent"], rows_file, agent_fn=lambda s, r: turn(),
+                 judge_fn=lambda s, a: SoftVerdict(), catalog={}, run_id="t")
+    run_eval.append_meta(rows_file, {"run_id": "t", "total_cost_usd": 0.01})
+    old, _ = run_eval.read_rows(rows_file)
+    stale = [{**old[0], "issues": [{"kind": "invented_price", "detail": "from an older judge"}]}]
+    rows_file.write_text(json.dumps(stale[0]) + "\n", encoding="utf-8")
+    run_eval.append_meta(rows_file, {"run_id": "t", "total_cost_usd": 0.01})
+    monkeypatch.setattr(run_eval, "METRICS_PATH", tmp_path / "metrics.json")
+    monkeypatch.setattr(run_eval, "FIGURES_DIR", tmp_path / "figures")
+    monkeypatch.setattr(run_eval, "PROJECT_ROOT", tmp_path)
+    run_eval.rescore(rows_file)
+    saved, meta = run_eval.read_rows(rows_file)
+    assert saved[0]["issues"] == old[0]["issues"]  # the stale issue is gone from the file, not only from metrics
+    assert meta["run_id"] == "t" and meta["total_cost_usd"] == 0.01
+
+
+def test_reset_eval_cag_leaves_it_empty():
+    from qdrant_client import QdrantClient, models
+    from concierge.memory.vector_store import CAG
+    c = QdrantClient(location=":memory:")
+    vec = {"text": models.VectorParams(size=3, distance=models.Distance.COSINE)}
+    c.create_collection(CAG, vectors_config=vec)
+    c.create_collection(run_eval.EVAL_CAG, vectors_config=vec)
+    c.upsert(run_eval.EVAL_CAG, points=[models.PointStruct(id=1, vector={"text": [1.0, 0.0, 0.0]}, payload={})])
+
+    real_delete = c.delete_collection
+    c.delete_collection = lambda name: real_delete(name) and False or True  # deletes, as local mode reports
+    original = c.create_collection
+
+    def create_keeping_old_points(name, vectors_config):  # local mode on Windows brings the old points back
+        original(name, vectors_config=vectors_config)
+        c.upsert(name, points=[models.PointStruct(id=1, vector={"text": [1.0, 0.0, 0.0]}, payload={})])
+    c.create_collection = create_keeping_old_points
+
+    run_eval.reset_eval_cag(client=c)
+    assert c.count(run_eval.EVAL_CAG).count == 0 and c.count(CAG).count == 0

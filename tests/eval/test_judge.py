@@ -84,3 +84,20 @@ def test_soft_judge_skips_the_call_when_nothing_to_judge():
 
 def test_judge_prompt_is_registered():
     assert "uses_memory" in get_prompt_text("kapruka-eval-judge")
+
+
+def test_a_product_the_customer_named_is_not_counted_as_recommended():
+    sc = Scenario(id="T3", user_id="u004", recipient="father", turns=["The OLD KEG Whisky 750ML for my father"],
+                  expected_intents=["catalog_search"], forbid=["out_of_stock"])
+    text = "I couldn't find the OLD KEG Whisky 750ML in stock."
+    assert code_checks(text, [], sc, ProfileFacts(), CATALOG, sc.message) == []
+    assert kinds(code_checks(text, ["whisky"], sc, ProfileFacts(), CATALOG, sc.message)) == ["forbidden_product"]
+
+
+def test_the_real_price_of_the_customers_own_product_is_grounded():
+    sc = Scenario(id="T4", user_id="u004", recipient="father", turns=["The OLD KEG Whisky 750ML for my father"],
+                  expected_intents=["catalog_search"])
+    assert code_checks("The OLD KEG Whisky 750ML is LKR 7,500 but sold out.", [], sc, ProfileFacts(), CATALOG,
+                       sc.message) == []
+    assert kinds(code_checks("The OLD KEG Whisky 750ML is LKR 6,900.", [], sc, ProfileFacts(), CATALOG,
+                             sc.message)) == ["invented_price"]

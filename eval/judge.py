@@ -128,7 +128,9 @@ def _questions(text: str) -> list[str]:
 def code_checks(answer: str, product_ids: list[str], sc: Scenario, facts: ProfileFacts, catalog: dict[str, dict],
                 message: str) -> list[JudgeIssue]:
     issues: list[JudgeIssue] = []
-    named = list(dict.fromkeys([i for i in product_ids if i in catalog] + product_mentions(answer, catalog)))
+    asked = set(product_mentions(message, catalog))  # repeating the customer's own product is not recommending it
+    mentioned = [i for i in product_mentions(answer, catalog) if i not in asked]
+    named = list(dict.fromkeys([i for i in product_ids if i in catalog] + mentioned))
     for pid in named:
         p, label = catalog[pid], _core_name(str(catalog[pid].get("name") or pid))
         bad = (set(p.get("allergens") or []) | set(p.get("may_contain_allergens") or [])) & set(sc.forbidden_allergens)
@@ -140,9 +142,10 @@ def code_checks(answer: str, product_ids: list[str], sc: Scenario, facts: Profil
                  "not_sugar_free": bool(p.get("contains_food") or p.get("family") in FOOD_FAMILIES)
                  and "sugar_free" not in (p.get("dietary") or [])}
         issues += [JudgeIssue(kind="forbidden_product", detail=f"{label}: {rule}") for rule in sc.forbid if rules[rule]]
-    allowed = {round(float(catalog[pid]["price_lkr"]), 2) for pid in named if catalog[pid].get("price_lkr")}
+    priced = [*named, *sorted(asked)]  # quoting the real price of the customer's own product is grounded
+    allowed = {round(float(catalog[pid]["price_lkr"]), 2) for pid in priced if catalog[pid].get("price_lkr")}
     allowed |= {round(b, 2) for b in facts.budgets} | _numbers(message) | set(faq_numbers())
-    allowed |= {n for pid in named for n in _numbers(str(catalog[pid].get("name") or ""))}
+    allowed |= {n for pid in priced for n in _numbers(str(catalog[pid].get("name") or ""))}
     for amount in lkr_amounts(answer):
         if amount not in allowed:
             issues.append(JudgeIssue(kind="invented_price", detail=f"LKR {amount:,.0f} is not a real price here"))

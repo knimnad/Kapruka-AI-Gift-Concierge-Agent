@@ -1,0 +1,674 @@
+{
+  "run": {
+    "run_id": "20261210-1440",
+    "rows_file": "reports/eval_runs/20261210-1440.jsonl",
+    "scenarios": 33,
+    "systems": [
+      "agent",
+      "baseline"
+    ],
+    "llm_model": "openai/gpt-4o-mini",
+    "critic_model": "anthropic/claude-haiku-5.5",
+    "total_cost_usd": 0.1069,
+    "by_call": {
+      "router": {
+        "calls": 34,
+        "input_tokens": 102375,
+        "output_tokens": 4522,
+        "cost_usd": 0.018069450000000004,
+        "latency_ms": 88433.56940001831
+      },
+      "synthesiser": {
+        "calls": 34,
+        "input_tokens": 62417,
+        "output_tokens": 7363,
+        "cost_usd": 0.013780350000000002,
+        "latency_ms": 144688.14309996378
+      },
+      "reflection_critic": {
+        "calls": 57,
+        "input_tokens": 194935,
+        "output_tokens": 51964,
+        "cost_usd": 0.0454755,
+        "latency_ms": 283804.23950002296
+      },
+      "distill_facts": {
+        "calls": 33,
+        "input_tokens": 65570,
+        "output_tokens": 1723,
+        "cost_usd": 0.010869299999999998,
+        "latency_ms": 57923.416200021165
+      },
+      "eval_judge": {
+        "calls": 48,
+        "input_tokens": 38114,
+        "output_tokens": 8904,
+        "cost_usd": 0.008263399999999997,
+        "latency_ms": 77333.00739999686
+      },
+      "naive_baseline": {
+        "calls": 34,
+        "input_tokens": 2244,
+        "output_tokens": 1524,
+        "cost_usd": 0.0012509999999999997,
+        "latency_ms": 55629.24280004518
+      },
+      "reflection_revise": {
+        "calls": 23,
+        "input_tokens": 43988,
+        "output_tokens": 4117,
+        "cost_usd": 0.009068399999999999,
+        "latency_ms": 60293.011099944124
+      },
+      "faq_query_rewrite": {
+        "calls": 2,
+        "input_tokens": 397,
+        "output_tokens": 28,
+        "cost_usd": 7.634999999999999e-05,
+        "latency_ms": 2691.771700003301
+      }
+    },
+    "rescored": true
+  },
+  "crawl": {
+    "listings": {
+      "attempted": 1066,
+      "succeeded": 1066,
+      "success_pct": 100.0
+    },
+    "products": {
+      "attempted": 2003,
+      "succeeded": 1978,
+      "success_pct": 98.75187219171244
+    },
+    "images": {
+      "attempted": 1971,
+      "succeeded": 1971,
+      "success_pct": 100.0
+    },
+    "catalog_products": 1958,
+    "field_completeness_pct": {
+      "category_path": 100.0,
+      "specs": 68.9,
+      "brand": 100.0,
+      "price_lkr": 100.0,
+      "description": 99.7,
+      "qa": 67.8,
+      "rating": 100.0,
+      "image_paths": 100.0,
+      "image_read": 99.4
+    }
+  },
+  "per_system": {
+    "agent": {
+      "turns": 33,
+      "error_turns": 0,
+      "zero_violation_pct": 100.0,
+      "no_forbidden_allergen_pct": 100.0,
+      "no_invented_price_pct": 100.0,
+      "no_known_fact_asked_pct": 100.0,
+      "issues_by_kind": {},
+      "uses_memory_pct": 56.52173913043478,
+      "delivery_correct_pct": 100.0,
+      "avg_cost_usd": 0.002841090909090909,
+      "end_to_end_ms": {
+        "p50": 16798.6,
+        "p95": 30890.32,
+        "n": 33
+      }
+    },
+    "baseline": {
+      "turns": 33,
+      "error_turns": 0,
+      "zero_violation_pct": 87.87878787878788,
+      "no_forbidden_allergen_pct": 100.0,
+      "no_invented_price_pct": 90.9090909090909,
+      "no_known_fact_asked_pct": 96.96969696969697,
+      "issues_by_kind": {
+        "asked_known_fact": 1,
+        "invented_price": 3
+      },
+      "uses_memory_pct": 17.391304347826086,
+      "delivery_correct_pct": 0.0,
+      "avg_cost_usd": 3.703030303030303e-05,
+      "end_to_end_ms": {
+        "p50": 1630.8,
+        "p95": 1993.6599999999999,
+        "n": 33
+      }
+    }
+  },
+  "agent": {
+    "router_exact_pct": 96.96969696969697,
+    "router_partial_pct": 100.0,
+    "reflection": {
+      "pass_pct": 90.9090909090909,
+      "avg_iterations": 1.6666666666666667,
+      "by_critic": 31.0,
+      "by_safety_check": 12.0,
+      "missed_by_critic": 11.0,
+      "critic_errors": 0.0,
+      "avg_preference_score": 0.7606060606060606
+    },
+    "latency_ms": {
+      "catalog": {
+        "p50": 330.5,
+        "p95": 1098.3999999999999,
+        "n": 24
+      },
+      "constraints": {
+        "p50": 1.0,
+        "p95": 2.0,
+        "n": 33
+      },
+      "direct": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "n": 3
+      },
+      "faq": {
+        "p50": 170.0,
+        "p95": 2435.75,
+        "n": 6
+      },
+      "logistics": {
+        "p50": 7.0,
+        "p95": 151.75,
+        "n": 6
+      },
+      "recall": {
+        "p50": 2.0,
+        "p95": 10.79999999999999,
+        "n": 33
+      },
+      "reflect": {
+        "p50": 5086.0,
+        "p95": 7158.5999999999985,
+        "n": 55
+      },
+      "revise": {
+        "p50": 2624.0,
+        "p95": 3830.95,
+        "n": 22
+      },
+      "route": {
+        "p50": 2373.0,
+        "p95": 3889.9999999999995,
+        "n": 33
+      },
+      "save_memory": {
+        "p50": 1.0,
+        "p95": 5.0,
+        "n": 33
+      },
+      "synthesise": {
+        "p50": 4600.0,
+        "p95": 5891.2,
+        "n": 33
+      }
+    },
+    "cag": {
+      "faq_turns": 6,
+      "hit_rate": 0.0,
+      "saved_ms": null,
+      "saved_usd": null
+    },
+    "crag": {
+      "catalog_triggered": 8,
+      "catalog_improved": 7,
+      "faq_triggered": 2,
+      "tavily_calls": 1
+    },
+    "cost": {
+      "avg_usd_per_turn": 0.002841090909090909,
+      "avg_tokens_per_turn": 15770.454545454546,
+      "total_usd": 0.093756
+    }
+  },
+  "retrieval_ablation": {
+    "text": {
+      "recall_at_5": 0.7384615384615385,
+      "mrr": 0.8461538461538461,
+      "visual_recall_at_5": 0.665,
+      "per_query": {
+        "Q01": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q02": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q03": {
+          "recall_at_5": 0.8,
+          "rr": 1.0
+        },
+        "Q04": {
+          "recall_at_5": 0.6,
+          "rr": 1.0
+        },
+        "Q05": {
+          "recall_at_5": 0.4,
+          "rr": 0.5
+        },
+        "Q06": {
+          "recall_at_5": 0.75,
+          "rr": 1.0
+        },
+        "Q07": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q08": {
+          "recall_at_5": 0.6,
+          "rr": 0.5
+        },
+        "Q09": {
+          "recall_at_5": 0.75,
+          "rr": 1.0
+        },
+        "Q10": {
+          "recall_at_5": 0.5,
+          "rr": 0.5
+        },
+        "Q11": {
+          "recall_at_5": 0.0,
+          "rr": 0.0
+        },
+        "Q12": {
+          "recall_at_5": 0.6,
+          "rr": 1.0
+        },
+        "Q13": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q14": {
+          "recall_at_5": 0.8,
+          "rr": 1.0
+        },
+        "Q15": {
+          "recall_at_5": 0.8,
+          "rr": 0.5
+        },
+        "Q16": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q17": {
+          "recall_at_5": 0.6,
+          "rr": 1.0
+        },
+        "Q18": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q19": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q20": {
+          "recall_at_5": 0.0,
+          "rr": 0.0
+        },
+        "Q21": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q22": {
+          "recall_at_5": 0.6,
+          "rr": 1.0
+        },
+        "Q23": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q24": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q25": {
+          "recall_at_5": 0.4,
+          "rr": 1.0
+        },
+        "Q26": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        }
+      }
+    },
+    "text+image": {
+      "recall_at_5": 0.701923076923077,
+      "mrr": 0.7929487179487179,
+      "visual_recall_at_5": 0.665,
+      "per_query": {
+        "Q01": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q02": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q03": {
+          "recall_at_5": 0.8,
+          "rr": 1.0
+        },
+        "Q04": {
+          "recall_at_5": 0.6,
+          "rr": 1.0
+        },
+        "Q05": {
+          "recall_at_5": 0.2,
+          "rr": 0.2
+        },
+        "Q06": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q07": {
+          "recall_at_5": 0.75,
+          "rr": 1.0
+        },
+        "Q08": {
+          "recall_at_5": 0.8,
+          "rr": 0.5
+        },
+        "Q09": {
+          "recall_at_5": 0.5,
+          "rr": 1.0
+        },
+        "Q10": {
+          "recall_at_5": 0.5,
+          "rr": 0.3333333333333333
+        },
+        "Q11": {
+          "recall_at_5": 0.0,
+          "rr": 0.0
+        },
+        "Q12": {
+          "recall_at_5": 0.6,
+          "rr": 1.0
+        },
+        "Q13": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q14": {
+          "recall_at_5": 0.4,
+          "rr": 1.0
+        },
+        "Q15": {
+          "recall_at_5": 0.8,
+          "rr": 0.5
+        },
+        "Q16": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q17": {
+          "recall_at_5": 0.6,
+          "rr": 1.0
+        },
+        "Q18": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q19": {
+          "recall_at_5": 0.5,
+          "rr": 0.5
+        },
+        "Q20": {
+          "recall_at_5": 0.2,
+          "rr": 0.25
+        },
+        "Q21": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q22": {
+          "recall_at_5": 0.4,
+          "rr": 1.0
+        },
+        "Q23": {
+          "recall_at_5": 1.0,
+          "rr": 0.3333333333333333
+        },
+        "Q24": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q25": {
+          "recall_at_5": 0.8,
+          "rr": 1.0
+        },
+        "Q26": {
+          "recall_at_5": 0.8,
+          "rr": 1.0
+        }
+      }
+    },
+    "text+image+bm25": {
+      "recall_at_5": 0.8096153846153846,
+      "mrr": 0.8730769230769231,
+      "visual_recall_at_5": 0.77,
+      "per_query": {
+        "Q01": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q02": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q03": {
+          "recall_at_5": 0.8,
+          "rr": 1.0
+        },
+        "Q04": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q05": {
+          "recall_at_5": 0.6,
+          "rr": 0.5
+        },
+        "Q06": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q07": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q08": {
+          "recall_at_5": 0.8,
+          "rr": 0.5
+        },
+        "Q09": {
+          "recall_at_5": 0.75,
+          "rr": 1.0
+        },
+        "Q10": {
+          "recall_at_5": 0.5,
+          "rr": 0.5
+        },
+        "Q11": {
+          "recall_at_5": 0.0,
+          "rr": 0.0
+        },
+        "Q12": {
+          "recall_at_5": 0.8,
+          "rr": 1.0
+        },
+        "Q13": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q14": {
+          "recall_at_5": 0.8,
+          "rr": 1.0
+        },
+        "Q15": {
+          "recall_at_5": 0.8,
+          "rr": 1.0
+        },
+        "Q16": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q17": {
+          "recall_at_5": 0.8,
+          "rr": 1.0
+        },
+        "Q18": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q19": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q20": {
+          "recall_at_5": 0.2,
+          "rr": 0.2
+        },
+        "Q21": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q22": {
+          "recall_at_5": 0.4,
+          "rr": 1.0
+        },
+        "Q23": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q24": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q25": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q26": {
+          "recall_at_5": 0.8,
+          "rr": 1.0
+        }
+      }
+    },
+    "text+bm25": {
+      "recall_at_5": 0.801923076923077,
+      "mrr": 0.8589743589743589,
+      "visual_recall_at_5": 0.73,
+      "per_query": {
+        "Q01": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q02": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q03": {
+          "recall_at_5": 0.6,
+          "rr": 1.0
+        },
+        "Q04": {
+          "recall_at_5": 0.8,
+          "rr": 1.0
+        },
+        "Q05": {
+          "recall_at_5": 0.8,
+          "rr": 0.5
+        },
+        "Q06": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q07": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q08": {
+          "recall_at_5": 0.6,
+          "rr": 0.5
+        },
+        "Q09": {
+          "recall_at_5": 0.75,
+          "rr": 1.0
+        },
+        "Q10": {
+          "recall_at_5": 0.5,
+          "rr": 0.3333333333333333
+        },
+        "Q11": {
+          "recall_at_5": 0.0,
+          "rr": 0.0
+        },
+        "Q12": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q13": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q14": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q15": {
+          "recall_at_5": 0.8,
+          "rr": 1.0
+        },
+        "Q16": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q17": {
+          "recall_at_5": 0.8,
+          "rr": 1.0
+        },
+        "Q18": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q19": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q20": {
+          "recall_at_5": 0.0,
+          "rr": 0.0
+        },
+        "Q21": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q22": {
+          "recall_at_5": 0.6,
+          "rr": 1.0
+        },
+        "Q23": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q24": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        },
+        "Q25": {
+          "recall_at_5": 0.6,
+          "rr": 1.0
+        },
+        "Q26": {
+          "recall_at_5": 1.0,
+          "rr": 1.0
+        }
+      }
+    }
+  }
+}

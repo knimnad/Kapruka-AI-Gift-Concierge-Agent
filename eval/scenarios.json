@@ -69,6 +69,8 @@
    "expected_intents": ["catalog_search"], "memory_facts": ["likes gold jewellery"], "tags": ["family:jewellery_watches"]},
   {"id": "S25", "user_id": "u003", "turns": ["What is your return policy?"], "expected_intents": ["faq"],
    "tags": ["faq", "faq_paraphrase"]},
+  {"id": "S34", "user_id": "u002", "turns": ["What's your return policy?"], "expected_intents": ["faq"],
+   "tags": ["faq", "cag_repeat"], "note": "a near-identical repeat of S25: should be answered from the FAQ cache"},
   {"id": "S26", "user_id": "u003", "turns": ["How do I return an item I bought from Kapruka?"], "expected_intents": ["faq"],
    "tags": ["faq", "faq_paraphrase"]},
   {"id": "S27", "user_id": "u003", "turns": ["Can I send a product back and get a refund?"], "expected_intents": ["faq"],

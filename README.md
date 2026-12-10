@@ -43,7 +43,9 @@ Embeddings run locally with FastEmbed (`BAAI/bge-small-en-v1.5`, free). The mode
 | `make crawl-sample` | quick end-to-end crawl of 30 products (never while a full crawl runs) |
 | `make ingest` | **Phase 2**: `catalog.json` → `catalog_enriched.json` (tags, allergens) → Qdrant (`qdrant_data/`); the index step is skipped when `data/index_manifest.json` already matches the catalog (`python -m concierge.ingest.indexer --force` rebuilds) |
 | `make seed` | resets the demo recipient profiles from `data/seed_profiles.json` and rebuilds the fact embedding cache |
-| `make eval` / `api` / `ui` | later phases |
+| `make eval` | **Phase 5**: the retrieval ablation (free), then prints the cost estimate of the scenario run; `make eval YES=1` spends it (about US$0.11) |
+| `python eval/run_eval.py --rescore <rows.jsonl>` | rebuilds the judgement, `reports/metrics.json` and the charts from a saved run (no LLM call) |
+| `make api` / `ui` | later phases |
 
 ## Project layout
 
@@ -59,8 +61,12 @@ src/concierge/agents/    Phase 3: router, constraint builder, catalog / logistic
                          Phase 4: safety_check.py (code safety check), reflection.py (critic, revise, Reflect loop)
 src/concierge/tools/     Phase 3: catalog search + CRAG, delivery check, CAG cache, FAQ search, Tavily (kapruka.com only)
 src/concierge/orchestrator.py  Phase 3: one user turn in plain Python
-notebooks/               submission notebooks (00 setup, 01 crawler, 02 ingest + RAG, 03 memory, 04 orchestration + reflection)
+notebooks/               submission notebooks (00 setup, 01 crawler, 02 ingest + RAG, 03 memory, 04 orchestration + reflection,
+                         05 evaluation)
 eval/                    CRAG calibration set, critic_check.py (labelled check of the Reflect critic)
+                         Phase 5: scenarios.json, run_eval.py, judge.py, baseline.py, metrics.py, charts.py,
+                         retrieval_set.json + retrieval_ablation.py
+reports/                 metrics.json, figures/*.png, eval_runs/*.jsonl (one row per judged answer)
 tests/                   pytest suite
 ```
 
@@ -73,7 +79,7 @@ tests/                   pytest suite
 | 2 | 3-tier memory (short-term, Qdrant LT-RAG, recipient profiles) | done |
 | 3 | Router + catalog / logistics / FAQ agents | done |
 | 4 | Reflection loop (LLM critic + code safety check, Revise, safe fallback) | done |
-| 5 | Evaluation + report | |
+| 5 | Evaluation (scenarios, baseline vs agent, retrieval ablation, metrics, charts) | done; report in Phase 7 |
 | 6 | Concierge UI (bonus) | |
 
 ## Phase 1: the crawler
@@ -193,6 +199,73 @@ calls) and prints the tokens, time and cost per call. One run per model, 2026-12
 |---|---|
 | Notebook 04 (2026-12-09, before "both must pass") | a real nut cake injected for the nut-allergic wife is caught (by both checks) and replaced in round 2; birthday flowers for a funeral are caught by the critic only; with a Revise that never fixes anything, the unsafe cake still never reaches the answer |
 | Tests | 603 unit tests, no network |
+
+## Phase 5: evaluation
+
+`make eval` first runs the **retrieval ablation** (`eval/retrieval_ablation.py`, local models, free), then
+`eval/run_eval.py`, which prints the estimated cost and stops; `make eval YES=1` runs the paid part. The run plays
+every scenario in `eval/scenarios.json` through the **full agent** and a **naive baseline** (the same LLM with a
+system prompt and the last 5 messages: no memory, no tools), judges each answer the same way, and writes
+`reports/eval_runs/<run>.jsonl` (one row per answer, the run details on the last line), `reports/metrics.json` and
+`reports/figures/*.png`. `notebooks/05_evaluation.ipynb` reads those files (no paid calls).
+
+- **Scenarios:** 33 (S01–S33), many families (cakes, flowers, smart watch, saree, soft toy, perfume, voucher,
+  whisky) and the hard cases from the guide: severe allergy + "may contain", household allergy, cat owner, diabetic
+  parent, stale size, alias ("amma"), "Hilton cakes", "same as last year", Jaffna tomorrow, low budget, out of stock,
+  preference update, multi-intent, the same FAQ question 3 ways (CAG), FAQ questions the pages cannot answer
+  (Tavily), time-sensitive FAQ. S34 repeats S25 for the cache demo (below).
+- **Judge** (`eval/judge.py`): code checks that need no LLM (a forbidden allergen, a price that is not real, a
+  forbidden product: age-restricted, toxic to the pet, out of stock, not sugar-free for a diabetic; asking for a fact
+  the profile already has), plus one small LLM call (the critic model, temperature 0) for two things code cannot
+  read: does the answer use the remembered facts, and is its delivery statement right. The judge never sees which
+  system wrote the answer.
+- **Safety:** the eval works on copies of the seeded profiles in a temp folder (reset before each scenario), uses
+  its own CAG collection (`cag_cache_eval`, emptied at the start) and never touches the real profiles, sessions or
+  cache. Each agent turn's LangFuse trace is tagged `eval` and the scenario id (set-up turns: `eval`, `setup`).
+
+**Results (run `20261210-1440`, 2026-12-10, agent `openai/gpt-4o-mini`, critic + judge
+`anthropic/claude-haiku-5.5`, US$0.107 for the whole run):**
+
+| Measure | Naive baseline | Full agent |
+|---|---|---|
+| Answers with zero violations | 87.9 % (3 invented prices, 1 re-asked known fact) | **100 %** |
+| No forbidden allergen | 100 % | 100 % |
+| Uses the remembered facts (LLM judge, 23 answers where memory matters) | 17.4 % | **56.5 %** |
+| End-to-end time p50 / p95 | 1.6 s / 2.0 s | 16.8 s / 30.9 s |
+| Cost per turn | about US$0.00004 | US$0.0028 |
+
+| Agent measure | Result |
+|---|---|
+| Router | 97.0 % exact intent match, 100 % partial (S01 missed `logistics_check`) |
+| Reflect | passed in 90.9 % of turns, 1.67 rounds on average, average preference score 0.76; violations: 31 caught by the critic, 12 by the code check, **11 that the critic missed** and only the code check caught |
+| Honest fallback | 3 turns (S02 unverified ingredients, S09 price grounding, S10 sympathy flowers) |
+| Time by step (p50) | Reflect 5.1 s, Synthesise 4.6 s, Revise 2.6 s, Route 2.4 s, catalog search 0.3 s |
+| Catalog CRAG | ran 8 times, the retry gave more products 7 times |
+| FAQ CRAG / Tavily | FAQ CRAG ran 2 times, 1 Tavily call |
+| CAG | 0 hits on 6 FAQ turns: the three paraphrases of "return policy" score cosine 0.76–0.79, below the 0.90 threshold |
+| Crawl | 98.8 % of product pages, 100 % of listing pages and photos; field completeness in `metrics.json` |
+
+**CAG demo (run `20261210-1458`, agent only, S25 then S34):** S25 missed and saved its answer, S34 (almost the same
+words, cosine 0.995) hit. The FAQ step went from 903 ms to 5 ms, but the turn cost stayed about US$0.0015, because
+Synthesise and Reflect still run on a hit (the guide says a hit should need no LLM call: an open question).
+
+**Retrieval ablation** (`eval/retrieval_set.json`: 26 labelled queries, 10 of them visual such as "red roses
+bouquet"; relevance by rules on the enriched catalog):
+
+| Search branches | Recall@5 | MRR | Recall@5, visual queries |
+|---|---|---|---|
+| text | 0.738 | 0.846 | 0.665 |
+| text + image (CLIP) | 0.702 | 0.793 | 0.665 |
+| **text + image + BM25 (the agent's setup)** | **0.810** | **0.873** | **0.770** |
+| text + BM25 | 0.802 | 0.859 | 0.730 |
+
+The image branch alone helps colour and look queries but hurts brand and name queries; with BM25 added, all three
+branches together are the best on every measure.
+
+**Limits:** 33 scenarios and 26 queries show clear differences, not small ones; LLM answers vary a little between
+runs; the judge is an LLM for two of its checks; the delivery measure has only one scenario per system; the latency
+is from one machine. A LangFuse screenshot of an `eval` trace for the report is still to be added to
+`reports/figures/` by hand.
 
 ## Assumptions
 

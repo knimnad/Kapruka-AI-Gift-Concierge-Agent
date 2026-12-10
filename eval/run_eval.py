@@ -39,6 +39,8 @@ EVAL_CAG = "cag_cache_eval"
 RUNS_DIR = PROJECT_ROOT / "reports" / "eval_runs"
 METRICS_PATH = PROJECT_ROOT / "reports" / "metrics.json"
 FIGURES_DIR = PROJECT_ROOT / "reports" / "figures"
+CRAWL_REPORT = PROJECT_ROOT / "data" / "crawl_report.json"
+META_KEY = "_meta"  # the last line of a rows file: the run's details (models, cost), so a rescore needs nothing else
 # Per judged turn, from the LangFuse medians of 2026-12-10 (critic on claude-haiku-5.5); a set-up turn costs the same.
 EST_USD = {"agent": 0.0019, "baseline": 0.0001, "judge": 0.0006}
 
@@ -47,14 +49,23 @@ TurnFn = Callable[[Scenario, str], dict]
 
 # ---------- isolated agent ----------
 
-def reset_eval_cag() -> None:
-    """Recreate the eval FAQ cache empty, with the real cache's vector config."""
+def reset_eval_cag(client=None) -> None:
+    """Recreate the eval FAQ cache empty, with the real cache's vector config.
+
+    Local Qdrant on Windows can bring a deleted collection's points back when it is created again, so every point is
+    also deleted and the count is checked."""
+    from qdrant_client import models
+
     from concierge.memory.vector_store import CAG, get_qdrant
-    client = get_qdrant()
+    client = client or get_qdrant()
     vectors = client.get_collection(CAG).config.params.vectors
     if client.collection_exists(EVAL_CAG):
         client.delete_collection(EVAL_CAG)
     client.create_collection(EVAL_CAG, vectors_config=vectors)
+    client.delete(EVAL_CAG, points_selector=models.FilterSelector(filter=models.Filter()))
+    left = client.count(EVAL_CAG).count
+    if left:
+        raise RuntimeError(f"the eval FAQ cache still holds {left} entries")
 
 
 def _seed_profiles() -> dict:
@@ -173,7 +184,7 @@ def estimate(scenarios: list[Scenario], systems: list[str]) -> float:
 
 def write_outputs(rows: list[dict], meta: dict) -> dict:
     from eval.charts import make_charts
-    crawl = json.loads((PROJECT_ROOT / "data" / "crawl_report.json").read_text(encoding="utf-8"))
+    crawl = json.loads(CRAWL_REPORT.read_text(encoding="utf-8"))
     previous = json.loads(METRICS_PATH.read_text(encoding="utf-8")) if METRICS_PATH.exists() else None
     metrics = {"run": meta, **summarise(rows, crawl, previous)}
     METRICS_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -182,14 +193,42 @@ def write_outputs(rows: list[dict], meta: dict) -> dict:
     return metrics
 
 
+def append_meta(path: Path, meta: dict) -> None:
+    with path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({META_KEY: meta}, ensure_ascii=False, default=str) + "\n")
+
+
+def save_rows(path: Path, rows: list[dict], meta: dict) -> None:
+    """Rewrite a rows file (rows, then the meta line) through a temp file, so a crash never leaves half a file."""
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    lines = [json.dumps(r, ensure_ascii=False, default=str) for r in rows]
+    if meta:
+        lines.append(json.dumps({META_KEY: meta}, ensure_ascii=False, default=str))
+    tmp.write_text("".join(line + "\n" for line in lines), encoding="utf-8")
+    tmp.replace(path)
+
+
+def read_rows(path: Path) -> tuple[list[dict], dict]:
+    rows, meta = [], {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            obj = json.loads(line)
+            if META_KEY in obj:
+                meta = obj[META_KEY]
+            else:
+                rows.append(obj)
+    return rows, meta
+
+
 def rescore(path: Path) -> dict:
     """Re-run the free code checks on saved rows and rebuild metrics + charts (no LLM call)."""
     by_id = {s.id: s for s in load_scenarios()}
     catalog = load_catalog()
-    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    path = path.resolve()
+    rows, meta = read_rows(path)
     rows = [judge_row(r, by_id[r["scenario_id"]], catalog) if not r.get("error") else r for r in rows]
-    meta = (json.loads(METRICS_PATH.read_text(encoding="utf-8")).get("run") if METRICS_PATH.exists() else None) or {}
-    return write_outputs(rows, {**meta, "rows_file": str(path.relative_to(PROJECT_ROOT)), "rescored": True})
+    save_rows(path, rows, meta)  # the file and metrics.json must tell the same story
+    return write_outputs(rows, {**meta, "rows_file": path.relative_to(PROJECT_ROOT).as_posix(), "rescored": True})
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -227,10 +266,13 @@ def main(argv: list[str] | None = None) -> int:
         finally:
             if orch:
                 orch.close()
+            from concierge.memory.vector_store import close_qdrant
+            close_qdrant()
     spent = usage_tracker.totals()
-    meta = {"run_id": run_id, "rows_file": str(out.relative_to(PROJECT_ROOT)), "scenarios": len(scenarios),
+    meta = {"run_id": run_id, "rows_file": out.relative_to(PROJECT_ROOT).as_posix(), "scenarios": len(scenarios),
             "systems": systems, "llm_model": env.llm_model, "critic_model": env.critic_model or env.llm_model,
             "total_cost_usd": round(spent.get("cost_usd", 0.0), 4), "by_call": usage_tracker.by_name()}
+    append_meta(out, meta)
     write_outputs(rows, meta)
     print(f"done: {len(rows)} rows -> {out}; total cost ${meta['total_cost_usd']:.4f}; metrics -> {METRICS_PATH}")
     return 0

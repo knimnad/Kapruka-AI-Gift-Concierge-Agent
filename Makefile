@@ -53,9 +53,9 @@ ingest:          ## Phase 2: catalog.json -> catalog_enriched.json -> Qdrant (in
 seed:            ## Phase 2: reset demo recipient profiles from data/seed_profiles.json + rebuild fact cache
 	$(PY) scripts/seed_profiles.py
 
-eval:            ## Phase 5
-	@echo Phase 5 evaluation - not built yet
-	@exit 1
+eval:            ## Phase 5: retrieval ablation (free), then the scenario run (paid: add YES=1)
+	$(PY) eval/retrieval_ablation.py
+	$(PY) eval/run_eval.py $(if $(YES),--yes,)
 
 api:             ## Phase 6 (uvicorn)
 	@echo Phase 6 API - not built yet

@@ -74,7 +74,8 @@ def profile_facts(user_id: str, recipient: str | None) -> ProfileFacts:
     sizes = {k: (v.get("value") if isinstance(v, dict) else v) for k, v in (fit.get("sizes") or {}).items() if v}
     for b in (fit.get("budget_lkr") or {}).values():
         budgets += [float(x) for x in (b or {}).values() if isinstance(x, (int, float))]
-    return ProfileFacts(allergies=sorted(set(_values(safety.get("allergies")) + _values(safety.get("household_allergies")))),
+    allergies = set(_values(safety.get("allergies"))) | set(_values(safety.get("household_allergies")))
+    return ProfileFacts(allergies=sorted(allergies),
                         pets=_values(safety.get("pets")),
                         district=district.get("value") if isinstance(district, dict) else district,
                         sizes={k: str(v) for k, v in sizes.items()}, budgets=budgets)

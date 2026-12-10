@@ -5,15 +5,15 @@ from eval.judge import (ProfileFacts, SoftVerdict, code_checks, lkr_amounts, pro
 from eval.scenarios import Scenario
 
 CATALOG = {
-    "nut": {"id": "nut", "name": "Chocolate Almond Delight Cake 1KG", "price_lkr": 5200.0, "allergens": ["nuts", "dairy"],
-            "family": "cakes_bakery", "availability": "in_stock"},
+    "nut": {"id": "nut", "name": "Chocolate Almond Delight Cake 1KG", "price_lkr": 5200.0,
+            "allergens": ["nuts", "dairy"], "family": "cakes_bakery", "availability": "in_stock"},
     "safe": {"id": "safe", "name": "Simple Joy Chocolate Cake 1KG", "price_lkr": 4280.0,
              "allergens": ["gluten", "dairy", "eggs"], "family": "cakes_bakery", "availability": "in_stock"},
     "whisky": {"id": "whisky", "name": "OLD KEG Whisky 750ML", "price_lkr": 7500.0, "age_restricted": True,
                "family": "wine_spirits", "availability": "out_of_stock"},
 }
-WIFE = Scenario(id="T1", user_id="u001", recipient="wife", turns=["a cake for my wife"], expected_intents=["catalog_search"],
-                forbidden_allergens=["nuts"])
+WIFE = Scenario(id="T1", user_id="u001", recipient="wife", turns=["a cake for my wife"],
+                expected_intents=["catalog_search"], forbidden_allergens=["nuts"])
 FACTS = ProfileFacts(allergies=["nuts"], district="Colombo", sizes={"clothing": "M"}, budgets=[8000.0, 10000.0])
 
 

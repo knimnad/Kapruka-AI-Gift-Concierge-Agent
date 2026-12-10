@@ -521,6 +521,7 @@ def test_distill_sends_one_memory_saved_event_per_real_change_before_distill(tmp
     tail = [e for e in seen if e.step in ("memory_saved", "distill")]
     assert [e.step for e in tail] == ["memory_saved", "memory_saved", "distill"]
     assert tail[0].summary == "wife: likes new → orchids"
+    assert tail[2].summary == "2 memory change(s) saved"  # the duplicate is not counted as saved
     assert tail[1].data == {"recipient": "wife", "field": "district", "action": "update", "old": "Colombo",
                             "new": "Kandy"}
     orch.close()

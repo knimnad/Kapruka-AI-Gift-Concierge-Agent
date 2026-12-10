@@ -114,11 +114,11 @@ class Orchestrator:
         t0 = time.perf_counter()
         try:
             changes = self.distiller.run(user_id, message, answer, shown, intents, recipients)
-            for ch in changes:
-                if ch.action in ("new", "update", "removed"):
-                    steps.add("memory_saved", "ok", f"{ch.recipient}: {ch.field} {ch.action} → {ch.new or ch.old}", t0,
-                              data=ch.model_dump(include={"recipient", "field", "action", "old", "new"}))
-            steps.add("distill", "ok", f"{len(changes)} memory change(s) saved", t0)
+            saved = [ch for ch in changes if ch.action in ("new", "update", "removed")]
+            for ch in saved:
+                steps.add("memory_saved", "ok", f"{ch.recipient}: {ch.field} {ch.action} → {ch.new or ch.old}", t0,
+                          data=ch.model_dump(include={"recipient", "field", "action", "old", "new"}))
+            steps.add("distill", "ok", f"{len(saved)} memory change(s) saved", t0)
         except Exception as exc:
             logger.error("distill failed: {}", exc)
             steps.add("distill", "error", "could not update memory", t0)

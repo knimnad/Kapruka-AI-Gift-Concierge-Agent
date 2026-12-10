@@ -1,0 +1,768 @@
+[
+ {
+  "id": "Q01",
+  "query": "red roses bouquet",
+  "visual": true,
+  "rule": {
+   "families": [
+    "flowers_plants"
+   ],
+   "colours": [
+    "red"
+   ],
+   "flower_types": [
+    "roses"
+   ]
+  },
+  "relevant": [
+   "combotefl18",
+   "combotefl21",
+   "combotefl23",
+   "combotefl4",
+   "ef_pc_flow0v5298pod00031p",
+   "ef_pc_flow0v5298pod00032p",
+   "ef_pc_flow0v5298pod00034p",
+   "ef_pc_flow0v5298pod00035p",
+   "ef_pc_flow0v5298pod00037p",
+   "ef_pc_flow0v5298pod00038p",
+   "ef_pc_flow0v5298pod00045p",
+   "ef_pc_flow0v5413pod00001p",
+   "ef_pc_flow0v5413pod00006p",
+   "ef_pc_flow0v5413pod00008p",
+   "ef_pc_flow0v5413pod00010p",
+   "ef_pc_flow0v5479pod00003",
+   "ef_pc_flow0v5479pod00004",
+   "ef_pc_flow0v5479pod00006",
+   "ef_pc_flow0v5479pod00007",
+   "ef_pc_flow0v5479pod00008",
+   "ef_pc_flow0v5479pod00011",
+   "ef_pc_flow0v5479pod00013",
+   "ef_pc_flow0v841pod00030",
+   "ef_pc_flow0v841pod00052p",
+   "ef_pc_flow0v841pod00065p",
+   "ef_pc_flow0v841pod00082p",
+   "flowers00t1279",
+   "flowers00t1480",
+   "flowers00t1624",
+   "flowers00t1749",
+   "flowers00t1771",
+   "flowers00t1827",
+   "flowers00t1828",
+   "flowers00t1875",
+   "flowers00t1878",
+   "flowers00t1920",
+   "flowers00t1925",
+   "flowers00t2013",
+   "flowers00t2017",
+   "flowers00t2032",
+   "flowers00t2033",
+   "flowers00t2034",
+   "flowers00t2053",
+   "flowers00t2067",
+   "flowers00t2076",
+   "flowers00t2145",
+   "flowers00t2177",
+   "flowers00t2180",
+   "flowers00t2181",
+   "flowers00t2200",
+   "flowers00t2204",
+   "flowers00t2205",
+   "flowers00t2207",
+   "flowers00t2211",
+   "flowers00t2223",
+   "flowers00t2239",
+   "flowers00t2241",
+   "flowers00t497"
+  ]
+ },
+ {
+  "id": "Q02",
+  "query": "pink roses",
+  "visual": true,
+  "rule": {
+   "flower_types": [
+    "roses"
+   ],
+   "colours": [
+    "pink"
+   ]
+  },
+  "relevant": [
+   "combotefl18",
+   "combotefl20",
+   "combotefl23",
+   "ef_pc_flow0v5011pod00038",
+   "ef_pc_flow0v5298pod00031p",
+   "ef_pc_flow0v5298pod00035p",
+   "ef_pc_flow0v5298pod00045p",
+   "ef_pc_flow0v5413pod00006p",
+   "ef_pc_flow0v5413pod00009p",
+   "ef_pc_flow0v5413pod00010p",
+   "ef_pc_flow0v5479pod00003",
+   "ef_pc_flow0v5479pod00004",
+   "ef_pc_flow0v5479pod00006",
+   "ef_pc_flow0v5479pod00007",
+   "ef_pc_flow0v5479pod00008",
+   "ef_pc_flow0v5479pod00010",
+   "ef_pc_flow0v5479pod00011",
+   "ef_pc_flow0v5479pod00012",
+   "ef_pc_flow0v841pod00063p",
+   "ef_pc_flow0v841pod00065p",
+   "flowers00t1480",
+   "flowers00t1544",
+   "flowers00t1624",
+   "flowers00t1786",
+   "flowers00t1827",
+   "flowers00t1836",
+   "flowers00t1839",
+   "flowers00t2032",
+   "flowers00t2053",
+   "flowers00t2087",
+   "flowers00t2138",
+   "flowers00t2145",
+   "flowers00t2163",
+   "flowers00t2177",
+   "flowers00t2181",
+   "flowers00t2183",
+   "flowers00t2193",
+   "flowers00t2197",
+   "flowers00t2200",
+   "flowers00t2213",
+   "flowers00t2223"
+  ]
+ },
+ {
+  "id": "Q03",
+  "query": "bright yellow flowers",
+  "visual": true,
+  "rule": {
+   "families": [
+    "flowers_plants"
+   ],
+   "colours": [
+    "yellow"
+   ]
+  },
+  "relevant": [
+   "combotefl23",
+   "ef_pc_flow0v2817pod00185",
+   "ef_pc_flow0v2817pod00193",
+   "ef_pc_flow0v2817pod00212",
+   "ef_pc_flow0v5298pod00027p",
+   "ef_pc_flow0v5298pod00034p",
+   "ef_pc_flow0v5413pod00003p",
+   "ef_pc_flow0v5413pod00004p",
+   "ef_pc_flow0v5479pod00007",
+   "ef_pc_flow0v5479pod00009",
+   "ef_pc_flow0v5479pod00010",
+   "ef_pc_flow0v841pod00005",
+   "ef_pc_flow0v841pod00063p",
+   "ef_pc_flow0v841pod00064p",
+   "flowers00t1480",
+   "flowers00t1509",
+   "flowers00t1624",
+   "flowers00t1771",
+   "flowers00t1786",
+   "flowers00t1829",
+   "flowers00t1836",
+   "flowers00t1839",
+   "flowers00t2150",
+   "flowers00t2177",
+   "flowers00t2183"
+  ]
+ },
+ {
+  "id": "Q04",
+  "query": "white chrysanthemums",
+  "visual": true,
+  "rule": {
+   "flower_types": [
+    "chrysanthemums"
+   ],
+   "colours": [
+    "white"
+   ]
+  },
+  "relevant": [
+   "combotefl20",
+   "combotefl22",
+   "ef_pc_flow0v5298pod00027p",
+   "ef_pc_flow0v5413pod00001p",
+   "ef_pc_flow0v5413pod00003p",
+   "ef_pc_flow0v5479pod00003",
+   "ef_pc_flow0v5479pod00005",
+   "ef_pc_flow0v5479pod00007",
+   "ef_pc_flow0v5479pod00008",
+   "ef_pc_flow0v5479pod00009",
+   "ef_pc_flow0v841pod00008",
+   "ef_pc_flow0v841pod00030",
+   "ef_pc_flow0v841pod00063p",
+   "ef_pc_flow0v841pod00068p",
+   "flowers00t1480",
+   "flowers00t1484",
+   "flowers00t1486",
+   "flowers00t1544",
+   "flowers00t1656",
+   "flowers00t1771",
+   "flowers00t1836",
+   "flowers00t1993",
+   "flowers00t2145",
+   "flowers00t2150",
+   "flowers00t2163",
+   "flowers00t2171",
+   "flowers00t2183",
+   "flowers00t2193",
+   "flowers00t2200",
+   "flowers00t2223"
+  ]
+ },
+ {
+  "id": "Q05",
+  "query": "teddy bear",
+  "visual": true,
+  "rule": {
+   "product_types": [
+    "soft_toy"
+   ],
+   "name_any": [
+    "teddy"
+   ]
+  },
+  "relevant": [
+   "ef_pc_soft0v571pod00036",
+   "ef_pc_soft0v571pod00044",
+   "softtoy001027",
+   "softtoy001302",
+   "softtoy001303",
+   "softtoy001307",
+   "softtoy00830",
+   "softtoy00875",
+   "softtoy00899",
+   "softtoy00902",
+   "softtoy00903"
+  ]
+ },
+ {
+  "id": "Q06",
+  "query": "heart shaped cake",
+  "visual": true,
+  "rule": {
+   "families": [
+    "cakes_bakery"
+   ],
+   "name_any": [
+    "heart"
+   ]
+  },
+  "relevant": [
+   "cake00ka001597",
+   "cake00ka001861",
+   "cakejava00106",
+   "cakejava00194"
+  ]
+ },
+ {
+  "id": "Q07",
+  "query": "red velvet cake",
+  "visual": true,
+  "rule": {
+   "name_any": [
+    "red velvet"
+   ]
+  },
+  "relevant": [
+   "cakebt00397",
+   "cakecg00100",
+   "cakegrc00219",
+   "caketa00175"
+  ]
+ },
+ {
+  "id": "Q08",
+  "query": "gold necklace",
+  "visual": true,
+  "rule": {
+   "product_types": [
+    "necklace"
+   ],
+   "colours": [
+    "gold"
+   ]
+  },
+  "relevant": [
+   "ef_pc_jewe0v2767pod00016p",
+   "ef_pc_jewe0v2767pod00017p",
+   "ef_pc_jewe0v3326p00016",
+   "ef_pc_jewe0v4625p00053",
+   "ef_pc_jewe0v4625p00072",
+   "jewelleryf0169",
+   "jewellerymh00138",
+   "jewellerymh00142",
+   "jewellerymh00203",
+   "jewellerymh00204",
+   "jewellerymh0237",
+   "jewellerymh0238",
+   "jewelleryrj0119",
+   "jewelleryrj0139",
+   "jewelleryrj0140",
+   "jewellerys010004",
+   "jewellerys010005",
+   "stonens0508",
+   "stonens0509",
+   "stonens0522",
+   "stonens0523",
+   "vouge00136",
+   "vouge00436"
+  ]
+ },
+ {
+  "id": "Q09",
+  "query": "handloom saree",
+  "visual": false,
+  "rule": {
+   "product_types": [
+    "saree"
+   ],
+   "name_any": [
+    "handloom"
+   ]
+  },
+  "relevant": [
+   "ef_pc_clot0v4140pod00003p",
+   "ef_pc_clot0v4140pod00088p",
+   "ef_pc_clot0v4140pod00096p",
+   "ef_pc_clot0v4140pod00128p"
+  ]
+ },
+ {
+  "id": "Q10",
+  "query": "orchid plant",
+  "visual": true,
+  "rule": {
+   "flower_types": [
+    "orchids"
+   ]
+  },
+  "relevant": [
+   "ef_pc_flow0v5479pod00007",
+   "flowers00t2228"
+  ]
+ },
+ {
+  "id": "Q11",
+  "query": "sunflower bouquet",
+  "visual": true,
+  "rule": {
+   "families": [
+    "flowers_plants"
+   ],
+   "name_any": [
+    "sunflower"
+   ]
+  },
+  "relevant": [
+   "ef_pc_flow0v5413pod00004p"
+  ]
+ },
+ {
+  "id": "Q12",
+  "query": "Hilton chocolate cake",
+  "visual": false,
+  "rule": {
+   "families": [
+    "cakes_bakery"
+   ],
+   "name_any": [
+    "hilton"
+   ]
+  },
+  "relevant": [
+   "cakehtn00188",
+   "cakehtn00235",
+   "cakehtn00262",
+   "cakehtn00263",
+   "cakehtn00278",
+   "cakehtn00279",
+   "cakehtn00289"
+  ]
+ },
+ {
+  "id": "Q13",
+  "query": "sugar free cake",
+  "visual": false,
+  "rule": {
+   "families": [
+    "cakes_bakery"
+   ],
+   "name_any": [
+    "sugar free"
+   ]
+  },
+  "relevant": [
+   "cakejava00212"
+  ]
+ },
+ {
+  "id": "Q14",
+  "query": "smart watch",
+  "visual": false,
+  "rule": {
+   "product_types": [
+    "smart_watch"
+   ]
+  },
+  "relevant": [
+   "ef_pc_elec0v2228p00156",
+   "ef_pc_elec0v2311pod00073",
+   "ef_pc_elec0v701pod01274",
+   "elec00a6141",
+   "elec00a6143",
+   "elec00a6177"
+  ]
+ },
+ {
+  "id": "Q15",
+  "query": "perfume for men",
+  "visual": false,
+  "rule": {
+   "product_types": [
+    "perfume"
+   ],
+   "name_any": [
+    " men",
+    "homme",
+    "for him",
+    " man"
+   ]
+  },
+  "relevant": [
+   "ef_pc_perf0v1385p00026",
+   "ef_pc_perf0v1385p00036",
+   "ef_pc_perf0v1385p00037",
+   "ef_pc_perf0v1385p00046",
+   "ef_pc_perf0v1385p00050",
+   "ef_pc_perf0v1385p00056",
+   "ef_pc_perf0v1385p00057",
+   "ef_pc_perf0v2505pod00005",
+   "ef_pc_perf0v2505pod00012",
+   "ef_pc_perf0v2505pod00018",
+   "ef_pc_perf0v2505pod00020",
+   "ef_pc_perf0v2774p00048",
+   "ef_pc_perf0v2774pod00068",
+   "ef_pc_perf0v2774pod00069",
+   "ef_pc_perf0v2774pod00074",
+   "ef_pc_perf0v2774pod00086",
+   "ef_pc_perf0v2774pod00088",
+   "ef_pc_perf0v2774pod00092",
+   "ef_pc_perf0v2774pod00098",
+   "ef_pc_perf0v2774pod00099",
+   "ef_pc_perf0v2774pod00101",
+   "ef_pc_perf0v2788p00003",
+   "ef_pc_perf0v2788p00010",
+   "ef_pc_perf0v2788p00014",
+   "ef_pc_perf0v334p00148",
+   "ef_pc_perf0v5310pod00027",
+   "ef_pc_perf0v5310pod00031",
+   "ef_pc_perf0v5310pod00039",
+   "ef_pc_perf0v5310pod00071",
+   "ef_pc_perf0v5310pod00074",
+   "ef_pc_perf0v879p00132",
+   "ef_pc_perf0v879p00176",
+   "ef_pc_perf0v879p00185",
+   "perfume00837",
+   "perfume00838",
+   "perfume00839",
+   "perfume00840",
+   "perfume00842",
+   "perfume00851",
+   "perfume00852",
+   "perfume00859",
+   "perfume00860",
+   "perfume00861",
+   "perfume00863",
+   "perfume00864",
+   "perfume00865",
+   "perfume00866"
+  ]
+ },
+ {
+  "id": "Q16",
+  "query": "fresh fruit basket",
+  "visual": false,
+  "rule": {
+   "product_types": [
+    "fruit_basket"
+   ]
+  },
+  "relevant": [
+   "combofrfl1",
+   "fruits00125",
+   "fruits00133",
+   "fruits00135",
+   "fruits00142",
+   "fruits00168",
+   "fruits00169",
+   "fruits00170",
+   "fruits00173",
+   "fruits00180",
+   "fruits00190",
+   "fruits00191",
+   "fruits00201",
+   "fruits00204",
+   "fruits00219",
+   "fruits00220",
+   "fruits00224",
+   "fruits00249",
+   "fruits00252",
+   "fruits00255",
+   "fruits00259",
+   "fruits00271",
+   "fruits00275",
+   "fruits00277",
+   "fruits00285",
+   "fruits00289",
+   "fruits00292",
+   "fruits00301",
+   "fruits00302",
+   "fruits00303",
+   "fruits00307",
+   "fruits00308",
+   "fruits00311"
+  ]
+ },
+ {
+  "id": "Q17",
+  "query": "Lego building blocks",
+  "visual": false,
+  "rule": {
+   "product_types": [
+    "building_blocks"
+   ]
+  },
+  "relevant": [
+   "ef_pc_kids0v1887p00007",
+   "ef_pc_kids0v1887p00029",
+   "kidstoy0z1489",
+   "kidstoy0z1494",
+   "kidstoy0z1500",
+   "kidstoy0z1594",
+   "kidstoy0z687"
+  ]
+ },
+ {
+  "id": "Q18",
+  "query": "coffee mug",
+  "visual": false,
+  "rule": {
+   "product_types": [
+    "mug"
+   ]
+  },
+  "relevant": [
+   "customgift00158",
+   "customgift00159",
+   "customgift00160",
+   "customgift00245",
+   "customgift00310",
+   "customgift00323",
+   "customgift00324",
+   "customgift00325",
+   "customgift00326",
+   "customgift00339",
+   "customgift00340",
+   "ef_pc_cust0v44pod00023",
+   "ef_pc_home0v2686pod00061",
+   "ef_pc_home0v2686pod00287",
+   "ef_pc_home0v44pod00110",
+   "ef_pc_home0v44pod00226",
+   "ef_pc_home0v5287pod00043p",
+   "household001344",
+   "household001494"
+  ]
+ },
+ {
+  "id": "Q19",
+  "query": "spa gift voucher",
+  "visual": false,
+  "rule": {
+   "families": [
+    "vouchers"
+   ],
+   "name_any": [
+    "spa"
+   ]
+  },
+  "relevant": [
+   "giftv00z108",
+   "giftv00z98"
+  ]
+ },
+ {
+  "id": "Q20",
+  "query": "get well soon flowers",
+  "visual": false,
+  "rule": {
+   "families": [
+    "flowers_plants"
+   ],
+   "occasions": [
+    "get_well"
+   ]
+  },
+  "relevant": [
+   "flowers00t1509",
+   "flowers00t1827",
+   "flowers00t1828",
+   "flowers00t1920",
+   "flowers00t1993",
+   "flowers00t2032",
+   "flowers00t2150",
+   "flowers00t2163",
+   "flowers00t2180",
+   "flowers00t2181",
+   "flowers00t2183",
+   "flowers00t2197",
+   "flowers00t2213",
+   "flowers00t2228"
+  ]
+ },
+ {
+  "id": "Q21",
+  "query": "funeral wreath",
+  "visual": false,
+  "rule": {
+   "occasions": [
+    "sympathy"
+   ]
+  },
+  "relevant": [
+   "customgiftfl001",
+   "customgiftfl002",
+   "customgiftfl003",
+   "flowers00t1484",
+   "flowers00t1486",
+   "flowers00t1544",
+   "flowers00t1656",
+   "flowers00t1829",
+   "flowers00t1836",
+   "flowers00t1839",
+   "flowers00t211",
+   "flowers00t217",
+   "flowers00t2171",
+   "flowers00t2223"
+  ]
+ },
+ {
+  "id": "Q22",
+  "query": "chocolate hamper",
+  "visual": false,
+  "rule": {
+   "product_types": [
+    "hamper"
+   ],
+   "name_any": [
+    "chocolate"
+   ]
+  },
+  "relevant": [
+   "chocolates002060",
+   "combochg252",
+   "fruits00272",
+   "fruits00305",
+   "fruits00310",
+   "fruits00312"
+  ]
+ },
+ {
+  "id": "Q23",
+  "query": "board game for the family",
+  "visual": false,
+  "rule": {
+   "name_any": [
+    "board game",
+    "chess",
+    "monopoly",
+    "scrabble",
+    "ludo",
+    "codenames"
+   ]
+  },
+  "relevant": [
+   "ef_pc_kids0v2364pod00006"
+  ]
+ },
+ {
+  "id": "Q24",
+  "query": "earrings",
+  "visual": false,
+  "rule": {
+   "product_types": [
+    "earrings"
+   ]
+  },
+  "relevant": [
+   "ef_pc_jewe0v4613pod00023",
+   "jewelleryf0299",
+   "jewelleryf0312",
+   "jewellerymh00186",
+   "jewellerymh00196",
+   "jewelleryrj0146",
+   "jewelleryrj0147",
+   "jewellerys010002",
+   "jewellerys010003",
+   "jewellerytgj0121",
+   "jewellerytgj0122",
+   "jewllerych0172",
+   "jewllerych0174",
+   "stonens0520",
+   "stonens0521",
+   "vouge00140",
+   "vouge00397"
+  ]
+ },
+ {
+  "id": "Q25",
+  "query": "toy model car",
+  "visual": false,
+  "rule": {
+   "product_types": [
+    "model_car"
+   ]
+  },
+  "relevant": [
+   "ef_pc_kids0v2686pod00082",
+   "ef_pc_kids0v2686pod00208",
+   "ef_pc_kids0v3806pod00052",
+   "ef_pc_kids0v3806pod00053",
+   "ef_pc_kids0v3806pod00055",
+   "ef_pc_kids0v3806pod00056",
+   "ef_pc_kids0v3806pod00057",
+   "ef_pc_kids0v3806pod00058",
+   "ef_pc_kids0v3806pod00062",
+   "kidstoy0z1366"
+  ]
+ },
+ {
+  "id": "Q26",
+  "query": "Ferrero Rocher chocolates",
+  "visual": false,
+  "rule": {
+   "name_any": [
+    "ferrero"
+   ]
+  },
+  "relevant": [
+   "chocolates001149",
+   "chocolates001258",
+   "chocolates00142",
+   "combochg187",
+   "combochg1995",
+   "combochg2010",
+   "combogifl96",
+   "flowers00t2087",
+   "flowers00t2207",
+   "fruits00275",
+   "fruits00302"
+  ]
+ }
+]

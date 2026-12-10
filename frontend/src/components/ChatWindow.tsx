@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import type { ChatState } from "../hooks/chatReducer";
+import { type ChatState, canRetry } from "../hooks/chatReducer";
 import { MessageBubble } from "./MessageBubble";
 
 const EXAMPLES = [
@@ -44,7 +44,7 @@ export function ChatWindow({ state, onSend }: { state: ChatState; onSend: (text:
           </div>
         )}
         {state.turns.map((t) => (
-          <MessageBubble key={t.id} turn={t} onRetry={onSend} />
+          <MessageBubble key={t.id} turn={t} canRetry={canRetry(state, t)} onRetry={onSend} />
         ))}
         <div ref={endRef} />
       </div>

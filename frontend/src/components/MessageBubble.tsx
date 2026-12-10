@@ -19,7 +19,15 @@ function withLinks(text: string): ReactNode[] {
   );
 }
 
-export function MessageBubble({ turn, onRetry }: { turn: Turn; onRetry: (text: string) => void }) {
+export function MessageBubble({
+  turn,
+  canRetry,
+  onRetry,
+}: {
+  turn: Turn;
+  canRetry: boolean;
+  onRetry: (text: string) => void;
+}) {
   const a = turn.answer;
   return (
     <div className="space-y-3">
@@ -52,9 +60,14 @@ export function MessageBubble({ turn, onRetry }: { turn: Turn; onRetry: (text: s
       {turn.error && (
         <div className="flex items-center gap-3 text-sm text-rose-700">
           <span>{turn.error}</span>
-          <button onClick={() => onRetry(turn.user)} className="rounded border border-rose-300 px-2 py-0.5 hover:bg-rose-50">
-            Try again
-          </button>
+          {canRetry && (
+            <button
+              onClick={() => onRetry(turn.user)}
+              className="rounded border border-rose-300 px-2 py-0.5 hover:bg-rose-50"
+            >
+              Try again
+            </button>
+          )}
         </div>
       )}
     </div>

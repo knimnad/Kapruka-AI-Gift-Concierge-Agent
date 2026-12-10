@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SseMessage } from "../api/sse";
-import { type ChatState, chatReducer, initialChatState } from "./chatReducer";
+import { type ChatState, canRetry, chatReducer, initialChatState } from "./chatReducer";
 
 const msg = (event: string, data: object): SseMessage => ({ event, data: JSON.stringify(data) });
 const step = (name: string, summary = "ok") => msg(name, { step: name, status: "ok", summary, latency_ms: 5 });
@@ -49,5 +49,30 @@ describe("chatReducer", () => {
     const s = chatReducer(sent(), { type: "message", message: msg("error", { message: "Sorry" }) });
     expect(s.status).toBe("error");
     expect(s.error).toBe("Sorry");
+  });
+});
+
+describe("chatReducer with two turns (final review I1, I2)", () => {
+  it("late events of an earlier turn update that turn, not the newest", () => {
+    let s = chatReducer(sent(), { type: "message", turnId: "t1", message: answer });
+    s = chatReducer(s, { type: "send", id: "t2", text: "she also loves orchids" });
+    s = chatReducer(s, { type: "message", turnId: "t1", message: step("memory_saved", "wife: likes new → orchids") });
+    s = chatReducer(s, { type: "message", turnId: "t1", message: msg("done", {}) });
+    expect(s.turns[0].saved.map((e) => e.summary)).toEqual(["wife: likes new → orchids"]);
+    expect(s.turns[0].done).toBe(true);
+    expect(s.turns[1].steps).toEqual([]);
+    expect(s.status).toBe("streaming");
+  });
+
+  it("send while a turn is still streaming is ignored", () => {
+    const s = chatReducer(sent(), { type: "send", id: "t2", text: "again" });
+    expect(s.turns).toHaveLength(1);
+  });
+
+  it("canRetry is false while a turn streams", () => {
+    let s = chatReducer(sent(), { type: "fail", turnId: "t1", error: "down" });
+    expect(canRetry(s, s.turns[0])).toBe(true);
+    s = chatReducer(s, { type: "send", id: "t2", text: "next" });
+    expect(canRetry(s, s.turns[0])).toBe(false);
   });
 });

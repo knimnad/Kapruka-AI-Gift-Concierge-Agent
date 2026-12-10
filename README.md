@@ -166,8 +166,11 @@ the FAQ path (FAQ RAG → CAG cache hit → Tavily), a product turn that never c
 
 ## Phase 4: the reflection loop
 
-Every draft goes through **Reflect** before the user sees it (`src/concierge/agents/reflection.py`), following the
-course's Reflection pattern (Draft → Reflect → Revise):
+Every LLM-written draft goes through **Reflect** before the user sees it (`src/concierge/agents/reflection.py`),
+following the course's Reflection pattern (Draft → Reflect → Revise). A product answer gets up to 3 rounds; an
+FAQ-only answer gets 1 round, then the honest "check this page or ask support" answer; a fixed small-talk reply
+("hi", "thanks") has no LLM draft and needs no check; a round the code check already failed skips the critic call
+(latency rules, see Phase 5):
 
 - **LLM critic** (`reflection_critic`): reads the message, the draft, this turn's recipients' memory, the
   constraints and every recommended product's details (allergens, diet, price, delivery) and returns `{"pass", "violations", "preference_score", "suggestions"}`. It never sees the code check's result, so it is
@@ -229,27 +232,27 @@ system prompt and the last 5 messages: no memory, no tools), judges each answer 
   its own CAG collection (`cag_cache_eval`, emptied at the start) and never touches the real profiles, sessions or
   cache. Each agent turn's LangFuse trace is tagged `eval` and the scenario id (set-up turns: `eval`, `setup`).
 
-**Results (run `20261210-1635`, 2026-12-10, agent `openai/gpt-4o-mini`, critic + judge
-`anthropic/claude-haiku-5.5`, US$0.089 for the whole run):**
+**Results (run `20261210-1912`, 2026-12-10, agent `openai/gpt-4o-mini`, critic + judge
+`anthropic/claude-haiku-5.5`, US$0.087 for the whole run):**
 
 | Measure | Naive baseline | Full agent |
 |---|---|---|
-| Answers with zero violations | 88.2 % (2 invented prices, 1 nut product for a nut-allergic recipient, 1 re-asked known fact) | **100 %** |
-| No forbidden allergen | 97.1 % (only 1 answer named a real product it could check, and that one had nuts) | **100 %** (7 allergy answers with real products checked) |
-| Answers naming a real catalog product | 3 of 34 | 26 of 34 |
-| Uses the remembered facts (LLM judge, 23 answers where memory matters) | 17.4 % | **69.6 %** |
+| Answers with zero violations | 91.2 % (2 invented prices, 1 re-asked known fact) | **100 %** |
+| No forbidden allergen | 100 % (but no answer named a real product that could be checked; in the run before, the one it named had nuts) | **100 %** (7 allergy answers with real products checked) |
+| Answers naming a real catalog product | 2 of 34 | 26 of 34 |
+| Uses the remembered facts (LLM judge, 23 answers where memory matters) | 26.1 % | **82.6 %** |
 | Delivery statement right (LLM judge) | 0 % | **100 %** |
-| End-to-end time p50 / p95 | 1.6 s / 2.1 s | 11.2 s / 21.0 s |
+| End-to-end time p50 / p95 | 1.6 s / 2.1 s | 10.7 s / 24.6 s |
 | Cost per turn | about US$0.00004 | US$0.0022 |
 
 | Agent measure | Result |
 |---|---|
-| Router | 94.1 % exact intent match, 100 % partial (S01 missed `logistics_check`; S10 added it) |
-| Reflect | passed in **100 %** of turns (no honest fallback needed), 1.33 rounds on average, average preference score 0.75; 12 violations caught by the critic and fixed by Revise, 0 left for the code check |
-| Time by step (p50) | Reflect 3.5 s, Synthesise 3.0 s, Revise 2.7 s, Route 2.4 s, catalog search 0.3 s |
-| Catalog CRAG | ran 10 times, the retry gave more products 9 times |
+| Router | 97.1 % exact intent match, 100 % partial (S10 added `logistics_check`) |
+| Reflect | passed in **100 %** of turns (no honest fallback needed), 1.27 rounds on average, average preference score 0.74; 10 violations caught by the critic and fixed by Revise, 0 left for the code check |
+| Time by step (p50) | Reflect 3.9 s, Synthesise 3.7 s, Revise 3.2 s, Route 1.8 s, catalog search 0.5 s |
+| Catalog CRAG | ran 8 times, the retry gave more products 8 times |
 | FAQ CRAG / Tavily | FAQ CRAG ran 2 times, 1 Tavily call |
-| CAG | 1 hit on 7 FAQ turns (S34): the answer is sent with no Synthesise or Reflect, 4.6 s instead of 7.6 s for S25, about half the cost |
+| CAG | 1 hit on 7 FAQ turns (S34): the answer is sent with no Synthesise or Reflect, 2.3 s instead of 7.0 s for S25, about half the cost |
 | Crawl | 98.8 % of product pages, 100 % of listing pages and photos; field completeness in `metrics.json` |
 
 **What changed after the first full run** (run `20261210-1440`: 16.8 s p50, 3 fallbacks). Each "sorry" answer was
@@ -272,6 +275,21 @@ read in its LangFuse trace to see whether it was right:
   (the app shows them), the critic writes one short sentence per problem and no suggestions on a pass, and cache
   hits skip the LLM. The critic model spends most of its output on hidden reasoning; turning it off was faster but
   then failed safe drafts, so it stays on.
+- **Latency rules (run `20261210-1912`), each path does only the work it needs:**
+  - a pure greeting, thanks or goodbye ("hi", "thanks") gets a fixed reply: no router, no LLM, no Reflect (about
+    0.5–1.7 s through the API, the rest is tracing and the network, instead of about 14 s for "hi");
+  - an FAQ-only answer gets one Reflect round; if it fails, the honest "check this page or ask Kapruka's support"
+    answer is sent (a wrong policy answer is never cached);
+  - a catalog answer keeps the full loop (up to 3 Reflect rounds): allergy safety matters most there;
+  - a Reflect round the code safety check already failed goes straight to Revise, with no critic call;
+  - the router prompt is shorter (v4) and its reply leaves out empty keys: router output 4,766 → 1,987 tokens, router
+    p50 2.4 s → 1.8 s; a flag such as `repeat_past_gift` written as an intent is moved to the params by code instead
+    of a retry.
+
+  Median seconds by intent, run `20261210-1635` → `20261210-1912`: direct 10.4 → 5.9, FAQ 9.3 → 8.1, logistics
+  8.1 → 6.7, preference update 8.8 → 7.0, catalog 12.2 → 11.4. The LLM provider was slower in the second run
+  (Synthesise wrote the same number of tokens in 3.7 s instead of 3.0 s), which is also why p95 rose: a few catalog
+  turns needed 2–3 Reflect rounds, and those keep the full loop on purpose.
 
 **Retrieval ablation** (`eval/retrieval_set.json`: 26 labelled queries, 10 of them visual such as "red roses
 bouquet"; relevance by rules on the enriched catalog):

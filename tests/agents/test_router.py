@@ -132,3 +132,38 @@ def test_router_prompt_maps_a_death_to_sympathy_and_never_invents_a_date():
     text = ROUTER_SYSTEM.text
     assert "passed away" in text and "sympathy" in text  # eval S10: the occasion was missed, romantic roses came back
     assert "null when the message gives no day or date" in text  # eval S06 / S09
+
+
+def test_router_prompt_asks_for_a_short_reply():
+    # 2026-12-10 latency: the router's output tokens are most of its time; empty keys get their defaults
+    from concierge.llm.prompts import ROUTER_SYSTEM
+    text = ROUTER_SYSTEM.text
+    assert ROUTER_SYSTEM.version >= 4
+    assert "Leave out every key that is null, false, empty or its default" in text
+    assert "reasoning: at most 10 words" in text
+
+
+def test_short_router_reply_still_names_the_allowed_intents_and_param_keys():
+    # the v4 prompt's first try put "repeat_past_gift" in intents: the reply rule now lists both sets
+    from concierge.llm.prompts import ROUTER_SYSTEM
+    text = ROUTER_SYSTEM.text
+    assert "intents: only catalog_search, faq, logistics_check, preference_update, direct" in text
+    assert "params keys: recipient, district, occasion, delivery_date, search_text, constraints" in text
+
+
+def test_a_flag_param_written_as_an_intent_is_moved_to_params():
+    # gpt-4o-mini with the short v4 reply wrote intents ["catalog_search", "repeat_past_gift"]: a retry cost ~2 s
+    from concierge.state import RouteDecision
+    d = RouteDecision.model_validate({"intents": ["catalog_search", "repeat_past_gift"], "confidence": 0.9,
+                                      "params": {"recipient": "wife"}})
+    assert d.intents == ["catalog_search"] and d.params.repeat_past_gift is True and d.params.recipient == "wife"
+    d = RouteDecision.model_validate({"intents": ["faq", "time_sensitive"], "confidence": 0.9})
+    assert d.intents == ["faq"] and d.params.time_sensitive is True
+
+
+def test_an_unknown_intent_still_fails_validation():
+    import pytest
+    from pydantic import ValidationError
+    from concierge.state import RouteDecision
+    with pytest.raises(ValidationError):
+        RouteDecision.model_validate({"intents": ["shopping"], "confidence": 0.9})

@@ -139,10 +139,12 @@ from concierge.agents.reflection import Reflector  # noqa: E402
 from concierge.config import get_settings  # noqa: E402
 
 
-def reflector(critic_outs=(CriticVerdict(passed=True),), revise_outs=(None,), critic_enabled=True, max_iter=3):
+def reflector(critic_outs=(CriticVerdict(passed=True),), revise_outs=(None,), critic_enabled=True, max_iter=3,
+              skip_critic=False, faq_max_iter=1):
     s = get_settings()
     s = s.model_copy(update={"reflection": s.reflection.model_copy(
-        update={"critic_enabled": critic_enabled, "max_iterations": max_iter})})
+        update={"critic_enabled": critic_enabled, "max_iterations": max_iter,
+                "skip_critic_when_code_fails": skip_critic, "faq_max_iterations": faq_max_iter})})
     cf, rf = Fake(*critic_outs), Fake(*revise_outs)
     return Reflector(critic=Critic(chat_json_fn=cf), reviser=Reviser(chat_json_fn=rf), settings=s), cf, rf
 
@@ -470,3 +472,40 @@ def test_fallback_for_an_faq_only_turn_points_to_the_sources_without_a_gift_ques
     assert FALLBACK_QUESTION not in d.answer and "gift" not in d.answer.lower()
     assert "https://www.kapruka.com/online/samedaydelivery" in d.answer
     assert d.from_fallback and d.product_ids == []
+
+
+# ---------- latency rules (2026-12-10: FAQ gets one round, the critic is skipped when the code check fails) ----------
+
+def test_reflection_settings_for_latency():
+    r = get_settings().reflection
+    assert r.max_iterations == 3 and r.faq_max_iterations == 1 and r.skip_critic_when_code_fails is True
+
+
+def test_critic_skipped_in_a_round_the_code_check_already_failed():
+    r, cf, rf = reflector(revise_outs=(SAFE_DRAFT,), skip_critic=True)
+    out = r.run(state(), NUT_DRAFT)
+    assert out.passed and out.iterations == 2 and len(rf.calls) == 1
+    assert len(cf.calls) == 1  # only round 2: round 1 already failed on the code check (nuts)
+    assert out.by_safety_check == 1 and out.by_critic == 0 and out.missed_by_critic == 0
+
+
+def test_skipped_critic_round_still_reports_the_code_violation(monkeypatch):
+    events = []
+    r, cf, rf = reflector(revise_outs=(SAFE_DRAFT,), skip_critic=True)
+    r.run(state(), NUT_DRAFT, emit=lambda step, status, summary, t0: events.append((step, status, summary)))
+    assert events[0][0] == "reflect" and events[0][1] == "error" and "1 by safety check" in events[0][2]
+    assert "critic skipped" in events[0][2]
+
+
+def test_faq_turn_gets_one_reflect_round_then_the_honest_fallback():
+    from concierge.agents.types import FaqResult
+    st = state(hits=[]).model_copy(update={
+        "route": RouteDecision.model_validate({"intents": ["faq"], "confidence": 0.9, "params": {}}),
+        "catalog": None, "faq": FaqResult(sources=["https://www.kapruka.com/shop/faq"])})
+    bad = CriticVerdict.model_validate({"pass": False, "violations": [
+        {"type": "grounding", "detail": "no source says 14 days"}]})
+    r, cf, rf = reflector(critic_outs=(bad,), faq_max_iter=1)
+    out = r.run(st, Draft(answer="Returns are accepted within 14 days."))
+    assert not out.passed and out.iterations == 1 and rf.calls == [] and len(cf.calls) == 1
+    assert out.draft.from_fallback and "support team" in out.draft.answer
+    assert "https://www.kapruka.com/shop/faq" in out.draft.answer and "14 days" not in out.draft.answer

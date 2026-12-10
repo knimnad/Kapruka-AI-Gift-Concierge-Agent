@@ -21,6 +21,7 @@ from concierge.agents.direct_agent import DirectAgent
 from concierge.agents.faq_agent import FaqAgent
 from concierge.agents.logistics_agent import LogisticsAgent
 from concierge.agents.reflection import Reflector, safe_fallback
+from concierge.agents.small_talk import small_talk_reply
 from concierge.agents.router import Router
 from concierge.agents.synthesiser import Synthesiser, shown_products
 from concierge.agents.turn_view import faq_view, product_cards
@@ -31,7 +32,7 @@ from concierge.llm.client import usage_tracker
 from concierge.memory.long_term import CatalogHit
 from concierge.memory.recall import RecallResult
 from concierge.memory.short_term import ShortTermMemory, Turn
-from concierge.state import RouteDecision
+from concierge.state import RouteDecision, TurnConstraints
 
 COLOMBO = ZoneInfo("Asia/Colombo")
 EventFn = Callable[[StepEvent], None]
@@ -152,6 +153,9 @@ class Orchestrator:
     def _turn(self, user_id: str, session_id: str, message: str, now: datetime, steps: _Steps) -> TurnResult:
         st = self.st_factory(session_id)
         profile = self.store.get(user_id)
+        reply = small_talk_reply(message, profile)
+        if reply is not None:
+            return self._small_talk_turn(message, reply, now, st, steps)
 
         recall: RecallResult = self._call(
             steps, "recall", lambda: self.recall.run(user_id, message, st), lambda e: RecallResult(recalled_st=st.turns),
@@ -206,6 +210,23 @@ class Orchestrator:
         return TurnResult(answer=draft.answer, products=shown, product_cards=product_cards(draft, state),
                           faq=faq_view(state), used_facts=list(recall.used_facts), route=route,
                           constraints=constraints, events=events, metrics=metrics)
+
+    def _small_talk_turn(self, message: str, reply: str, now: datetime, st: ShortTermMemory,
+                         steps: _Steps) -> TurnResult:
+        """A pure greeting, thanks or goodbye: a fixed reply, no router, no LLM and no Reflect (latency)."""
+        t0 = time.perf_counter()
+        route = RouteDecision(intents=["direct"], confidence=1.0, reasoning="small talk")
+        steps.add("route", "ok", "small talk: fixed reply (no LLM)", t0)
+        t0 = time.perf_counter()
+        try:
+            st.add_turn(Turn(user=message, assistant=reply, recipients=[], shown_products=[], at=now))
+            steps.add("save_memory", "ok", "turn saved", t0)
+        except Exception as exc:
+            logger.error("save_memory failed: {}", exc)
+            steps.add("save_memory", "error", "could not save the turn", t0)
+        steps.add("distill", "skipped", "small talk: nothing to remember", time.perf_counter())
+        return TurnResult(answer=reply, route=route, constraints=TurnConstraints(), events=list(steps.events),
+                          metrics={"router_confidence": 1.0, "small_talk": 1.0})
 
     def _draft_and_reflect(self, state: AgentState, steps: _Steps) -> ReflectOutcome:
         draft = self._call(steps, "synthesise", lambda: self.synthesiser.run(state),

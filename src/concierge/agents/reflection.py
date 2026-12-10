@@ -159,12 +159,12 @@ def _names(state: AgentState, ids) -> str:
     return ", ".join(str(hits[i].payload.get("name") or i) if i in hits else i for i in ids)
 
 
-def _round_summary(i: int, blocking: list[Violation]) -> str:
+def _round_summary(i: int, blocking: list[Violation], critic_skipped: bool = False) -> str:
     if not blocking:
         return f"round {i}: passed"
     code = sum(v.source == "safety_check" for v in blocking)
-    return (f"round {i}: {len(blocking)} violation(s): {code} by safety check, {len(blocking) - code} by critic"
-            f" — {blocking[0].detail}")
+    who = "critic skipped" if critic_skipped else f"{len(blocking) - code} by critic"
+    return f"round {i}: {len(blocking)} violation(s): {code} by safety check, {who} — {blocking[0].detail}"
 
 
 def safe_fallback(state: AgentState, violations: list[Violation], allowed_ids: list[str], max_products: int,
@@ -221,7 +221,11 @@ def _with_notes(draft: Draft, notes: list[Violation]) -> Draft:
 
 
 class Reflector:
-    """Draft → Reflect (critic + code safety check) → Revise, at most `reflection.max_iterations` Reflect rounds."""
+    """Draft → Reflect (critic + code safety check) → Revise, at most `reflection.max_iterations` Reflect rounds.
+
+    An FAQ-only answer gets `reflection.faq_max_iterations` rounds (one), then the honest FAQ fallback. A round
+    whose code safety check already failed skips the critic call (`reflection.skip_critic_when_code_fails`).
+    """
 
     def __init__(self, critic: Critic | None = None, reviser: Reviser | None = None,
                  settings: Settings | None = None) -> None:
@@ -259,13 +263,17 @@ class Reflector:
         researched = passed = False
         preference: float | None = None
         last_blocking: list[Violation] = []
+        faq_only = state.route is not None and state.route.intents == ["faq"]
+        rounds = min(cfg.faq_max_iterations, cfg.max_iterations) if faq_only else cfg.max_iterations
         i = 0
-        for i in range(1, cfg.max_iterations + 1):
+        for i in range(1, rounds + 1):
             t0 = time.perf_counter()
             code = check_draft(state, draft)
             critic: list[Violation] = []
             critic_ran = False
-            if cfg.critic_enabled:
+            # the code check already failed this round: Revise is certain, so the critic call would only add time
+            skip = cfg.skip_critic_when_code_fails and any(v.blocking for v in code)
+            if cfg.critic_enabled and not skip:
                 hits = _hit_map(state)
                 verdict = self.critic.run(state, draft, [hits[x] for x in recommended_ids(state, draft)])
                 critic_ran = verdict.error is None
@@ -282,13 +290,14 @@ class Reflector:
             if critic_ran:
                 flagged = {v.product_id for v in critic}
                 missed += sum(1 for v in code if v.blocking and v.product_id not in flagged)
-            emit("reflect", "error" if blocking else "ok", _round_summary(i, blocking), t0)
+            emit("reflect", "error" if blocking else "ok",
+                 _round_summary(i, blocking, critic_skipped=skip and cfg.critic_enabled), t0)
             last_blocking = blocking
             if not blocking:
                 draft, passed = _with_notes(draft, [v for v in code if not v.blocking]), True
                 break
             removed |= {v.product_id for v in blocking if v.product_id and v.type not in KEEP_PRODUCT_TYPES}
-            if i == cfg.max_iterations:
+            if i == rounds:
                 break
             allowed = self._allowed(state, removed)
             if research and not researched and removed and len(allowed) < max_products:

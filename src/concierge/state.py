@@ -53,6 +53,7 @@ class TurnConstraints(BaseModel):
 # RouteParams keys that are not TurnConstraints fields (`occasion` is both, so it stays where it was given).
 _PARAM_KEYS = ("recipient", "district", "delivery_date", "search_text", "time_sensitive", "repeat_past_gift",
                "perishable")
+_FLAG_PARAMS = ("repeat_past_gift", "time_sensitive", "perishable")
 
 
 class RouteParams(BaseModel):
@@ -90,3 +91,17 @@ class RouteDecision(BaseModel):
     reasoning: str = ""
     params: RouteParams = RouteParams()
     clarify: str | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _flag_written_as_intent(cls, data: object) -> object:
+        """gpt-4o-mini sometimes lists a true flag param as an intent (["catalog_search", "repeat_past_gift"]):
+        move it into params instead of a failed parse and a retry. Any other unknown intent still fails."""
+        if not isinstance(data, dict) or not isinstance(data.get("intents"), list):
+            return data
+        flags = [i for i in data["intents"] if i in _FLAG_PARAMS]
+        if not flags:
+            return data
+        params = dict(data.get("params") or {})
+        params.update({f: True for f in flags})
+        return {**data, "intents": [i for i in data["intents"] if i not in _FLAG_PARAMS], "params": params}

@@ -16,6 +16,7 @@ from loguru import logger
 from pydantic import BaseModel, ValidationError
 
 from concierge import tracing
+from concierge.agents.small_talk import is_small_talk
 from concierge.config import PROJECT_ROOT, get_settings
 from concierge.ingest.rules_config import get_profile_mapping, get_tag_rules, get_taxonomy, normalise
 from concierge.llm.client import LLMError, chat_json, embed
@@ -63,8 +64,7 @@ def should_distill(message: str, intents: list[str] | None, matched_recipients: 
     text = message.strip()
     if len(text) < get_settings().distill.min_message_chars:
         return False, "message too short"
-    plain = re.sub(r"[^\w\s]", "", text.lower()).strip()
-    if plain in {s.lower() for s in get_tag_rules().small_talk}:
+    if is_small_talk(text):
         return False, "small talk"
     if intents == ["direct"] and not matched_recipients:
         return False, "direct chat with no recipient"

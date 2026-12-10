@@ -147,6 +147,8 @@ class ReflectionSettings(_Section):
     safety_check_enabled: bool
     critic_enabled: bool = True
     research_top_k: int = 15
+    faq_max_iterations: int = 1             # FAQ-only answers: one round, then the honest FAQ fallback
+    skip_critic_when_code_fails: bool = True  # the code check already failed the round: no critic call
 
 
 class EnrichmentSettings(_Section):

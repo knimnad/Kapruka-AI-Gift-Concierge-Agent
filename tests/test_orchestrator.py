@@ -525,3 +525,31 @@ def test_distill_sends_one_memory_saved_event_per_real_change_before_distill(tmp
     assert tail[1].data == {"recipient": "wife", "field": "district", "action": "update", "old": "Colombo",
                             "new": "Kandy"}
     orch.close()
+
+
+# ---------- small-talk fast path (2026-12-10) ----------
+
+class NoRouter:
+    def run(self, *a, **kw):
+        raise AssertionError("the router must not run for small talk")
+
+
+def test_small_talk_gets_a_fixed_reply_with_no_llm(tmp_path):
+    orch, parts = make(tmp_path, CAT_LOG)
+    orch.router = NoRouter()
+    seen = []
+    r = orch.run_turn("u1", "s1", "Hi!", now=NOW, on_event=seen.append)
+    assert r.answer.startswith("Hello") and r.route.intents == ["direct"] and r.products == []
+    assert [e.step for e in seen] == ["route", "save_memory", "distill"]
+    assert seen[0].summary == "small talk: fixed reply (no LLM)" and seen[2].status == "skipped"
+    assert parts["reflector"].calls == [] and parts["distiller"].runs == 0
+    assert ShortTermMemory("s1", sessions_dir=tmp_path).turns[-1].user == "Hi!"
+    orch.close()
+
+
+def test_small_talk_inside_a_real_request_still_routes(tmp_path):
+    orch, parts = make(tmp_path, CAT_LOG)
+    r = orch.run_turn("u1", "s1", "hi, a nut-free cake to Kandy", now=NOW)
+    orch.wait_for_background()
+    assert [p.id for p in r.products] == ["c1"] and parts["reflector"].calls
+    orch.close()

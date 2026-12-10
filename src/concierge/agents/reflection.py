@@ -176,6 +176,8 @@ def safe_fallback(state: AgentState, violations: list[Violation], allowed_ids: l
     alternatives were never judged for it, so none are listed.
     """
     blocking = [v for v in violations if v.blocking]
+    if state.route and state.route.intents == ["faq"]:
+        return _faq_fallback(state)
     needs = list(dict.fromkeys(NEED_WORDS.get(v.type, v.type) for v in blocking))
     parts = ["I'm sorry, I couldn't prepare a recommendation that I'm sure meets every need this time"
              + (f" ({', '.join(needs)})." if needs else ".")]
@@ -197,6 +199,15 @@ def safe_fallback(state: AgentState, violations: list[Violation], allowed_ids: l
         body = (synthesiser or Synthesiser()).enforce_rules(body, state)
     return Draft(answer=f"{body.answer}\n\n{FALLBACK_QUESTION}", product_ids=body.product_ids,
                  asked_question=True, from_fallback=True)
+
+
+def _faq_fallback(state: AgentState) -> Draft:
+    """A question about Kapruka the sources could not confirm: point to the pages, never ask about gifts (eval S29)."""
+    parts = ["I'm sorry, I couldn't confirm the answer to this from Kapruka's pages."]
+    if state.faq and state.faq.sources:
+        parts.append("You can check Kapruka's own pages here: " + ", ".join(state.faq.sources[:3]))
+    parts.append("Kapruka's support team can also confirm it for you.")
+    return Draft(answer="\n\n".join(parts), product_ids=[], from_fallback=True)
 
 
 def _with_notes(draft: Draft, notes: list[Violation]) -> Draft:

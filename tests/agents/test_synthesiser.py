@@ -170,3 +170,10 @@ def test_writer_prompts_leave_product_links_to_the_product_cards():
     from concierge.llm.prompts import REFLECTION_REVISE, SYNTHESISER_SYSTEM
     for p in (SYNTHESISER_SYSTEM, REFLECTION_REVISE):
         assert "do not write product links" in p.text.lower()
+
+
+def test_writer_prompt_says_plainly_when_the_faq_sources_do_not_answer():
+    # eval S29: "are you delivering on Poya day?" got "Yes" from pages that never mention Poya
+    from concierge.llm.prompts import SYNTHESISER_SYSTEM
+    text = SYNTHESISER_SYSTEM.text
+    assert "do not answer the exact question" in text and "never answer yes or no without a source" in text

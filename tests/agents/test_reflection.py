@@ -435,3 +435,38 @@ def test_revise_prompt_prefers_fewer_products_to_a_poor_fit():
     # eval S10: each revise filled the list back to 3 with another romantic bouquet, so every round failed
     from concierge.llm.prompts import REFLECTION_REVISE
     assert "never fill the list" in REFLECTION_REVISE.text.lower()
+
+
+def test_critic_prompt_uses_only_this_turns_budget():
+    # eval S24: "gold earrings for my wife" (no occasion) was failed 3 times on her anniversary-only budget
+    from concierge.llm.prompts import REFLECTION_CRITIC
+    text = REFLECTION_CRITIC.text
+    assert "constraints.budget_max_lkr" in text
+    assert "another occasion does not apply" in text
+
+
+def test_critic_prompt_passes_an_honest_the_sources_do_not_say():
+    # eval S29: "the pages don't mention Poya-day delivery" was failed for not being in the sources
+    from concierge.llm.prompts import REFLECTION_CRITIC
+    assert "the sources do not cover" in REFLECTION_CRITIC.text
+
+
+def test_revise_prompt_never_turns_an_faq_answer_into_a_gift_question():
+    # eval S29: with no products, revise asked "could you specify a different occasion or budget?"
+    from concierge.llm.prompts import REFLECTION_REVISE
+    text = REFLECTION_REVISE.text
+    assert "the customer asked for products" in text
+    assert "never ask about gifts" in text
+
+
+def test_fallback_for_an_faq_only_turn_points_to_the_sources_without_a_gift_question():
+    from concierge.agents.reflection import FALLBACK_QUESTION, safe_fallback
+    from concierge.agents.types import FaqResult
+    st = state(hits=[]).model_copy(update={
+        "route": RouteDecision.model_validate({"intents": ["faq"], "confidence": 0.9, "params": {}}),
+        "catalog": None, "faq": FaqResult(sources=["https://www.kapruka.com/online/samedaydelivery"])})
+    grounding = [Violation(product_id=None, type="grounding", detail="no source mentions Poya", source="critic")]
+    d = safe_fallback(st, grounding, [], 3)
+    assert FALLBACK_QUESTION not in d.answer and "gift" not in d.answer.lower()
+    assert "https://www.kapruka.com/online/samedaydelivery" in d.answer
+    assert d.from_fallback and d.product_ids == []

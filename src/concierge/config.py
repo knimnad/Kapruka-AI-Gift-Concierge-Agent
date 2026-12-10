@@ -25,6 +25,7 @@ class _Section(BaseModel):
 class EnvSettings(_Section):
     llm_provider: Literal["openai", "gemini", "openrouter"] = "openai"
     llm_model: str = "gpt-4o-mini"
+    critic_model: str | None = None   # Reflect critic only; unset = llm_model
     openai_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
     openrouter_api_key: SecretStr | None = None

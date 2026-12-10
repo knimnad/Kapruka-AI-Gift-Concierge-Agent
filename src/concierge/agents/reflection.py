@@ -1,27 +1,26 @@
 """Reflect / Revise (CLAUDE.md Phase 4, design 2026-12-09-phase4): the course's Reflection pattern.
 
-Reflect = the LLM critic + the code safety check (agents/safety_check.py). Revise = an LLM that fixes the draft from
+Reflect = the LLM critic + the code safety check (agents/safety_check.py); it passes only when both pass, and the
+critic never sees the code check's result (user decision 2026-12-10). Revise = an LLM that fixes the draft from
 the merged critique, offered only the products that are still allowed.
 """
 from __future__ import annotations
 
 import json
-import re
 import time
 from collections.abc import Callable
 
 from loguru import logger
 
 from concierge import tracing
-from concierge.agents.safety_check import check_draft, enabled, in_text, recommended_ids
+from concierge.agents.safety_check import check_draft, recommended_ids
 from concierge.agents.synthesiser import Synthesiser, memory_view
 from concierge.agents.types import (AgentState, CatalogResult, CriticVerdict, Draft, ReflectOutcome,
                                     Violation)
 from concierge.config import Settings, get_settings
-from concierge.ingest.rules_config import get_tag_rules
 from concierge.llm.client import chat_json
 from concierge.llm.prompts import get_prompt_text
-from concierge.memory.long_term import CatalogHit, split_allergens
+from concierge.memory.long_term import CatalogHit
 
 CRITIC_PROMPT = "kapruka-reflection-critic"
 REVISE_PROMPT = "kapruka-reflection-revise"
@@ -40,12 +39,7 @@ def _card(h: CatalogHit, state: AgentState) -> dict:
     card["description"] = str(p.get("description") or "")[:DESCRIPTION_CHARS]
     if h.id in per:
         card["delivery"] = per[h.id].reason
-    if enabled():  # switched off: the critic must not read "passed"
-        view = state.model_copy(update={"catalog": CatalogResult(hits=[h])})
-        issues = [v.detail for v in check_draft(view, Draft(answer="", product_ids=[h.id]))
-                  if v.blocking and v.type != "warning"]
-        card["code_safety_check"] = "; ".join(issues) or "passed"
-    return card
+    return card  # no code check result: the critic judges on its own (user decision 2026-12-10)
 
 
 def critic_inputs(state: AgentState, draft: Draft, recommended: list[CatalogHit]) -> dict:
@@ -84,7 +78,8 @@ class Critic:
             messages = [{"role": "system", "content": get_prompt_text(CRITIC_PROMPT)},
                         {"role": "user", "content": json.dumps(critic_inputs(state, draft, recommended),
                                                                ensure_ascii=False, default=str)}]
-            verdict = self.chat_json_fn(messages, CriticVerdict, name="reflection_critic")
+            verdict = self.chat_json_fn(messages, CriticVerdict, name="reflection_critic",
+                                        model=get_settings().env.critic_model)
             return verdict.model_copy(update={"error": None})
         except Exception as exc:  # the critic must never break a turn (design §4.4)
             logger.warning("reflection critic failed: {}", exc)
@@ -132,7 +127,7 @@ NEED_WORDS = {"allergy": "allergies", "dietary": "dietary needs", "age": "age", 
               "stock": "stock", "delivery": "the delivery date", "warning": "unverified ingredients",
               "grounding": "facts I could not confirm", "preference": "their tastes", "occasion": "the occasion",
               "size": "sizes"}
-# Critic claims the code check decides exactly from the product's tags (see _overrule_tag_claims).
+# Violation types the code check also decides from the product's tags (used by safe_fallback).
 TAG_TYPES = {"allergy", "dietary", "budget", "stock"}
 # Fixed by rewording (a missing warning line, a wrong price or fact), not by removing the product.
 KEEP_PRODUCT_TYPES = {"warning", "grounding"}
@@ -205,65 +200,6 @@ def _with_notes(draft: Draft, notes: list[Violation]) -> Draft:
     return draft.model_copy(update={"answer": answer})
 
 
-ALLERGY_WINDOW = 60  # characters between "allerg..." and the allergen word in the message / memory
-
-
-def _said(state: AgentState) -> str:
-    """What the customer and memory say about the recipient: the message plus this turn's memory view."""
-    memory = json.dumps(memory_view(state), ensure_ascii=False, default=str) if state.recall else ""
-    return " ".join(f"{state.message} {memory}".lower().split())
-
-
-def _allergy_stated(word: str, said: str) -> bool:
-    w, gap = rf"(?<!\w){re.escape(word)}(?!\w)", rf".{{0,{ALLERGY_WINDOW}}}"
-    return bool(re.search(rf"allerg{gap}{w}|{w}{gap}allerg", said))
-
-
-def _need_the_code_missed(v: Violation, hit: CatalogHit, state: AgentState, said: str) -> bool:
-    """The critic names a need the recipient has (stated in the message or memory) that this turn's constraints
-    lack, and the product's own tags break it. The code check never saw that need, so the claim must block: the
-    critic is the second net when the router misses an allergy or a diet."""
-    rules, p, c, claim = get_tag_rules(), hit.payload, state.constraints, v.detail.lower()
-    if v.type == "allergy":
-        al = split_allergens(c)
-        covered = set(al.named) | set(al.strict) | set(al.household)
-        present = set(p.get("allergens") or []) | set(p.get("may_contain_allergens") or [])
-        for a in sorted(present - covered - {"unknown"}):
-            words = [a, *rules.allergens.get(a, [])]
-            if any(in_text(w, claim) for w in words) and any(_allergy_stated(w, said) for w in words):
-                return True
-    if v.type == "dietary":
-        have = set(p.get("dietary") or [])
-        for d, words in rules.dietary.items():
-            if d in c.dietary or d in have:
-                continue
-            ws = [d.replace("_", " "), *words]
-            if any(in_text(w, claim) for w in ws) and any(in_text(w, said) for w in ws):
-                return True
-    return False
-
-
-def _overrule_tag_claims(critic: list[Violation], code: list[Violation], state: AgentState) -> list[Violation]:
-    """A critic claim about a product's tags (allergens, diet, budget, stock) on a product the code check passed
-    does not block: both read the same tags, and the code reads them exactly (gpt-4o-mini called a verified nut-free
-    cake unsafe because it "contains gluten, dairy and eggs"). It stays in the record, marked as overruled.
-
-    Two exceptions keep the claim blocking: the code check is switched off, or the claim is about a need the
-    recipient stated that this turn's constraints lack (_need_the_code_missed)."""
-    if not enabled():
-        return critic
-    hits = _hit_map(state)
-    failed = {v.product_id for v in code if v.blocking}
-    said = _said(state)
-    out = []
-    for v in critic:
-        if (v.type in TAG_TYPES and v.product_id in hits and v.product_id not in failed
-                and not _need_the_code_missed(v, hits[v.product_id], state, said)):
-            v = v.model_copy(update={"blocking": False, "detail": f"(overruled by the code check) {v.detail}"})
-        out.append(v)
-    return out
-
-
 class Reflector:
     """Draft → Reflect (critic + code safety check) → Revise, at most `reflection.max_iterations` Reflect rounds."""
 
@@ -316,7 +252,6 @@ class Reflector:
                 if not verdict.passed:
                     critic = [Violation(product_id=v.product_id, type=v.type, detail=v.detail, source="critic")
                               for v in verdict.violations]
-                    critic = _overrule_tag_claims(critic, code, state)
             blocking = [v for v in code + critic if v.blocking]
             every.extend(code + critic)
             by_code += sum(v.source == "safety_check" for v in blocking)

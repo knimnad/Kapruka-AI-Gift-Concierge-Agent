@@ -11,6 +11,11 @@ llm:
     # OpenRouter model names (same per-token price as the provider)
     openai/gpt-4o-mini: {input: 0.15, output: 0.60}
     google/gemini-2.0-flash-001: {input: 0.10, output: 0.40}
+    # critic candidates (OpenRouter list prices, checked 2026-12-10)
+    openai/gpt-4.1-mini: {input: 0.40, output: 1.60}
+    openai/gpt-4.1: {input: 2.00, output: 8.00}
+    anthropic/claude-haiku-5.5: {input: 0.10, output: 0.50}
+    google/gemini-3.6-flash: {input: 0.75, output: 3.75}
 embeddings:
   batch_size: 64
   cache_size: 2048          # in-process LRU for repeated texts

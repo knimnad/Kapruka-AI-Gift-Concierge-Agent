@@ -259,12 +259,11 @@ def test_critic_memory_leaves_out_the_previous_recipient():
     assert mem["recipients"] == [] and mem["structured"] == {}
 
 
-def test_critic_cards_carry_the_code_check_result():
+def test_critic_cards_never_carry_the_code_check_result():
+    """The critic judges on its own (user decision 2026-12-10): it must not copy the code check's verdict."""
     fake = Fake(CriticVerdict(passed=True))
     Critic(chat_json_fn=fake).run(state(), Draft(answer="Two cakes.", product_ids=["nut", "safe"]))
-    cards = {c["id"]: c for c in user_json(fake)["recommended_products"]}
-    assert cards["safe"]["code_safety_check"] == "passed"
-    assert "nuts" in cards["nut"]["code_safety_check"]
+    assert all("code_safety_check" not in c for c in user_json(fake)["recommended_products"])
 
 
 def test_fallback_ends_with_the_question_after_warnings():
@@ -277,14 +276,15 @@ def test_fallback_ends_with_the_question_after_warnings():
     assert d.product_ids == ["u"] and "Almond" not in d.answer
 
 
-def test_critic_tag_claim_on_code_passed_product_does_not_block():
-    wrong = CriticVerdict.model_validate({"pass": False, "violations": [
+def test_critic_tag_claim_on_code_passed_product_blocks():
+    """Both checks must pass (user decision 2026-12-10): a critic tag claim blocks even when the code check passed."""
+    claim = CriticVerdict.model_validate({"pass": False, "violations": [
         {"product_id": "safe", "type": "allergy", "detail": "contains gluten, dairy and eggs"}]})
-    r, cf, rf = reflector(critic_outs=(wrong,))
+    r, cf, rf = reflector(critic_outs=(claim, CriticVerdict(passed=True)), revise_outs=(Draft(answer="No cake fits."),))
     out = r.run(state(), SAFE_DRAFT)
-    assert out.passed and out.iterations == 1 and rf.calls == [] and out.by_critic == 0
-    over = [v for v in out.violations if v.source == "critic"]
-    assert len(over) == 1 and not over[0].blocking and over[0].detail.startswith("(overruled by the code check)")
+    assert out.iterations == 2 and len(rf.calls) == 1 and out.by_critic == 1
+    assert "safe" not in out.draft.product_ids
+    assert all(v.blocking for v in out.violations if v.source == "critic")
 
 
 def test_critic_tag_claim_on_code_failed_product_still_blocks():
@@ -375,3 +375,21 @@ def test_crashing_critic_inputs_do_not_break_the_turn(monkeypatch):
     monkeypatch.setattr(rf_mod, "critic_inputs", boom)
     out = Critic(chat_json_fn=Fake(CriticVerdict(passed=True))).run(state(), SAFE_DRAFT)
     assert out.passed and out.error and "bad memory shape" in out.error
+
+
+def test_critic_uses_its_own_model_when_set(monkeypatch):
+    from concierge.agents import reflection as rf_mod
+    s = get_settings()
+    own = s.model_copy(update={"env": s.env.model_copy(update={"critic_model": "openai/gpt-4.1-mini"})})
+    monkeypatch.setattr(rf_mod, "get_settings", lambda: own)
+    fake = Fake(CriticVerdict(passed=True))
+    Critic(chat_json_fn=fake).run(state(), SAFE_DRAFT)
+    assert fake.calls[0]["model"] == "openai/gpt-4.1-mini"
+
+
+def test_critic_uses_the_main_model_when_unset():
+    from concierge.config import EnvSettings
+    assert EnvSettings.from_env({"CRITIC_MODEL": ""}).critic_model is None
+    fake = Fake(CriticVerdict(passed=True))
+    Critic(chat_json_fn=fake).run(state(), SAFE_DRAFT)
+    assert fake.calls[0].get("model") is None

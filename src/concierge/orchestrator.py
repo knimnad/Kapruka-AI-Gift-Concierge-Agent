@@ -23,6 +23,7 @@ from concierge.agents.logistics_agent import LogisticsAgent
 from concierge.agents.reflection import Reflector, safe_fallback
 from concierge.agents.router import Router
 from concierge.agents.synthesiser import Synthesiser, shown_products
+from concierge.agents.turn_view import faq_view, product_cards
 from concierge.agents.types import (AgentState, CatalogResult, Draft, FaqResult, LogisticsResult, ReflectOutcome,
                                     StepEvent, TurnResult)
 from concierge.config import Settings, get_settings
@@ -43,8 +44,9 @@ class _Steps:
         self.events: list[StepEvent] = []
         self.on_event = on_event
 
-    def add(self, step: str, status: str, summary: str, t0: float) -> None:
-        ev = StepEvent(step=step, status=status, summary=summary, latency_ms=int((time.perf_counter() - t0) * 1000))
+    def add(self, step: str, status: str, summary: str, t0: float, data: dict | None = None) -> None:
+        ev = StepEvent(step=step, status=status, summary=summary, latency_ms=int((time.perf_counter() - t0) * 1000),
+                       data=data)
         self.events.append(ev)
         if self.on_event:
             try:
@@ -112,6 +114,10 @@ class Orchestrator:
         t0 = time.perf_counter()
         try:
             changes = self.distiller.run(user_id, message, answer, shown, intents, recipients)
+            for ch in changes:
+                if ch.action in ("new", "update", "removed"):
+                    steps.add("memory_saved", "ok", f"{ch.recipient}: {ch.field} {ch.action} → {ch.new or ch.old}", t0,
+                              data=ch.model_dump(include={"recipient", "field", "action", "old", "new"}))
             steps.add("distill", "ok", f"{len(changes)} memory change(s) saved", t0)
         except Exception as exc:
             logger.error("distill failed: {}", exc)
@@ -197,8 +203,9 @@ class Orchestrator:
                                                         list(route.intents), recipients, steps)
         else:
             self._distill(user_id, message, draft.answer, shown, list(route.intents), recipients, steps)
-        return TurnResult(answer=draft.answer, products=shown, route=route, constraints=constraints,
-                          events=events, metrics=metrics)
+        return TurnResult(answer=draft.answer, products=shown, product_cards=product_cards(draft, state),
+                          faq=faq_view(state), used_facts=list(recall.used_facts), route=route,
+                          constraints=constraints, events=events, metrics=metrics)
 
     def _draft_and_reflect(self, state: AgentState, steps: _Steps) -> ReflectOutcome:
         draft = self._call(steps, "synthesise", lambda: self.synthesiser.run(state),
@@ -242,7 +249,7 @@ class Orchestrator:
                     error=f"{name} is unavailable right now")
                 status, summary = "error", f"{name} unavailable"
             setattr(state, name, out)
-            steps.add(name, status, summary, t0)
+            steps.add(name, status, summary, t0, data=_result_data(name, out))
         # delivery per product when the user asked about delivery or gave a date
         params = state.route.params if state.route else None
         if state.catalog and state.catalog.hits and (want_logistics or (params and params.delivery_date)):
@@ -319,6 +326,15 @@ def _constraints_summary(c) -> str:
     if c.exclude_toxic_to_pets:
         parts.append("pet-safe for " + ", ".join(c.exclude_toxic_to_pets))
     return "; ".join(parts) or "no extra filters"
+
+
+def _result_data(name: str, out) -> dict | None:
+    """The UI's extra flags for one specialist event: CRAG retries, cache hits and live web searches."""
+    if name == "catalog":
+        return {"crag_triggered": out.crag_triggered, "relaxations": list(out.relaxations)}
+    if name == "faq":
+        return {"cag_hit": out.cag_hit, "crag_triggered": out.crag_triggered, "tavily_called": out.tavily_called}
+    return None
 
 
 def _result_summary(name: str, out) -> str:

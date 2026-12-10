@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from concierge.memory.long_term import CatalogHit, FaqHit
-from concierge.memory.recall import RecallResult
+from concierge.memory.recall import RecallResult, UsedFact
 from concierge.memory.semantic import UserProfile
 from concierge.memory.short_term import ShownProduct
 from concierge.state import RouteDecision, TurnConstraints
@@ -20,6 +20,7 @@ class StepEvent(BaseModel):
     status: Literal["ok", "skipped", "error"]
     summary: str
     latency_ms: int = 0
+    data: dict | None = None  # small structured extras for the UI (CRAG, cache, memory change)
 
 
 class DeliveryResult(BaseModel):
@@ -146,9 +147,40 @@ class AgentState(BaseModel):
     direct: DirectResult | None = None
 
 
+class DeliveryBadge(BaseModel):
+    """The UI's delivery badge for one product card."""
+
+    feasible: bool
+    earliest_date: date | None = None
+    reason: str = ""
+
+
+class ProductCard(BaseModel):
+    """One product as the UI shows it: real catalog fields only, the photo from the original image_url."""
+
+    id: str
+    name: str
+    price_lkr: float | None = None
+    image_url: str | None = None
+    availability: str | None = None
+    url: str | None = None
+    delivery: DeliveryBadge | None = None
+
+
+class FaqView(BaseModel):
+    """FAQ source links and where the answer came from (cache or live web)."""
+
+    sources: list[str] = []
+    from_cache: bool = False
+    live_web: bool = False
+
+
 class TurnResult(BaseModel):
     answer: str
     products: list[ShownProduct] = []
+    product_cards: list[ProductCard] = []
+    faq: FaqView | None = None
+    used_facts: list[UsedFact] = []
     route: RouteDecision
     constraints: TurnConstraints
     events: list[StepEvent] = []

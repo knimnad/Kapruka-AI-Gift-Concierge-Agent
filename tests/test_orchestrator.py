@@ -469,3 +469,58 @@ def test_run_turn_passes_tags_to_the_trace(tmp_path, monkeypatch):
     orch.run_turn("u1", "s1", "a cake", now=NOW, tags=["eval"])
     assert seen["tags"] == ["eval"]
     orch.close()
+
+
+# ---------- Phase 6: output for the UI ----------
+
+class RecallWithFacts(FakeRecall):
+    def run(self, user_id, message, st, topic_first=True):
+        from concierge.memory.recall import UsedFact
+        return RecallResult(recipients=["wife"], recalled_st=st.turns,
+                            used_facts=[UsedFact(recipient="wife", field="allergies", value="nuts", how="exact")])
+
+
+def test_turn_result_carries_cards_faq_and_used_facts(tmp_path):
+    orch, parts = make(tmp_path, CAT_LOG)
+    orch.recall = RecallWithFacts()
+    r = orch.run_turn("u1", "s1", "a nut-free cake to Kandy", now=NOW)
+    assert [c.id for c in r.product_cards] == [p.id for p in r.products] == ["c1"]
+    assert r.product_cards[0].price_lkr == 4500 and r.faq is None
+    assert [(f.field, f.value) for f in r.used_facts] == [("allergies", "nuts")]
+    orch.close()
+
+
+class CragCatalog(FakeCatalog):
+    def run(self, state):
+        out = super().run(state)
+        return out.model_copy(update={"crag_triggered": True, "relaxations": ["budget +20%"]})
+
+
+def test_catalog_event_reports_crag_in_its_data(tmp_path):
+    orch, _ = make(tmp_path, CAT_LOG, catalog=CragCatalog())
+    r = orch.run_turn("u1", "s1", "cake", now=NOW)
+    ev = {e.step: e for e in r.events}["catalog"]
+    assert ev.data["crag_triggered"] is True and ev.data["relaxations"] == ["budget +20%"]
+    orch.close()
+
+
+class ChangingDistiller(FakeDistiller):
+    def run(self, user_id, message, answer, shown, intents, matched):
+        from concierge.memory.distill import Change
+        super().run(user_id, message, answer, shown, intents, matched)
+        return [Change(recipient="wife", field="likes", action="new", new="orchids"),
+                Change(recipient="wife", field="likes", action="duplicate", new="dark chocolate"),
+                Change(recipient="wife", field="district", action="update", old="Colombo", new="Kandy")]
+
+
+def test_distill_sends_one_memory_saved_event_per_real_change_before_distill(tmp_path):
+    orch, _ = make(tmp_path, CAT_LOG, distiller=ChangingDistiller())
+    seen = []
+    orch.run_turn("u1", "s1", "she loves orchids and moved to Kandy", now=NOW, on_event=seen.append)
+    orch.wait_for_background()
+    tail = [e for e in seen if e.step in ("memory_saved", "distill")]
+    assert [e.step for e in tail] == ["memory_saved", "memory_saved", "distill"]
+    assert tail[0].summary == "wife: likes new → orchids"
+    assert tail[1].data == {"recipient": "wife", "field": "district", "action": "update", "old": "Colombo",
+                            "new": "Kandy"}
+    orch.close()

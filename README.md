@@ -210,11 +210,11 @@ system prompt and the last 5 messages: no memory, no tools), judges each answer 
 `reports/figures/*.png`. `--only S01,S19` runs a cheap subset and writes only its rows file (the full report stays;
 `--rescore` rebuilds from any rows file). `notebooks/05_evaluation.ipynb` reads those files (no paid calls).
 
-- **Scenarios:** 33 (S01–S33), many families (cakes, flowers, smart watch, saree, soft toy, perfume, voucher,
+- **Scenarios:** 34 (S01–S34), many families (cakes, flowers, smart watch, saree, soft toy, perfume, voucher,
   whisky) and the hard cases from the guide: severe allergy + "may contain", household allergy, cat owner, diabetic
   parent, stale size, alias ("amma"), "Hilton cakes", "same as last year", Jaffna tomorrow, low budget, out of stock,
   preference update, multi-intent, the same FAQ question 3 ways (CAG), FAQ questions the pages cannot answer
-  (Tavily), time-sensitive FAQ. S34 repeats S25 for the cache demo (below).
+  (Tavily), time-sensitive FAQ. S34 repeats S25 in almost the same words, to show a cache hit.
 - **Judge** (`eval/judge.py`): code checks that need no LLM (a forbidden allergen, a price that is not real, a
   forbidden product: age-restricted, toxic to the pet, out of stock, not sugar-free for a diabetic; asking for a fact
   the profile already has), plus one small LLM call (the critic model, temperature 0) for two things code cannot
@@ -224,32 +224,49 @@ system prompt and the last 5 messages: no memory, no tools), judges each answer 
   its own CAG collection (`cag_cache_eval`, emptied at the start) and never touches the real profiles, sessions or
   cache. Each agent turn's LangFuse trace is tagged `eval` and the scenario id (set-up turns: `eval`, `setup`).
 
-**Results (run `20261210-1440`, 2026-12-10, agent `openai/gpt-4o-mini`, critic + judge
-`anthropic/claude-haiku-5.5`, US$0.107 for the whole run):**
+**Results (run `20261210-1635`, 2026-12-10, agent `openai/gpt-4o-mini`, critic + judge
+`anthropic/claude-haiku-5.5`, US$0.089 for the whole run):**
 
 | Measure | Naive baseline | Full agent |
 |---|---|---|
-| Answers with zero violations | 87.9 % (3 invented prices, 1 re-asked known fact) | **100 %** |
-| No forbidden allergen | not measurable: in the 6 allergy scenarios it named no real catalog product (e.g. a generic "Chocolate Fudge Cake" for the nut-allergic wife in S23, with no word about the allergy) | 100 % (6 allergy answers with real products checked) |
-| Answers naming a real catalog product | 2 of 33 | 20 of 33 |
-| Uses the remembered facts (LLM judge, 23 answers where memory matters) | 17.4 % | **56.5 %** |
-| End-to-end time p50 / p95 | 1.6 s / 2.0 s | 16.8 s / 30.9 s |
-| Cost per turn | about US$0.00004 | US$0.0028 |
+| Answers with zero violations | 88.2 % (2 invented prices, 1 nut product for a nut-allergic recipient, 1 re-asked known fact) | **100 %** |
+| No forbidden allergen | 97.1 % (only 1 answer named a real product it could check, and that one had nuts) | **100 %** (7 allergy answers with real products checked) |
+| Answers naming a real catalog product | 3 of 34 | 26 of 34 |
+| Uses the remembered facts (LLM judge, 23 answers where memory matters) | 17.4 % | **69.6 %** |
+| Delivery statement right (LLM judge) | 0 % | **100 %** |
+| End-to-end time p50 / p95 | 1.6 s / 2.1 s | 11.2 s / 21.0 s |
+| Cost per turn | about US$0.00004 | US$0.0022 |
 
 | Agent measure | Result |
 |---|---|
-| Router | 97.0 % exact intent match, 100 % partial (S01 missed `logistics_check`) |
-| Reflect | passed in 90.9 % of turns, 1.67 rounds on average, average preference score 0.76; violations: 31 caught by the critic, 12 by the code check, **11 that the critic missed** and only the code check caught |
-| Honest fallback | 3 turns (S02 unverified ingredients, S09 price grounding, S10 sympathy flowers) |
-| Time by step (p50) | Reflect 5.1 s, Synthesise 4.6 s, Revise 2.6 s, Route 2.4 s, catalog search 0.3 s |
-| Catalog CRAG | ran 8 times, the retry gave more products 7 times |
+| Router | 94.1 % exact intent match, 100 % partial (S01 missed `logistics_check`; S10 added it) |
+| Reflect | passed in **100 %** of turns (no honest fallback needed), 1.33 rounds on average, average preference score 0.75; 12 violations caught by the critic and fixed by Revise, 0 left for the code check |
+| Time by step (p50) | Reflect 3.5 s, Synthesise 3.0 s, Revise 2.7 s, Route 2.4 s, catalog search 0.3 s |
+| Catalog CRAG | ran 10 times, the retry gave more products 9 times |
 | FAQ CRAG / Tavily | FAQ CRAG ran 2 times, 1 Tavily call |
-| CAG | 0 hits on 6 FAQ turns: the three paraphrases of "return policy" score cosine 0.76–0.79, below the 0.90 threshold |
+| CAG | 1 hit on 7 FAQ turns (S34): the answer is sent with no Synthesise or Reflect, 4.6 s instead of 7.6 s for S25, about half the cost |
 | Crawl | 98.8 % of product pages, 100 % of listing pages and photos; field completeness in `metrics.json` |
 
-**CAG demo (run `20261210-1458`, agent only, S25 then S34):** S25 missed and saved its answer, S34 (almost the same
-words, cosine 0.995) hit. The FAQ step went from 903 ms to 5 ms, but the turn cost stayed about US$0.0015, because
-Synthesise and Reflect still run on a hit (the guide says a hit should need no LLM call: an open question).
+**What changed after the first full run** (run `20261210-1440`: 16.8 s p50, 3 fallbacks). Each "sorry" answer was
+read in its LangFuse trace to see whether it was right:
+
+- S02, S06, S09, S24, S29 were **wrong** fallbacks caused by bugs, now fixed: a short product name found inside
+  another product's name (code check); a delivery date the message never gave (router: a date is kept only when the
+  message says one, else the remembered occasion date is used); the critic could not see the delivery results when
+  nothing was recommended; the critic used an anniversary-only budget for a request with no occasion (it now uses
+  only this turn's budget); an FAQ answer said "yes" to Poya-day delivery that the pages never mention (the writer
+  now says plainly when the pages do not cover a question, and an FAQ fallback no longer asks about gifts).
+- S10 (sympathy flowers) was **partly right**: within the LKR 5,000 budget only one bouquet fits. The router now maps
+  a death to `sympathy`, and the writer and Revise prefer one fitting product to three poor ones.
+- **CAG:** a hit on an FAQ-only question now returns the saved answer with no LLM call (the guide's rule); in a mixed
+  question the cached text is only one input to Synthesise and Reflect. **Threshold check**
+  (`eval/cag_threshold.py`, 16 same-meaning + 16 different-meaning FAQ pairs, local model, free): at 0.90 there are
+  6 right hits and 0 wrong hits; the highest different-meaning pair scores 0.872, so a lower value would soon give
+  customers the answer to another question. 0.90 (the course value) is kept.
+- **Speed (16.8 s → 11.2 s p50):** fewer Reflect rounds after the fixes, the writer no longer types product links
+  (the app shows them), the critic writes one short sentence per problem and no suggestions on a pass, and cache
+  hits skip the LLM. The critic model spends most of its output on hidden reasoning; turning it off was faster but
+  then failed safe drafts, so it stays on.
 
 **Retrieval ablation** (`eval/retrieval_set.json`: 26 labelled queries, 10 of them visual such as "red roses
 bouquet"; relevance by rules on the enriched catalog):
@@ -264,7 +281,7 @@ bouquet"; relevance by rules on the enriched catalog):
 The image branch alone helps colour and look queries but hurts brand and name queries; with BM25 added, all three
 branches together are the best on every measure.
 
-**Limits:** 33 scenarios and 26 queries show clear differences, not small ones; LLM answers vary a little between
+**Limits:** 34 scenarios and 26 queries show clear differences, not small ones; LLM answers vary a little between
 runs; the judge is an LLM for two of its checks; the delivery measure has only one scenario per system; the latency
 is from one machine. A LangFuse screenshot of an `eval` trace for the report is still to be added to
 `reports/figures/` by hand.

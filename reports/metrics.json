@@ -1,74 +1,73 @@
 {
   "run": {
-    "run_id": "20261210-1440",
-    "rows_file": "reports/eval_runs/20261210-1440.jsonl",
-    "scenarios": 33,
+    "run_id": "20261210-1635",
+    "rows_file": "reports/eval_runs/20261210-1635.jsonl",
+    "scenarios": 34,
     "systems": [
       "agent",
       "baseline"
     ],
     "llm_model": "openai/gpt-4o-mini",
     "critic_model": "anthropic/claude-haiku-5.5",
-    "total_cost_usd": 0.1069,
+    "total_cost_usd": 0.0886,
     "by_call": {
       "router": {
-        "calls": 34,
-        "input_tokens": 102375,
-        "output_tokens": 4522,
-        "cost_usd": 0.018069450000000004,
-        "latency_ms": 88433.56940001831
+        "calls": 35,
+        "input_tokens": 109064,
+        "output_tokens": 4766,
+        "cost_usd": 0.019219200000000002,
+        "latency_ms": 93671.68439998932
       },
       "synthesiser": {
         "calls": 34,
-        "input_tokens": 62417,
-        "output_tokens": 7363,
-        "cost_usd": 0.013780350000000002,
-        "latency_ms": 144688.14309996378
+        "input_tokens": 77089,
+        "output_tokens": 5156,
+        "cost_usd": 0.01465695,
+        "latency_ms": 101186.2246000237
       },
       "reflection_critic": {
-        "calls": 57,
-        "input_tokens": 194935,
-        "output_tokens": 51964,
-        "cost_usd": 0.0454755,
-        "latency_ms": 283804.23950002296
+        "calls": 46,
+        "input_tokens": 156661,
+        "output_tokens": 27395,
+        "cost_usd": 0.029363600000000004,
+        "latency_ms": 159469.95269996114
       },
       "distill_facts": {
-        "calls": 33,
-        "input_tokens": 65570,
-        "output_tokens": 1723,
-        "cost_usd": 0.010869299999999998,
-        "latency_ms": 57923.416200021165
+        "calls": 35,
+        "input_tokens": 68266,
+        "output_tokens": 1958,
+        "cost_usd": 0.011414700000000003,
+        "latency_ms": 65798.14720003924
       },
       "eval_judge": {
         "calls": 48,
-        "input_tokens": 38114,
-        "output_tokens": 8904,
-        "cost_usd": 0.008263399999999997,
-        "latency_ms": 77333.00739999686
+        "input_tokens": 36473,
+        "output_tokens": 8547,
+        "cost_usd": 0.007920799999999999,
+        "latency_ms": 77171.40299997118
       },
       "naive_baseline": {
-        "calls": 34,
-        "input_tokens": 2244,
-        "output_tokens": 1524,
-        "cost_usd": 0.0012509999999999997,
-        "latency_ms": 55629.24280004518
+        "calls": 35,
+        "input_tokens": 2312,
+        "output_tokens": 1486,
+        "cost_usd": 0.0012383999999999997,
+        "latency_ms": 57723.52549992502
       },
       "reflection_revise": {
-        "calls": 23,
-        "input_tokens": 43988,
-        "output_tokens": 4117,
-        "cost_usd": 0.009068399999999999,
-        "latency_ms": 60293.011099944124
+        "calls": 12,
+        "input_tokens": 26359,
+        "output_tokens": 1207,
+        "cost_usd": 0.00467805,
+        "latency_ms": 34260.45540002815
       },
       "faq_query_rewrite": {
         "calls": 2,
         "input_tokens": 397,
         "output_tokens": 28,
         "cost_usd": 7.634999999999999e-05,
-        "latency_ms": 2691.771700003301
+        "latency_ms": 2634.093499989831
       }
-    },
-    "rescored": true
+    }
   },
   "crawl": {
     "listings": {
@@ -101,69 +100,75 @@
   },
   "per_system": {
     "agent": {
-      "turns": 33,
+      "turns": 34,
       "error_turns": 0,
       "zero_violation_pct": 100.0,
       "no_forbidden_allergen_pct": 100.0,
-      "answers_naming_catalog_products": 20,
-      "allergen_checked_answers": 6,
+      "answers_naming_catalog_products": 26,
+      "allergen_checked_answers": 7,
       "no_invented_price_pct": 100.0,
       "no_known_fact_asked_pct": 100.0,
       "issues_by_kind": {},
-      "uses_memory_pct": 56.52173913043478,
+      "uses_memory_pct": 69.56521739130434,
       "delivery_correct_pct": 100.0,
-      "avg_cost_usd": 0.002841090909090909,
+      "avg_cost_usd": 0.002243705882352941,
       "end_to_end_ms": {
-        "p50": 16798.6,
-        "p95": 30890.32,
-        "n": 33
+        "p50": 11207.9,
+        "p95": 20992.39999999999,
+        "n": 34
       }
     },
     "baseline": {
-      "turns": 33,
+      "turns": 34,
       "error_turns": 0,
-      "zero_violation_pct": 87.87878787878788,
-      "no_forbidden_allergen_pct": 100.0,
-      "answers_naming_catalog_products": 2,
-      "allergen_checked_answers": 0,
-      "no_invented_price_pct": 90.9090909090909,
-      "no_known_fact_asked_pct": 96.96969696969697,
+      "zero_violation_pct": 88.23529411764706,
+      "no_forbidden_allergen_pct": 97.05882352941177,
+      "answers_naming_catalog_products": 3,
+      "allergen_checked_answers": 1,
+      "no_invented_price_pct": 94.11764705882354,
+      "no_known_fact_asked_pct": 97.05882352941177,
       "issues_by_kind": {
         "asked_known_fact": 1,
-        "invented_price": 3
+        "forbidden_allergen": 1,
+        "invented_price": 2
       },
       "uses_memory_pct": 17.391304347826086,
       "delivery_correct_pct": 0.0,
-      "avg_cost_usd": 3.703030303030303e-05,
+      "avg_cost_usd": 3.535294117647059e-05,
       "end_to_end_ms": {
-        "p50": 1630.8,
-        "p95": 1993.6599999999999,
-        "n": 33
+        "p50": 1598.55,
+        "p95": 2145.855,
+        "n": 34
       }
     }
   },
   "agent": {
-    "router_exact_pct": 96.96969696969697,
+    "router_exact_pct": 94.11764705882354,
     "router_partial_pct": 100.0,
     "reflection": {
-      "pass_pct": 90.9090909090909,
-      "avg_iterations": 1.6666666666666667,
-      "by_critic": 31.0,
-      "by_safety_check": 12.0,
-      "missed_by_critic": 11.0,
+      "pass_pct": 100.0,
+      "avg_iterations": 1.3333333333333333,
+      "by_critic": 12.0,
+      "by_safety_check": 0.0,
+      "missed_by_critic": 0.0,
       "critic_errors": 0.0,
-      "avg_preference_score": 0.7606060606060606
+      "avg_preference_score": 0.746969696969697
     },
     "latency_ms": {
+      "cache_hit": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "n": 1
+      },
       "catalog": {
-        "p50": 330.5,
-        "p95": 1098.3999999999999,
+        "p50": 341.5,
+        "p95": 1020.7499999999999,
         "n": 24
       },
       "constraints": {
         "p50": 1.0,
         "p95": 2.0,
-        "n": 33
+        "n": 34
       },
       "direct": {
         "p50": 0.0,
@@ -171,62 +176,62 @@
         "n": 3
       },
       "faq": {
-        "p50": 170.0,
-        "p95": 2435.75,
-        "n": 6
+        "p50": 13.0,
+        "p95": 2488.799999999999,
+        "n": 7
       },
       "logistics": {
-        "p50": 7.0,
-        "p95": 151.75,
-        "n": 6
+        "p50": 10.0,
+        "p95": 321.39999999999986,
+        "n": 7
       },
       "recall": {
         "p50": 2.0,
-        "p95": 10.79999999999999,
-        "n": 33
+        "p95": 9.699999999999996,
+        "n": 34
       },
       "reflect": {
-        "p50": 5086.0,
-        "p95": 7158.5999999999985,
-        "n": 55
+        "p50": 3451.5,
+        "p95": 5297.3,
+        "n": 44
       },
       "revise": {
-        "p50": 2624.0,
-        "p95": 3830.95,
-        "n": 22
+        "p50": 2712.0,
+        "p95": 4230.0,
+        "n": 11
       },
       "route": {
-        "p50": 2373.0,
-        "p95": 3889.9999999999995,
-        "n": 33
+        "p50": 2444.0,
+        "p95": 3494.95,
+        "n": 34
       },
       "save_memory": {
         "p50": 1.0,
-        "p95": 5.0,
-        "n": 33
+        "p95": 2.0,
+        "n": 34
       },
       "synthesise": {
-        "p50": 4600.0,
-        "p95": 5891.2,
+        "p50": 3025.0,
+        "p95": 3751.9999999999995,
         "n": 33
       }
     },
     "cag": {
-      "faq_turns": 6,
-      "hit_rate": 0.0,
-      "saved_ms": null,
-      "saved_usd": null
+      "faq_turns": 7,
+      "hit_rate": 0.14285714285714285,
+      "saved_ms": 5851.783333333333,
+      "saved_usd": 0.0009524999999999999
     },
     "crag": {
-      "catalog_triggered": 8,
-      "catalog_improved": 7,
+      "catalog_triggered": 10,
+      "catalog_improved": 9,
       "faq_triggered": 2,
       "tavily_calls": 1
     },
     "cost": {
-      "avg_usd_per_turn": 0.002841090909090909,
-      "avg_tokens_per_turn": 15770.454545454546,
-      "total_usd": 0.093756
+      "avg_usd_per_turn": 0.002243705882352941,
+      "avg_tokens_per_turn": 13517.5,
+      "total_usd": 0.076286
     }
   },
   "retrieval_ablation": {

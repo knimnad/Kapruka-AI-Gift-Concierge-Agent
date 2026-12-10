@@ -91,6 +91,9 @@ orchestrator:
   max_workers: 3
   distill_in_background: true
   distill_wait_s: 20
+api:
+  distill_wait_s: 20          # keep the SSE stream open after the answer until Distill reports (or this passes)
+  cors_origins: ["http://localhost:5173"]   # the Vite dev server
 enrichment:
   llm_fallback: false   # 2a Step 5: LLM only for products still missing key attributes; test on a sample first
   fallback_sample: 20

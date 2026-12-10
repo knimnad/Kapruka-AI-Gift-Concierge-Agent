@@ -170,6 +170,11 @@ class OrchestratorSettings(_Section):
     distill_wait_s: float = 20
 
 
+class ApiSettings(_Section):
+    distill_wait_s: float = 20  # after the answer, keep the stream open this long for Distill's "memory saved"
+    cors_origins: list[str] = ["http://localhost:5173"]
+
+
 class Settings(_Section):
     env: EnvSettings
     llm: LLMSettings
@@ -188,6 +193,7 @@ class Settings(_Section):
     enrichment: EnrichmentSettings = EnrichmentSettings()
     synthesiser: SynthesiserSettings = SynthesiserSettings()
     orchestrator: OrchestratorSettings = OrchestratorSettings()
+    api: ApiSettings = ApiSettings()
 
     @field_validator("recall")
     @classmethod

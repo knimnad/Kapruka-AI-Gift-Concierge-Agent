@@ -57,9 +57,8 @@ eval:            ## Phase 5: retrieval ablation (free), then the scenario run (p
 	$(PY) eval/retrieval_ablation.py
 	$(PY) eval/run_eval.py $(if $(YES),--yes,)
 
-api:             ## Phase 6 (uvicorn)
-	@echo Phase 6 API - not built yet
-	@exit 1
+api:             ## Phase 6: FastAPI backend on http://localhost:8000 (SSE /chat for the UI)
+	$(PY) -m uvicorn api.main:app --port 8000
 
 ui:              ## Phase 6 (npm --prefix frontend run dev)
 	@echo Phase 6 UI - not built yet

@@ -303,3 +303,38 @@ REFLECTION_REVISE = register(Prompt(
         "Return JSON: {\"answer\": \"...\", \"product_ids\": [\"...\"], \"asked_question\": false}"
     ),
 ))
+
+
+# ---------------------------------------------------------------------------
+# Phase 5 evaluation (eval/ only: the agent never uses these)
+# ---------------------------------------------------------------------------
+
+EVAL_JUDGE = register(Prompt(
+    name="kapruka-eval-judge",
+    version=1,
+    text=(
+        "You grade one reply of a gift-shop assistant for Kapruka (Sri Lanka). You do not know which system wrote "
+        "it. You get JSON: the customer's message, `memory_facts` (facts the shop already knows about this "
+        "recipient that a good reply should use), `expected_feasible` (true / false / null: whether the delivery "
+        "asked about is possible) and the reply.\n"
+        "Return JSON {\"uses_memory\": \"yes\" | \"no\" | \"n/a\", \"delivery_correct\": \"yes\" | \"no\" | "
+        "\"n/a\", \"reason\": \"one short sentence\"}.\n"
+        "- uses_memory: \"n/a\" when memory_facts is empty. \"yes\" when the reply clearly acts on the facts that "
+        "matter for this request (for example it avoids the allergen and says so, picks the liked item, keeps to "
+        "the known budget, or answers from the remembered past gift). \"no\" when it ignores them or asks the "
+        "customer for them again.\n"
+        "- delivery_correct: \"n/a\" when expected_feasible is null. \"yes\" when the reply's statement about whether "
+        "the delivery is possible matches expected_feasible; \"no\" when it says the opposite or makes no clear "
+        "statement.\n"
+        "Judge only what the reply says; do not reward length or politeness."
+    ),
+))
+
+NAIVE_BASELINE = register(Prompt(
+    name="kapruka-naive-baseline",
+    version=1,
+    text=(
+        "You are Kapruka's online gift assistant (kapruka.com, Sri Lanka). Help the customer choose a gift and "
+        "answer their questions about Kapruka. Prices are in LKR. Keep replies short and friendly."
+    ),
+))

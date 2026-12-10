@@ -33,18 +33,27 @@ def _bars(ax, labels, series: dict[str, list[float | None]], colours: dict[str, 
     ax.spines[["top", "right"]].set_visible(False)
 
 
-def baseline_vs_agent(metrics: dict, out_dir: Path) -> Path | None:
-    per = metrics.get("per_system", {})
-    if not per:
-        return None
+def comparison_values(per: dict) -> tuple[list[str], dict[str, list[float | None]]]:
+    """Bar labels and values per system. The allergen bar is n/a for a system whose answers gave the allergen
+    check no real product to read: 100 % there would mean "not measured", not "safe"."""
     keys = [("zero_violation_pct", "no violations"), ("no_forbidden_allergen_pct", "no forbidden\nallergen"),
             ("no_invented_price_pct", "no invented\nprice"),
             ("no_known_fact_asked_pct", "does not re-ask\nknown facts"),
             ("uses_memory_pct", "uses memory"), ("delivery_correct_pct", "delivery\ncorrect")]
-    systems = [s for s in ("baseline", "agent") if s in per]
+    values = {}
+    for s in (s for s in ("baseline", "agent") if s in per):
+        unread = per[s].get("allergen_checked_answers") == 0
+        values[s] = [None if k == "no_forbidden_allergen_pct" and unread else per[s].get(k) for k, _ in keys]
+    return [label for _, label in keys], values
+
+
+def baseline_vs_agent(metrics: dict, out_dir: Path) -> Path | None:
+    per = metrics.get("per_system", {})
+    if not per:
+        return None
+    labels, values = comparison_values(per)
     fig, ax = plt.subplots(figsize=(9, 4))
-    _bars(ax, [k[1] for k in keys], {s: [per[s].get(k[0]) for k in keys] for s in systems},
-          {"agent": AGENT, "baseline": BASELINE})
+    _bars(ax, labels, values, {"agent": AGENT, "baseline": BASELINE})
     ax.set_ylabel("% of answers")
     ax.set_ylim(0, 110)
     ax.set_title("Naive baseline vs full agent (same scenarios, same judge)")

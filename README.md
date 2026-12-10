@@ -207,7 +207,8 @@ calls) and prints the tokens, time and cost per call. One run per model, 2026-12
 every scenario in `eval/scenarios.json` through the **full agent** and a **naive baseline** (the same LLM with a
 system prompt and the last 5 messages: no memory, no tools), judges each answer the same way, and writes
 `reports/eval_runs/<run>.jsonl` (one row per answer, the run details on the last line), `reports/metrics.json` and
-`reports/figures/*.png`. `notebooks/05_evaluation.ipynb` reads those files (no paid calls).
+`reports/figures/*.png`. `--only S01,S19` runs a cheap subset and writes only its rows file (the full report stays;
+`--rescore` rebuilds from any rows file). `notebooks/05_evaluation.ipynb` reads those files (no paid calls).
 
 - **Scenarios:** 33 (S01–S33), many families (cakes, flowers, smart watch, saree, soft toy, perfume, voucher,
   whisky) and the hard cases from the guide: severe allergy + "may contain", household allergy, cat owner, diabetic
@@ -229,7 +230,8 @@ system prompt and the last 5 messages: no memory, no tools), judges each answer 
 | Measure | Naive baseline | Full agent |
 |---|---|---|
 | Answers with zero violations | 87.9 % (3 invented prices, 1 re-asked known fact) | **100 %** |
-| No forbidden allergen | 100 % | 100 % |
+| No forbidden allergen | not measurable: in the 6 allergy scenarios it named no real catalog product (e.g. a generic "Chocolate Fudge Cake" for the nut-allergic wife in S23, with no word about the allergy) | 100 % (6 allergy answers with real products checked) |
+| Answers naming a real catalog product | 2 of 33 | 20 of 33 |
 | Uses the remembered facts (LLM judge, 23 answers where memory matters) | 17.4 % | **56.5 %** |
 | End-to-end time p50 / p95 | 1.6 s / 2.0 s | 16.8 s / 30.9 s |
 | Cost per turn | about US$0.00004 | US$0.0028 |

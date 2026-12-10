@@ -40,6 +40,31 @@ def test_runner_judges_both_systems_the_same_way(tmp_path):
     assert all([i["kind"] for i in r["issues"]] == ["forbidden_allergen"] for r in rows)
 
 
+def test_judged_row_records_the_products_the_checks_read(tmp_path):
+    cat = {"nut": {"id": "nut", "name": "Chocolate Almond Delight Cake", "price_lkr": 5200.0, "allergens": ["nuts"]}}
+    rows = run_eval.run([sc(1), sc(2, tags=[])], ["agent", "baseline"], tmp_path / "r.jsonl",
+                        agent_fn=lambda s, r: turn(ids=["nut"]), baseline_fn=lambda s: turn("Any cake is fine."),
+                        judge_fn=lambda s, a: SoftVerdict(), catalog=cat, run_id="t")
+    agent, baseline = rows[0], rows[1]
+    assert agent["checked_products"] == ["nut"] and agent["allergen_check_applied"] is True
+    assert baseline["checked_products"] == [] and baseline["allergen_check_applied"] is False
+
+
+def test_a_subset_run_keeps_the_full_report(tmp_path, monkeypatch):
+    import eval.baseline
+    monkeypatch.setattr(eval.baseline, "NaiveBaseline", lambda: None)
+    monkeypatch.setattr(run_eval, "baseline_turn_fn", lambda b: (lambda s: turn()))
+    real_run = run_eval.run
+    monkeypatch.setattr(run_eval, "run", lambda *a, **k: real_run(*a, **{**k, "judge_fn": lambda s, x: SoftVerdict()}))
+    for name, path in [("PROJECT_ROOT", tmp_path), ("RUNS_DIR", tmp_path / "runs"),
+                       ("METRICS_PATH", tmp_path / "metrics.json"), ("FIGURES_DIR", tmp_path / "figures")]:
+        monkeypatch.setattr(run_eval, name, path)
+    assert run_eval.main(["--only", "S01", "--systems", "baseline", "--yes"]) == 0
+    rows, meta = run_eval.read_rows(next((tmp_path / "runs").glob("*.jsonl")))
+    assert len(rows) == 1 and meta["scenarios"] == 1
+    assert not (tmp_path / "metrics.json").exists() and not (tmp_path / "figures").exists()
+
+
 def test_runner_needs_yes_before_spending(monkeypatch, capsys):
     def boom(*a, **k):
         raise AssertionError("must not build the agent without --yes")

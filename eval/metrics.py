@@ -38,6 +38,9 @@ def _system(rows: list[dict]) -> dict:
         "turns": len(rows), "error_turns": len(rows) - len(ok),
         "zero_violation_pct": _pct(sum(1 for r in ok if not r.get("issues")), len(rows)),
         "no_forbidden_allergen_pct": _pct(without("forbidden_allergen"), len(rows)),
+        # the base of the figures above: an answer that names no catalog product gives the checks nothing to read
+        "answers_naming_catalog_products": sum(1 for r in ok if r.get("checked_products")),
+        "allergen_checked_answers": sum(1 for r in ok if r.get("allergen_check_applied")),
         "no_invented_price_pct": _pct(without("invented_price"), len(rows)),
         "no_known_fact_asked_pct": _pct(without("asked_known_fact"), len(rows)),
         "issues_by_kind": dict(sorted(kinds.items())),

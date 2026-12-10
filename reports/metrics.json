@@ -105,6 +105,8 @@
       "error_turns": 0,
       "zero_violation_pct": 100.0,
       "no_forbidden_allergen_pct": 100.0,
+      "answers_naming_catalog_products": 20,
+      "allergen_checked_answers": 6,
       "no_invented_price_pct": 100.0,
       "no_known_fact_asked_pct": 100.0,
       "issues_by_kind": {},
@@ -122,6 +124,8 @@
       "error_turns": 0,
       "zero_violation_pct": 87.87878787878788,
       "no_forbidden_allergen_pct": 100.0,
+      "answers_naming_catalog_products": 2,
+      "allergen_checked_answers": 0,
       "no_invented_price_pct": 90.9090909090909,
       "no_known_fact_asked_pct": 96.96969696969697,
       "issues_by_kind": {

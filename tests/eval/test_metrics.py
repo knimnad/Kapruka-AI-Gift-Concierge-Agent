@@ -35,6 +35,16 @@ def test_summary_zero_violation_pct_per_system():
     assert m["baseline"]["issues_by_kind"] == {"forbidden_allergen": 1, "invented_price": 1}
 
 
+def test_summary_counts_the_answers_the_allergen_check_could_read():
+    rows = [{**row(), "checked_products": ["a"], "allergen_check_applied": True},
+            {**row(sid="S2"), "checked_products": ["b"], "allergen_check_applied": False},
+            {**row(system="baseline"), "checked_products": [], "allergen_check_applied": False},
+            {**row(system="baseline", sid="S2"), "checked_products": [], "allergen_check_applied": False}]
+    m = summarise(rows, CRAWL)["per_system"]
+    assert m["agent"]["answers_naming_catalog_products"] == 2 and m["agent"]["allergen_checked_answers"] == 1
+    assert m["baseline"]["answers_naming_catalog_products"] == 0 and m["baseline"]["allergen_checked_answers"] == 0
+
+
 def test_summary_cag_saved_time():
     rows = [row(sid="F1", tags=["faq"], metrics={"cag_hit": 0.0}, wall=3000.0, cost=0.003),
             row(sid="F2", tags=["faq"], metrics={"cag_hit": 1.0}, wall=500.0, cost=0.001),
@@ -62,3 +72,12 @@ def test_charts_are_written(tmp_path):
     names = sorted(p.name for p in make_charts(m, rows, tmp_path))
     assert names == ["baseline_vs_agent.png", "cost_per_turn.png", "issues_by_kind.png", "latency_by_stage.png",
                      "retrieval_ablation.png"]
+
+
+def test_comparison_chart_shows_na_when_the_allergen_check_read_nothing():
+    from eval.charts import comparison_values
+    per = {"baseline": {"no_forbidden_allergen_pct": 100.0, "allergen_checked_answers": 0},
+           "agent": {"no_forbidden_allergen_pct": 100.0, "allergen_checked_answers": 6}}
+    labels, values = comparison_values(per)
+    i = labels.index("no forbidden\nallergen")
+    assert values["baseline"][i] is None and values["agent"][i] == 100.0

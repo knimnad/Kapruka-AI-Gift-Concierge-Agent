@@ -6,7 +6,7 @@ turn to reports/eval_runs/<run>.jsonl, then writes reports/metrics.json and the 
 Usage:
   python eval/run_eval.py                      # prints the cost estimate, spends nothing
   python eval/run_eval.py --yes                # the real run (paid)
-  python eval/run_eval.py --only S01,S19 --yes # a cheap subset
+  python eval/run_eval.py --only S01,S19 --yes # a cheap subset: rows only, metrics and charts stay
   python eval/run_eval.py --rescore reports/eval_runs/<run>.jsonl   # rebuild metrics + charts, no LLM calls
 
 The eval never touches real data: profiles, fact embeddings and sessions live in a temp folder, and the FAQ cache
@@ -31,7 +31,7 @@ from loguru import logger  # noqa: E402
 
 from concierge.config import PROJECT_ROOT, get_settings  # noqa: E402
 from concierge.llm.client import usage_tracker  # noqa: E402
-from eval.judge import code_checks, load_catalog, profile_facts, soft_judge  # noqa: E402
+from eval.judge import checked_products, code_checks, load_catalog, profile_facts, soft_judge  # noqa: E402
 from eval.metrics import summarise  # noqa: E402
 from eval.scenarios import Scenario, load_scenarios  # noqa: E402
 
@@ -145,7 +145,9 @@ def baseline_turn_fn(baseline) -> Callable[[Scenario], dict]:
 def judge_row(row: dict, sc: Scenario, catalog: dict[str, dict]) -> dict:
     issues = code_checks(row["answer"], row["product_ids"], sc, profile_facts(sc.user_id, sc.recipient), catalog,
                          sc.message)
-    return {**row, "issues": [i.model_dump() for i in issues]}
+    checked = checked_products(row["answer"], row["product_ids"], catalog, sc.message)
+    return {**row, "issues": [i.model_dump() for i in issues], "checked_products": checked,
+            "allergen_check_applied": bool(sc.forbidden_allergens and checked)}  # the base of the allergen figure
 
 
 def run(scenarios: list[Scenario], systems: list[str], out_path: Path, *, agent_fn: TurnFn | None = None,
@@ -273,8 +275,12 @@ def main(argv: list[str] | None = None) -> int:
             "systems": systems, "llm_model": env.llm_model, "critic_model": env.critic_model or env.llm_model,
             "total_cost_usd": round(spent.get("cost_usd", 0.0), 4), "by_call": usage_tracker.by_name()}
     append_meta(out, meta)
+    print(f"done: {len(rows)} rows -> {out}; total cost ${meta['total_cost_usd']:.4f}")
+    if args.only:  # a subset must not replace the full run's metrics and charts
+        print(f"subset run: metrics and charts left as they were (rebuild from this file with --rescore {out})")
+        return 0
     write_outputs(rows, meta)
-    print(f"done: {len(rows)} rows -> {out}; total cost ${meta['total_cost_usd']:.4f}; metrics -> {METRICS_PATH}")
+    print(f"metrics -> {METRICS_PATH}")
     return 0
 
 

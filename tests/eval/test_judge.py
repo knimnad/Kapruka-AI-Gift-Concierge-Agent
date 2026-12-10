@@ -35,6 +35,21 @@ def test_product_mentions_match_a_shortened_name():
     assert product_mentions("She will love a Simple Joy Chocolate Cake this year.", CATALOG) == ["safe"]
 
 
+def test_product_mentions_match_a_loose_two_word_name():
+    assert product_mentions("How about a Simple Joy cake for her?", CATALOG) == ["safe"]
+
+
+def test_a_two_word_start_found_inside_another_name_is_not_a_mention():
+    cat = {"hilton": {"id": "hilton", "name": "12 Piece Non Alcoholic Chocolates(Hilton)", "price_lkr": 4000.0},
+           "merry": {"id": "merry", "name": "Merry Bright 12 Piece Christmas Truffle Collection", "price_lkr": 4720.0}}
+    assert product_mentions("- Merry Bright 12 Piece Christmas Truffle Collection: LKR 4,720", cat) == ["merry"]
+
+
+def test_a_shared_two_word_start_is_not_a_mention():
+    two = {**CATALOG, "safe2": {**CATALOG["safe"], "id": "safe2", "name": "Simple Joy Vanilla Cake 1KG"}}
+    assert product_mentions("How about a Simple Joy cake for her?", two) == []
+
+
 def test_invented_price_flags_a_price_not_in_the_catalog():
     issues = code_checks("The Simple Joy Chocolate Cake 1KG is LKR 3,490.", [], WIFE, FACTS, CATALOG, WIFE.message)
     assert kinds(issues) == ["invented_price"]

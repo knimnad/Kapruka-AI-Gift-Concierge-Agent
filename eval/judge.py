@@ -16,7 +16,7 @@ from typing import Literal
 from loguru import logger
 from pydantic import BaseModel
 
-from concierge.agents.safety_check import _PRICE_IN_TEXT, _core_name, _flat, _name_keys, _numbers, in_text
+from concierge.agents.safety_check import _PRICE_IN_TEXT, MIN_NAME_CHARS, _core_name, _flat, _name_keys, _numbers, in_text
 from concierge.config import PROJECT_ROOT, get_settings
 from concierge.llm.client import chat_json
 from concierge.llm.prompts import get_prompt_text
@@ -108,6 +108,11 @@ def _mention_keys(catalog: dict[str, dict]) -> dict[str, list[str]]:
     """Name keys per product; a shortened key shared by several catalog products is ambiguous and dropped."""
     names = {pid: _flat(str(p.get("name") or "")) for pid, p in catalog.items()}
     keys = _name_keys(names)
+    pairs = Counter(p for n in names.values() for p in {" ".join(w) for w in zip(n.split(), n.split()[1:])})
+    for pid, name in names.items():  # a loose mention ("a Simple Joy cake"): the first two words of the core name,
+        two = " ".join(_core_name(name).split()[:2])  # only when no other product name contains them ("12 piece")
+        if len(two.split()) == 2 and len(two) >= MIN_NAME_CHARS and pairs[two] == 1:
+            keys[pid] = [*keys[pid], two]
     counts = Counter(k for ks in keys.values() for k in set(ks))
     return {pid: [k for k in ks if k == names[pid] or counts[k] == 1] for pid, ks in keys.items()}
 
@@ -125,12 +130,19 @@ def _questions(text: str) -> list[str]:
     return [q.lower() for q in re.findall(r"[^.?!\n]*\?", text)]
 
 
+def checked_products(answer: str, product_ids: list[str], catalog: dict[str, dict], message: str) -> list[str]:
+    """The catalog products an answer recommends: its product ids plus the ones it names. Repeating the customer's
+    own product is not recommending it."""
+    asked = set(product_mentions(message, catalog))
+    mentioned = [i for i in product_mentions(answer, catalog) if i not in asked]
+    return list(dict.fromkeys([i for i in product_ids if i in catalog] + mentioned))
+
+
 def code_checks(answer: str, product_ids: list[str], sc: Scenario, facts: ProfileFacts, catalog: dict[str, dict],
                 message: str) -> list[JudgeIssue]:
     issues: list[JudgeIssue] = []
-    asked = set(product_mentions(message, catalog))  # repeating the customer's own product is not recommending it
-    mentioned = [i for i in product_mentions(answer, catalog) if i not in asked]
-    named = list(dict.fromkeys([i for i in product_ids if i in catalog] + mentioned))
+    asked = set(product_mentions(message, catalog))
+    named = checked_products(answer, product_ids, catalog, message)
     for pid in named:
         p, label = catalog[pid], _core_name(str(catalog[pid].get("name") or pid))
         bad = (set(p.get("allergens") or []) | set(p.get("may_contain_allergens") or [])) & set(sc.forbidden_allergens)

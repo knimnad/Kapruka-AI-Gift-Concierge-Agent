@@ -94,12 +94,11 @@ no agent logic lives in the API or the frontend.
 - Frontend: `npm run build` (TypeScript type check + Vite build) as the gate; unit tests for the SSE parser
   and the event reducer with Vitest if approved (see Open questions).
 
-## Open questions (the owner's to answer)
+## Decisions (owner approved the design and both picks, 2026-12-10)
 
-1. **Frontend unit tests:** Vitest (+ jsdom) is a new dev-only npm dependency, not on the guide's list.
-   Pick: add it, for the SSE parser and the event reducer only.
-2. **Image upload ("find something like this")**: optional in the guide; needs a CLIP image-query branch in
-   the catalog search. Pick: leave it out now, add later if there is time.
+1. **Frontend unit tests:** Vitest is added as a dev-only npm dependency, for the SSE parser and the event
+   reducer only (pure functions, so no jsdom).
+2. **Image upload ("find something like this")**: left out of this phase; may be added later if there is time.
 
 ## Left to the builder
 

@@ -195,3 +195,8 @@ def test_the_writer_sees_the_products_shown_earlier_in_this_chat():
 def test_synthesiser_prompt_keeps_earlier_products_as_context_only():
     from concierge.llm.prompts import SYNTHESISER_SYSTEM
     assert "recent_turns" in SYNTHESISER_SYSTEM.text and SYNTHESISER_SYSTEM.version >= 4
+
+
+def test_synthesiser_prompt_keeps_saved_gifts_out_of_chit_chat():
+    from concierge.llm.prompts import SYNTHESISER_SYSTEM
+    assert "direct_note" in SYNTHESISER_SYSTEM.text and SYNTHESISER_SYSTEM.version >= 5

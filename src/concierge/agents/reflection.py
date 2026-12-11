@@ -183,6 +183,8 @@ def safe_fallback(state: AgentState, violations: list[Violation], allowed_ids: l
     blocking = [v for v in violations if v.blocking]
     if state.route and state.route.intents == ["faq"]:
         return _faq_fallback(state)
+    if _chat_only(state):
+        return _chat_fallback(state)
     needs = list(dict.fromkeys(NEED_WORDS.get(v.type, v.type) for v in blocking))
     parts = ["I'm sorry, I couldn't prepare a recommendation that I'm sure meets every need this time"
              + (f" ({', '.join(needs)})." if needs else ".")]
@@ -204,6 +206,23 @@ def safe_fallback(state: AgentState, violations: list[Violation], allowed_ids: l
         body = (synthesiser or Synthesiser()).enforce_rules(body, state)
     return Draft(answer=f"{body.answer}\n\n{FALLBACK_QUESTION}", product_ids=body.product_ids,
                  asked_question=True, from_fallback=True)
+
+
+def _chat_only(state: AgentState) -> bool:
+    """A direct / preference-update answer with no products: chit-chat, a memory question or a "noted" line."""
+    return (state.route is not None and set(state.route.intents) <= {"direct", "preference_update"}
+            and not _hit_map(state))
+
+
+def _chat_fallback(state: AgentState) -> Draft:
+    """A chat answer the critic failed: the saved facts as code wrote them, never the product apology (UI
+    2026-12-11: "hi good evening" ended in "couldn't prepare a recommendation ... change the budget or date?")."""
+    if state.recall and state.recall.recipients and state.direct and state.direct.note:
+        text = "Here is what I have saved:\n" + state.direct.note
+    else:
+        text = "Hello! I'm your gift concierge."
+    return Draft(answer=f"{text}\n\nTell me who the gift is for and the occasion, or ask me about delivery or ordering.",
+                 from_fallback=True)
 
 
 def _faq_fallback(state: AgentState) -> Draft:
@@ -272,6 +291,8 @@ class Reflector:
         last_blocking: list[Violation] = []
         faq_only = state.route is not None and state.route.intents == ["faq"]
         rounds = min(cfg.faq_max_iterations, cfg.max_iterations) if faq_only else cfg.max_iterations
+        if _chat_only(state):
+            rounds = min(cfg.chat_max_iterations, cfg.max_iterations)
         i = 0
         for i in range(1, rounds + 1):
             t0 = time.perf_counter()

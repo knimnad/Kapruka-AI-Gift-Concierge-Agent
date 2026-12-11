@@ -80,6 +80,8 @@ reflection:
   max_iterations: 3          # Reflect rounds per turn (2 revisions); still failing -> safe fallback answer
   faq_max_iterations: 1      # an FAQ-only answer gets one Reflect round; failing -> the honest "check the page /
                              # ask support" answer (latency, 2026-12-10)
+  chat_max_iterations: 1     # a chat-only answer (direct / preference update, no products) gets one round; failing ->
+                             # a short chat answer, never the product fallback (2026-12-11)
   skip_critic_when_code_fails: true  # a round the code safety check already failed goes straight to Revise
   safety_check_enabled: true # the code safety check inside Reflect
   critic_enabled: true       # the LLM critic inside Reflect (off: code check only, for the Phase 5 ablation)

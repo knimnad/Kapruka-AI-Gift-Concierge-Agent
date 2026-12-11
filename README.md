@@ -177,6 +177,11 @@ orch.close()                            # waits for the background Distill
   14 December" instead of "I couldn't find a product" (eval S36). The critic still fails a false delivery promise.
   When the sender has a usual budget, the clarify question uses it ("I'll keep it around your usual LKR 10,000")
   instead of asking again (eval S35).
+- **Greetings and chit-chat stay chat.** A message made only of greeting phrases ("hi good evening", "hello there")
+  takes the fixed-reply fast path (it used to match one phrase only). A chat-only answer (direct or preference update,
+  no products) gets one Reflect round (`reflection.chat_max_iterations`); if it fails, the reply is the saved facts as
+  code wrote them, or a short "how can I help", never the product apology. The writer uses saved gifts only when the
+  customer asks about them (synthesiser prompt v5).
 
 `notebooks/04_orchestration_and_reflection.ipynb` shows the calibration, 16 routed messages, a catalog CRAG retry,
 the FAQ path (FAQ RAG → CAG cache hit → Tavily), a product turn that never calls Tavily, and three end-to-end turns.

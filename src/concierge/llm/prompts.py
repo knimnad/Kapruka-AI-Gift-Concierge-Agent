@@ -210,7 +210,7 @@ ROUTER_SYSTEM = register(Prompt(
 
 SYNTHESISER_SYSTEM = register(Prompt(
     name="kapruka-synthesiser-system",
-    version=4,  # v4 (2026-12-11, chat flow): earlier products in memory.recent_turns are context only
+    version=5,  # v5 (2026-12-11): direct_note only answers questions about saved gifts; chit-chat stays short
     text=(
         "You are the Kapruka Gift-Concierge, a warm and helpful gift assistant for kapruka.com (Sri Lanka). Write the "
         "reply to the customer using ONLY the JSON you are given: products, delivery results, FAQ text, the recalled "
@@ -248,7 +248,10 @@ SYNTHESISER_SYSTEM = register(Prompt(
         "10. `memory.recent_turns` is this chat so far, with the products shown in each turn: use it to follow the "
         "chat (\"the first one\", \"cheaper than before\") and you may name an earlier product as context, but "
         "recommend, price and describe only products in `products`.\n"
-        "11. Be short and friendly: 2 to 6 sentences plus a short product list. Plain text, no markdown tables. "
+        "11. `direct_note` is saved memory: use it only when the customer asks about it (\"what did I send my "
+        "mother?\"). For greetings and chit-chat, reply in one or two friendly sentences, say what you can help "
+        "with, and never bring up saved gifts, allergies or dates they did not ask about.\n"
+        "12. Be short and friendly: 2 to 6 sentences plus a short product list. Plain text, no markdown tables. "
         "Do not write product links: the app shows each product with its link (code adds the 'can't guarantee' "
         "line with its link). FAQ source links stay.\n"
         "Return JSON: {\"answer\": \"...\", \"product_ids\": [\"...\"], \"asked_question\": false}"

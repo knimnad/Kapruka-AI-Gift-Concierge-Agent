@@ -149,6 +149,7 @@ class ReflectionSettings(_Section):
     research_top_k: int = 15
     faq_max_iterations: int = 1             # FAQ-only answers: one round, then the honest FAQ fallback
     skip_critic_when_code_fails: bool = True  # the code check already failed the round: no critic call
+    chat_max_iterations: int = 1            # direct / preference-update answers with no products: one round
 
 
 class EnrichmentSettings(_Section):

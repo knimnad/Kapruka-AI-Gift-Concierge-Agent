@@ -539,3 +539,28 @@ def test_a_product_the_user_asked_about_stays_when_it_cannot_arrive_in_time():
     out = r.run(s, honest)
     assert out.passed and out.iterations == 1 and rf.calls == []
     assert out.draft.answer == honest.answer  # no extra "Note:" line: notes are for intolerances only
+
+
+def _chat_state(message="hi good evening, how are you today?", recipients=None, note="Past gifts for wife: Cake"):
+    from concierge.agents.types import DirectResult
+    return AgentState(user_id="u", session_id="s", message=message, now=NOW,
+                      route=RouteDecision.model_validate({"intents": ["direct"], "confidence": 0.95}),
+                      recall=RecallResult(recipients=recipients or []), direct=DirectResult(note=note))
+
+
+def test_a_chat_only_answer_gets_one_reflect_round_and_a_chat_fallback():
+    bad = CriticVerdict(passed=False, violations=[{"type": "grounding", "detail": "invents a birthday"}])
+    r, cf, rf = reflector(critic_outs=(bad,), revise_outs=(Draft(answer="x"),))
+    out = r.run(_chat_state(), Draft(answer="Your wife's birthday is on 13 December!"))
+    assert not out.passed and out.iterations == 1 and rf.calls == []  # no Revise round for chit-chat
+    assert "recommendation" not in out.draft.answer and "budget or date" not in out.draft.answer
+    assert "gift" in out.draft.answer and "Past gifts" not in out.draft.answer  # no recipient asked about
+
+
+def test_a_failed_memory_answer_falls_back_to_the_saved_facts():
+    bad = CriticVerdict(passed=False, violations=[{"type": "grounding", "detail": "wrong date"}])
+    r, _, _ = reflector(critic_outs=(bad,))
+    s = _chat_state("what did I send my mother last time?", recipients=["mother"],
+                    note="Past gifts for mother: Fruit Basket (avurudu, 2026-04-10, loved)")
+    out = r.run(s, Draft(answer="You sent roses."))
+    assert "Fruit Basket (avurudu, 2026-04-10, loved)" in out.draft.answer

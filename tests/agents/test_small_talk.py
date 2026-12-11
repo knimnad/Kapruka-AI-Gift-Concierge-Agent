@@ -24,3 +24,16 @@ def test_thanks_and_goodbye_get_their_own_reply():
 
 def test_a_real_request_gets_no_fixed_reply():
     assert small_talk_reply("hi, flowers for amma please", None) is None
+
+
+def test_several_greeting_phrases_together_are_still_small_talk():
+    # the UI, 2026-12-11: "hi good evening" went through the full agent and ended in a product fallback
+    for msg in ("hi good evening", "Hello there!", "hi, good morning", "hey hi", "Good evening everyone"):
+        assert is_small_talk(msg), msg
+        assert small_talk_reply(msg, None).startswith("Hello")
+    assert not is_small_talk("hi good evening, flowers for amma please")
+
+
+def test_thanks_and_goodbye_together_say_goodbye():
+    assert small_talk_reply("thanks, bye!", None).startswith("Goodbye")
+    assert small_talk_reply("ok thank you", None).startswith("You're welcome")

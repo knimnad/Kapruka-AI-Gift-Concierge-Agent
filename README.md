@@ -153,6 +153,26 @@ print(r.answer); [print(e) for e in r.events]
 orch.close()                            # waits for the background Distill
 ```
 
+**Chat flow (2026-12-11).** Three rules keep a conversation going instead of breaking after the first answer:
+
+- **Ask first when the request is vague** (`agents/clarify.py`, no LLM). "A gift for my son, he is an
+  undergraduate" names no kind of gift, gives no budget, and memory has no likes for him, so the agent asks one
+  short question (budget and interests, or "say *anything*") before it searches. Any one of these is enough to search
+  at once: a product word the user typed ("cake", "watch"), a number in the message or a budget saved for the
+  recipient, or a saved like or interest. The router's own guesses do not count (it guessed five product families
+  from "undergraduate", and it copies the sender's default budget). The question is asked at most once per recipient
+  in a session, never right after a question, and only for a pure product search. Switch: `clarify.enabled`.
+- **Follow-ups use the real products shown earlier.** "Tell me more about the second one" and "can the first one
+  reach Kandy by Friday?" load that exact product by id from the catalog (no new search), so the writer, the critic,
+  the code safety check and the per-product delivery check all see its real name, price and tags. Code resolves
+  "first / second / third / last one" and "number 2" (`agents/references.py`), using the latest answer that showed
+  that many products; the router's `refers_to` ids are used for "it" / "that box", and only ids shown in this chat
+  are kept.
+- **The writer and the critic see the chat.** The writer's recent turns now carry the products shown in each turn
+  (name and price) and 700 characters of each answer (was 300 and no products); the critic gets `earlier_products`,
+  so "cheaper than the gift box" is not called ungrounded. "Make it cheaper" keeps the families of the products shown
+  last turn (router prompt v5).
+
 `notebooks/04_orchestration_and_reflection.ipynb` shows the calibration, 16 routed messages, a catalog CRAG retry,
 the FAQ path (FAQ RAG → CAG cache hit → Tavily), a product turn that never calls Tavily, and three end-to-end turns.
 

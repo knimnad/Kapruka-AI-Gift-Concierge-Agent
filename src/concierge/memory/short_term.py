@@ -35,6 +35,7 @@ class Turn(BaseModel):
     assistant: str
     recipients: list[str] = []
     shown_products: list[ShownProduct] = []
+    clarify_for: str | None = None  # this turn asked the clarify-first question for this recipient ("" = unknown)
     at: datetime
 
 

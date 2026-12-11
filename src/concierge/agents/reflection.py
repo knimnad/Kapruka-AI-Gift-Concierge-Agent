@@ -26,6 +26,7 @@ CRITIC_PROMPT = "kapruka-reflection-critic"
 REVISE_PROMPT = "kapruka-reflection-revise"
 DESCRIPTION_CHARS = 300
 FAQ_CHARS = 800
+MAX_EARLIER = 8
 MAX_DELIVERY_CHECKS = 8  # enough to show the pattern (they share the district and date) without a long input
 
 
@@ -53,6 +54,10 @@ def critic_inputs(state: AgentState, draft: Draft, recommended: list[CatalogHit]
             mode="json", exclude={"constraints"}, exclude_defaults=True)}
     if state.recall:
         data["memory"] = memory_view(state)
+        earlier = {p.id: p for t in state.recall.recalled_st for p in t.shown_products}
+        if earlier:  # shown in earlier turns: the draft may name them as context ("cheaper than ...")
+            data["earlier_products"] = [{"name": p.name, "price_lkr": p.price_lkr}
+                                        for p in list(earlier.values())[-MAX_EARLIER:]]
     if state.catalog and state.catalog.past_gift:
         data["past_gift"] = state.catalog.past_gift.model_dump(mode="json")
     if state.logistics and state.logistics.general:

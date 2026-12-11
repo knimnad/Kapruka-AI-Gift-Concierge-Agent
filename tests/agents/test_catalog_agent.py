@@ -121,3 +121,17 @@ def test_past_gift_with_untagged_allergen_is_unsafe():
         assert all(h.id != "straw1" for h in r.hits)
     finally:
         del CATALOG["straw1"]
+
+
+def test_products_from_this_chat_are_loaded_by_id_without_a_search():
+    search = Search()
+    r = agent(search).load_shown(["nut1", "safe1"], state("safe1", repeat=False))
+    assert [h.id for h in r.hits] == ["nut1", "safe1"] and r.from_chat and search.texts == []
+    assert r.hits[0].payload["price_lkr"] == 5000 and r.hits[0].ingredients_verified
+
+
+def test_a_product_gone_from_the_catalog_is_skipped_and_none_left_is_an_error():
+    a = agent(Search())
+    assert [h.id for h in a.load_shown(["ghost", "safe1"], state("safe1", repeat=False)).hits] == ["safe1"]
+    r = a.load_shown(["ghost"], state("safe1", repeat=False))
+    assert r.hits == [] and r.error

@@ -141,7 +141,7 @@ FAQ_REWRITE = register(Prompt(
 
 ROUTER_SYSTEM = register(Prompt(
     name="kapruka-router-system",
-    version=4,  # v4 (2026-12-10, latency): shorter text; the reply leaves out empty keys and keeps reasoning short
+    version=5,  # v5 (2026-12-11, chat flow): refers_to for shown products, answers to a question, "cheaper" keeps the kind
     text=(
         "You are the router of the Kapruka Gift-Concierge (kapruka.com, a Sri Lankan gift shop; prices in LKR; "
         "delivery to the 25 districts). You do NOT answer the user: you pick the specialists and extract the "
@@ -183,8 +183,16 @@ ROUTER_SYSTEM = register(Prompt(
         "allow_age_restricted (true only if alcohol or adult items are asked for), budget_max_lkr, "
         "same_day_needed. Repeat any allergy, diet or avoided ingredient stated in this message OR earlier in "
         "recent_turns (\"she's allergic to sesame\" two turns ago -> exclude_allergens [sesame]).\n"
-        "- \"make it cheaper\": budget_max_lkr just below the cheapest product shown last turn, same search_text. "
-        "\"the second one\": that product's name in search_text.\n"
+        "- refers_to: ids from recent_turns shown_products that THIS message asks about (\"the first one\", \"the "
+        "second one\", \"it\", \"that box\"; order = the order in that turn's shown_products, latest turn first). "
+        "A question about them (price, details, ingredients, delivery) has NO catalog_search: [direct], or "
+        "[logistics_check] for delivery. Asking for other products is catalog_search.\n"
+        "- \"make it cheaper\" / \"other options\" / \"something similar\": catalog_search with the same kind of gift: "
+        "the families of the products shown last turn in constraints.families and the same search_text; for "
+        "cheaper, budget_max_lkr just below the cheapest of them.\n"
+        "- If the last assistant turn asked a clarifying question (budget, interests), THIS message answers it: "
+        "catalog_search with the recipient and occasion of the first message, the interests in search_text "
+        "(\"tech gadgets for a university student\") and families for them.\n"
         "- repeat_past_gift: true for \"same as last year\" / \"the same one again\".\n"
         "- time_sensitive (faq): true for today, tomorrow, this week, now, a date, Poya, Avurudu, Christmas, Vesak, "
         "delays or closures.\n"
@@ -194,7 +202,7 @@ ROUTER_SYSTEM = register(Prompt(
         "Return compact JSON: {\"intents\": [...], \"confidence\": 0.0, \"reasoning\": \"...\", \"params\": {...}, "
         "\"clarify\": null}. intents: only catalog_search, faq, logistics_check, preference_update, direct. "
         "params keys: recipient, district, occasion, delivery_date, search_text, constraints, time_sensitive, "
-        "repeat_past_gift, perishable. reasoning: at most 10 words. Leave out every key that is null, false, empty or its "
+        "repeat_past_gift, perishable, refers_to. reasoning: at most 10 words. Leave out every key that is null, false, empty or its "
         "default, in params and in constraints (they default to empty). Example: {\"intents\": [\"faq\"], "
         "\"confidence\": 0.95, \"reasoning\": \"payment question\", \"params\": {\"search_text\": \"\"}}"
     ),
@@ -202,7 +210,7 @@ ROUTER_SYSTEM = register(Prompt(
 
 SYNTHESISER_SYSTEM = register(Prompt(
     name="kapruka-synthesiser-system",
-    version=3,
+    version=4,  # v4 (2026-12-11, chat flow): earlier products in memory.recent_turns are context only
     text=(
         "You are the Kapruka Gift-Concierge, a warm and helpful gift assistant for kapruka.com (Sri Lanka). Write the "
         "reply to the customer using ONLY the JSON you are given: products, delivery results, FAQ text, the recalled "
@@ -237,7 +245,10 @@ SYNTHESISER_SYSTEM = register(Prompt(
         "saying the ingredients cannot be guaranteed. Never say a product is safe, nut-free or verified unless its "
         "own fields say so, and never claim it for a whole list. Describe a product only with what its fields and "
         "description say (no invented meanings such as \"symbolises hope\").\n"
-        "10. Be short and friendly: 2 to 6 sentences plus a short product list. Plain text, no markdown tables. "
+        "10. `memory.recent_turns` is this chat so far, with the products shown in each turn: use it to follow the "
+        "chat (\"the first one\", \"cheaper than before\") and you may name an earlier product as context, but "
+        "recommend, price and describe only products in `products`.\n"
+        "11. Be short and friendly: 2 to 6 sentences plus a short product list. Plain text, no markdown tables. "
         "Do not write product links: the app shows each product with its link (code adds the 'can't guarantee' "
         "line with its link). FAQ source links stay.\n"
         "Return JSON: {\"answer\": \"...\", \"product_ids\": [\"...\"], \"asked_question\": false}"
@@ -246,7 +257,7 @@ SYNTHESISER_SYSTEM = register(Prompt(
 
 REFLECTION_CRITIC = register(Prompt(
     name="kapruka-reflection-critic",
-    version=8,
+    version=9,  # v9 (2026-12-11, chat flow): naming an earlier product as context is not a violation
     text=(
         "You are the reviewer of the Kapruka Gift-Concierge (kapruka.com, Sri Lanka). You do NOT write the reply. You "
         "check a draft reply before the customer sees it, using ONLY the JSON you are given: the customer's message, "
@@ -281,6 +292,8 @@ REFLECTION_CRITIC = register(Prompt(
         "- unknown ingredients when the draft has the 'can't guarantee the ingredients' line with the link;\n"
         "- unknown ingredients for a recipient with no allergy;\n"
         "- a price written exactly as the product's price_lkr; a draft that asks a question or recommends nothing;\n"
+        "- naming a product from `earlier_products` (shown earlier in this chat) as context, e.g. \"cheaper than the "
+        "gift box\", with its price as given there;\n"
         "- a draft that says the sources do not cover something (a holiday, a date) and points to Kapruka's page "
         "or support.\n"
         "Violations (fail):\n"

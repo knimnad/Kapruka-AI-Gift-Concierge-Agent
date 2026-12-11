@@ -1,6 +1,8 @@
 """Router: LLM JSON + code post-processing (design §5.2). Fake chat_json only."""
 from __future__ import annotations
 
+import json
+
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -167,3 +169,24 @@ def test_an_unknown_intent_still_fails_validation():
     from concierge.state import RouteDecision
     with pytest.raises(ValidationError):
         RouteDecision.model_validate({"intents": ["shopping"], "confidence": 0.9})
+
+
+def test_memory_brief_gives_the_family_of_each_shown_product():
+    turns = [Turn(user="flowers for my sister", assistant="Here.", recipients=["sister"], at=NOW,
+                  shown_products=[ShownProduct(id="f1", name="Pink Roses", family="flowers_plants", price_lkr=6000)])]
+    brief = json.loads(memory_brief(RecallResult(), None, turns))
+    assert brief["recent_turns"][0]["shown_products"][0]["family"] == "flowers_plants"
+
+
+def test_router_prompt_resolves_shown_products_and_answers_to_a_question():
+    from concierge.llm.prompts import ROUTER_SYSTEM
+    text = ROUTER_SYSTEM.text
+    assert "refers_to" in text and "the second one" in text
+    assert "clarifying question" in text  # an answer to the last question is combined with the first message
+    assert "families" in text and "cheaper" in text
+
+
+def test_refers_to_nested_in_constraints_is_lifted():
+    d = RouteDecision.model_validate({"intents": ["logistics_check"], "confidence": 0.9,
+                                      "params": {"constraints": {"refers_to": ["p2"]}}})
+    assert d.params.refers_to == ["p2"]

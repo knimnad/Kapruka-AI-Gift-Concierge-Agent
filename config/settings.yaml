@@ -90,6 +90,9 @@ tavily:
   usage_path: data/tavily_usage.json
 synthesiser:
   max_products: 3
+clarify:
+  enabled: true              # a vague gift request (no kind of gift, no budget, no known likes): one question first
+  skip_words: [anything, surprise me, you choose, you pick, up to you, whatever, any idea, any ideas]
 orchestrator:
   max_workers: 3
   distill_in_background: true

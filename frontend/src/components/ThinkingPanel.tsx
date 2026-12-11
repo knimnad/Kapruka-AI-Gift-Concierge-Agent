@@ -12,6 +12,7 @@ const NAMES: Record<string, string> = {
   web_search: "Live web search",
   logistics: "Delivery check",
   direct: "Memory answer",
+  clarify: "Ask first",
   synthesise: "Draft answer",
   reflect: "Reflect (check)",
   revise: "Revise",

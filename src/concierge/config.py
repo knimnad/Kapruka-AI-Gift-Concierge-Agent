@@ -166,6 +166,13 @@ class SynthesiserSettings(_Section):
     max_products: int = 3
 
 
+class ClarifySettings(_Section):
+    enabled: bool = True   # a vague gift request (no kind of gift, no budget, no known likes) gets one question
+    # with one of these in the message the user does not want questions: search at once
+    skip_words: list[str] = ["anything", "surprise me", "you choose", "you pick", "up to you", "whatever",
+                             "any idea", "any ideas"]
+
+
 class OrchestratorSettings(_Section):
     max_workers: int = 3
     distill_in_background: bool = True
@@ -194,6 +201,7 @@ class Settings(_Section):
     tavily: TavilySettings
     enrichment: EnrichmentSettings = EnrichmentSettings()
     synthesiser: SynthesiserSettings = SynthesiserSettings()
+    clarify: ClarifySettings = ClarifySettings()
     orchestrator: OrchestratorSettings = OrchestratorSettings()
     api: ApiSettings = ApiSettings()
 

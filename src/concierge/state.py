@@ -52,7 +52,7 @@ class TurnConstraints(BaseModel):
 
 # RouteParams keys that are not TurnConstraints fields (`occasion` is both, so it stays where it was given).
 _PARAM_KEYS = ("recipient", "district", "delivery_date", "search_text", "time_sensitive", "repeat_past_gift",
-               "perishable")
+               "perishable", "refers_to")
 _FLAG_PARAMS = ("repeat_past_gift", "time_sensitive", "perishable")
 
 
@@ -68,6 +68,9 @@ class RouteParams(BaseModel):
     time_sensitive: bool = False
     repeat_past_gift: bool = False
     perishable: bool | None = None
+    # ids of products shown earlier in this chat that the message asks about ("the first one", "it", "that cake");
+    # the orchestrator keeps only ids really shown in this session and loads them by id (no search)
+    refers_to: list[str] = []
 
     @model_validator(mode="before")
     @classmethod

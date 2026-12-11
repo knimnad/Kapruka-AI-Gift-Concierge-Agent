@@ -16,10 +16,12 @@ from loguru import logger
 
 from concierge import tracing
 from concierge.agents.catalog_agent import CatalogAgent
+from concierge.agents.clarify import clarify_question
 from concierge.agents.constraints import build_constraints, resolve_recipients
 from concierge.agents.direct_agent import DirectAgent
 from concierge.agents.faq_agent import FaqAgent
 from concierge.agents.logistics_agent import LogisticsAgent
+from concierge.agents.references import resolve_refs
 from concierge.agents.reflection import Reflector, safe_fallback
 from concierge.agents.small_talk import small_talk_reply
 from concierge.agents.router import Router
@@ -162,6 +164,7 @@ class Orchestrator:
             lambda r: f"recipients: {', '.join(r.recipients) or 'none'}; {len(r.used_facts)} fact(s) used")
         t0 = time.perf_counter()
         route: RouteDecision = self.router.run(message, recall, profile, recall.recalled_st, now)
+        route.params.refers_to = resolve_refs(message, route.params.refers_to, st.turns)
         steps.add("route", "ok", f"{'+'.join(route.intents)} ({route.confidence:.2f})", t0)
 
         t0 = time.perf_counter()
@@ -172,10 +175,17 @@ class Orchestrator:
 
         intents = set(route.intents)
         both_free = route.confidence < self.settings.router.min_confidence and intents == {"faq", "catalog_search"}
-        self._dispatch(state, intents, both_free, steps)
+        question = clarify_question(state, st.turns, self.settings)
+        if question is None:
+            self._dispatch(state, intents, both_free, steps)
 
         cached = state.faq.cached_answer if state.faq and state.faq.cag_hit and route.intents == ["faq"] else None
-        if cached and not both_free:
+        if question is not None:
+            # a vague gift request: ask before searching, so the search has something to go on (no LLM, no Reflect:
+            # fixed text with no product, price or promise in it)
+            steps.add("clarify", "ok", "asked for the budget and interests before searching", time.perf_counter())
+            outcome = ReflectOutcome(draft=Draft(answer=question, asked_question=True), passed=True, iterations=0)
+        elif cached and not both_free:
             # CLAUDE.md §6: a CAG hit returns the cached answer immediately, no LLM. It passed Reflect when it was
             # saved, and the cache only holds answers with no personal data, products, prices or stock.
             steps.add("cache_hit", "ok", "answer from the FAQ cache (no LLM call)", time.perf_counter())
@@ -194,13 +204,16 @@ class Orchestrator:
         recipients = resolve_recipients(route, recall, profile, message) if route.params.recipient else recall.recipients
         t0 = time.perf_counter()
         try:
-            st.add_turn(Turn(user=message, assistant=draft.answer, recipients=recipients, shown_products=shown, at=now))
+            st.add_turn(Turn(user=message, assistant=draft.answer, recipients=recipients, shown_products=shown, at=now,
+                             clarify_for=(route.params.recipient or "") if question is not None else None))
             steps.add("save_memory", "ok", "turn saved", t0)
         except Exception as exc:
             logger.error("save_memory failed: {}", exc)
             steps.add("save_memory", "error", "could not save the turn", t0)
 
-        metrics = self._metrics(state, outcome, reflected=not cached)
+        metrics = self._metrics(state, outcome, reflected=not cached and question is None)
+        if question is not None:
+            metrics["clarify_asked"] = 1.0
         events = list(steps.events)  # the answer's events; Distill reports later through on_event only
         if self.settings.orchestrator.distill_in_background:
             self._pending[session_id] = tracing.submit_in_context(self._bg, self._distill, user_id, message, draft.answer, shown,
@@ -245,13 +258,17 @@ class Orchestrator:
         want_catalog = "catalog_search" in intents
         want_faq = "faq" in intents
         want_logistics = "logistics_check" in intents
-        if not (want_catalog or want_faq or want_logistics) or intents & {"direct", "preference_update"}:
+        refs = state.route.params.refers_to if state.route else []
+        want_refs = bool(refs) and not want_catalog  # a question about a shown product: load it, no search
+        if not (want_catalog or want_faq or want_logistics or want_refs) or intents & {"direct", "preference_update"}:
             state.direct = self._call(steps, "direct", lambda: self.direct.run(state),
                                       lambda e: None, lambda r: "memory note ready")
         jobs: dict[str, Future] = {}
         t0 = time.perf_counter()
         if want_catalog:
             jobs["catalog"] = tracing.submit_in_context(self._pool, self.catalog.run, state)
+        elif want_refs:
+            jobs["catalog"] = tracing.submit_in_context(self._pool, self.catalog.load_shown, refs, state)
         if want_faq:
             allow = not both_free
             jobs["faq"] = tracing.submit_in_context(self._pool, self.faq.run, state, allow_cag=allow, allow_web=allow)
@@ -359,6 +376,8 @@ def _result_data(name: str, out) -> dict | None:
 
 
 def _result_summary(name: str, out) -> str:
+    if name == "catalog" and out.from_chat:
+        return f"{len(out.hits)} product(s) from this chat (no search)" if out.hits else (out.error or "no products")
     if name == "catalog":
         extra = f", relaxed: {', '.join(out.relaxations)}" if out.relaxations else ""
         return f"{len(out.hits)} product(s){' (weak)' if out.weak else ''}{extra}"

@@ -22,6 +22,7 @@ from concierge.memory.short_term import ShownProduct
 
 PROMPT_NAME = "kapruka-synthesiser-system"
 MAX_PRODUCTS_IN_PROMPT = 8
+RECENT_ANSWER_CHARS = 700  # enough of an earlier answer to follow the chat ("the second one", "cheaper")
 DESCRIPTION_CHARS = 160  # enough for what a product is for; the whole page is too long
 _PRICE = re.compile(r"\b(?:lkr|rs\.?|usd)\s*\d|\$\s*\d", re.I)
 NO_SEARCH_ANSWER = ("I haven't searched Kapruka's catalog for this yet. Would you like me to find some gift ideas? "
@@ -82,7 +83,9 @@ class Synthesiser:
         if state.recall:
             r = state.recall
             data["memory"] = {**memory_view(state), "recent_turns": [
-                {"user": t.user, "assistant": t.assistant[:300]} for t in r.recalled_st[-3:]]}
+                {"user": t.user, "assistant": t.assistant[:RECENT_ANSWER_CHARS],
+                 "products": [{"name": p.name, "price": _price({"price_lkr": p.price_lkr})} for p in t.shown_products]}
+                for t in r.recalled_st[-3:]]}
             if r.stale_facts:
                 data["confirm_hint"] = ("Ask ONE short question to confirm this old fact: " +
                                         "; ".join(f"{f.recipient} {f.field} = {f.value}" for f in r.stale_facts[:1]))

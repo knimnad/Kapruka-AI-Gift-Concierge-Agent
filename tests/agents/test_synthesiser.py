@@ -177,3 +177,21 @@ def test_writer_prompt_says_plainly_when_the_faq_sources_do_not_answer():
     from concierge.llm.prompts import SYNTHESISER_SYSTEM
     text = SYNTHESISER_SYSTEM.text
     assert "do not answer the exact question" in text and "never answer yes or no without a source" in text
+
+
+def test_the_writer_sees_the_products_shown_earlier_in_this_chat():
+    from concierge.memory.short_term import ShownProduct, Turn
+    long_answer = "Here is a gift idea for your son. " * 20
+    turns = [Turn(user="a gift for my son", assistant=long_answer, recipients=["son"], at=NOW,
+                  shown_products=[ShownProduct(id="g1", name="Graduate Gentleman Gift Box", price_lkr=11200)])]
+    st = state([])
+    st.recall = RecallResult(recipients=["son"], recalled_st=turns)
+    data = Synthesiser(chat_json_fn=Fake(None))._inputs(st)
+    recent = data["memory"]["recent_turns"][0]
+    assert recent["products"] == [{"name": "Graduate Gentleman Gift Box", "price": "LKR 11,200"}]
+    assert len(recent["assistant"]) > 300  # enough of the answer to follow the chat
+
+
+def test_synthesiser_prompt_keeps_earlier_products_as_context_only():
+    from concierge.llm.prompts import SYNTHESISER_SYSTEM
+    assert "recent_turns" in SYNTHESISER_SYSTEM.text and SYNTHESISER_SYSTEM.version >= 4

@@ -44,7 +44,12 @@ class FakeRouter:
 
 class FakeCatalog:
     def __init__(self, raise_=False):
-        self.calls, self.raise_ = [], raise_
+        self.calls, self.raise_, self.loaded = [], raise_, []
+
+    def load_shown(self, ids, state):
+        self.loaded.append(list(ids))
+        return CatalogResult(from_chat=True, hits=[CatalogHit(id=i, score=1.0, ingredients_verified=True, payload={
+            "name": f"Product {i}", "price_lkr": 11200, "url": f"https://www.kapruka.com/{i}"}) for i in ids])
 
     def run(self, state):
         self.calls.append(state.constraints)
@@ -553,3 +558,58 @@ def test_small_talk_inside_a_real_request_still_routes(tmp_path):
     orch.wait_for_background()
     assert [p.id for p in r.products] == ["c1"] and parts["reflector"].calls
     orch.close()
+
+
+def _earlier_turn(tmp_path, sid, ids):
+    from concierge.memory.short_term import ShownProduct, Turn
+    st = ShortTermMemory(sid, sessions_dir=tmp_path)
+    st.add_turn(Turn(user="a gift for my son", assistant="Here are two ideas.", recipients=["son"], at=NOW,
+                     shown_products=[ShownProduct(id=i, name=f"Product {i}", price_lkr=11200) for i in ids]))
+
+
+def test_a_follow_up_about_a_shown_product_loads_it_by_id_and_checks_its_delivery(tmp_path):
+    _earlier_turn(tmp_path, "f1", ["p1", "p2"])
+    orch, parts = make(tmp_path, {"intents": ["logistics_check"], "confidence": 0.9, "params": {
+        "recipient": "son", "district": "Kandy", "refers_to": ["p2"]}})
+    r = orch.run_turn("u1", "f1", "Can the second one reach Kandy by Friday?", now=NOW)
+    orch.wait_for_background()
+    assert parts["catalog"].loaded == [["p2"]] and parts["catalog"].calls == []  # no search
+    assert parts["logistics"].product_calls == 1  # the per-product delivery check ran on it
+    assert [p.id for p in r.products] == ["p2"]
+    assert "from this chat" in next(e.summary for e in r.events if e.step == "catalog")
+
+
+def test_an_id_never_shown_in_this_session_is_ignored(tmp_path):
+    _earlier_turn(tmp_path, "f2", ["p1"])
+    orch, parts = make(tmp_path, {"intents": ["direct"], "confidence": 0.9, "params": {"refers_to": ["ghost"]}})
+    orch.run_turn("u1", "f2", "tell me about it", now=NOW)
+    orch.wait_for_background()
+    assert parts["catalog"].loaded == []
+
+
+def test_a_follow_up_that_asks_for_new_products_searches_and_does_not_load(tmp_path):
+    _earlier_turn(tmp_path, "f3", ["p1"])
+    orch, parts = make(tmp_path, {"intents": ["catalog_search"], "confidence": 0.9, "params": {
+        "search_text": "graduation gift box", "refers_to": ["p1"]}})
+    orch.run_turn("u1", "f3", "something like the first one but cheaper", now=NOW)
+    orch.wait_for_background()
+    assert parts["catalog"].loaded == [] and len(parts["catalog"].calls) == 1
+
+
+VAGUE = {"intents": ["catalog_search"], "confidence": 0.9, "params": {"recipient": "son", "search_text": "gift for son"}}
+
+
+def test_a_vague_gift_request_gets_one_question_and_no_search(tmp_path):
+    orch, parts = make(tmp_path, VAGUE)
+    r = orch.run_turn("u1", "c1", "I want to buy a gift for my son, he is an undergraduate", now=NOW)
+    orch.wait_for_background()
+    assert "budget" in r.answer.lower() and r.products == []
+    steps = [e.step for e in r.events]
+    assert "clarify" in steps and "catalog" not in steps and "synthesise" not in steps and "reflect" not in steps
+    assert parts["catalog"].calls == [] and parts["reflector"].calls == []
+    assert ShortTermMemory("c1", sessions_dir=tmp_path).turns[-1].clarify_for == "son"
+    assert parts["distiller"].runs == 1  # "he is an undergraduate" may still hold a fact
+
+    r2 = orch.run_turn("u1", "c1", "around 10000, he likes tech", now=NOW)  # the answer is searched
+    orch.wait_for_background()
+    assert len(parts["catalog"].calls) == 1 and "clarify" not in [e.step for e in r2.events]

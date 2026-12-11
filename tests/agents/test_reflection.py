@@ -509,3 +509,17 @@ def test_faq_turn_gets_one_reflect_round_then_the_honest_fallback():
     assert not out.passed and out.iterations == 1 and rf.calls == [] and len(cf.calls) == 1
     assert out.draft.from_fallback and "support team" in out.draft.answer
     assert "https://www.kapruka.com/shop/faq" in out.draft.answer and "14 days" not in out.draft.answer
+
+
+def test_critic_sees_earlier_products_so_a_reference_to_one_is_not_ungrounded():
+    from concierge.agents.reflection import critic_inputs
+    from concierge.llm.prompts import REFLECTION_CRITIC
+    from concierge.memory.short_term import ShownProduct, Turn
+    turns = [Turn(user="a gift for my son", assistant="Try the box.", recipients=["son"], at=NOW,
+                  shown_products=[ShownProduct(id="g1", name="Graduate Gentleman Gift Box", price_lkr=11200)])]
+    s = AgentState(user_id="u", session_id="s", message="anything cheaper?", now=NOW,
+                   route=RouteDecision.model_validate({"intents": ["catalog_search"], "confidence": 0.9}),
+                   recall=RecallResult(recipients=["son"], recalled_st=turns), catalog=CatalogResult())
+    data = critic_inputs(s, Draft(answer="Cheaper than the Graduate Gentleman Gift Box: none."), [])
+    assert data["earlier_products"] == [{"name": "Graduate Gentleman Gift Box", "price_lkr": 11200}]
+    assert "earlier_products" in REFLECTION_CRITIC.text

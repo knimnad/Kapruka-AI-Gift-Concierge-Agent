@@ -53,6 +53,7 @@ class CatalogResult(BaseModel):
     relaxations: list[str] = []
     hits_before_crag: int | None = None  # first search's hit count when CRAG ran
     past_gift: PastGiftOutcome | None = None
+    from_chat: bool = False  # products shown earlier in this chat, loaded by id ("the first one"), no search
     error: str | None = None
 
 

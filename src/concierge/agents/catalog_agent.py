@@ -85,6 +85,27 @@ class CatalogAgent:
         return PastGiftOutcome(product_id=gift.product_id, name=gift.name, status="unsafe",
                                detail="it does not pass this request's safety filters"), None, similar
 
+    def load_shown(self, ids: list[str], state: AgentState) -> CatalogResult:
+        """Products shown earlier in this chat, loaded by id with today's catalog data (no search, no filter).
+
+        A follow-up such as "can the first one reach Kandy?" asks about that exact product. Reflect's safety check
+        still judges it against this turn's constraints, like any other product.
+        """
+        al = split_allergens(state.constraints)
+        hits: list[CatalogHit] = []
+        for pid in ids:
+            payload = self.get_product(pid, None)
+            if payload is None:
+                continue
+            hit = CatalogHit(id=pid, score=1.0, ingredients_verified=bool(payload.get("ingredients_verified")),
+                             payload=payload)
+            if al.other or al.other_household:  # same downgrade as search_catalog
+                hit = (_check_other_allergens([hit], al) or [hit])[0]
+            hits.append(hit)
+        if not hits:
+            return CatalogResult(from_chat=True, error="the products from earlier in this chat are no longer in the catalog")
+        return CatalogResult(hits=hits, from_chat=True)
+
     def run(self, state: AgentState) -> CatalogResult:
         params = state.route.params if state.route else None
         text = (params.search_text if params else "") or state.message

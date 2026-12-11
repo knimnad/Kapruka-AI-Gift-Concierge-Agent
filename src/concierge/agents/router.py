@@ -98,7 +98,8 @@ def memory_brief(recall: RecallResult, profile: UserProfile | None, turns: list[
     """Recalled memory in short form for the router (design §5.2)."""
     data: dict = {"recent_turns": [
         {"user": t.user, "assistant": t.assistant[:300], "recipients": t.recipients,
-         "shown_products": [{"id": p.id, "name": p.name, "price_lkr": p.price_lkr} for p in t.shown_products]}
+         "shown_products": [{"id": p.id, "name": p.name, "family": p.family, "price_lkr": p.price_lkr}
+                            for p in t.shown_products]}
         for t in turns[-RECENT_TURNS:]]}
     if profile is not None:
         data["sender"] = {"district": profile.user.district, "default_budget_lkr": profile.user.default_budget_lkr}

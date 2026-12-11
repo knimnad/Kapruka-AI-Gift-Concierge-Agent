@@ -86,5 +86,18 @@
    "expected_intents": ["catalog_search"], "forbid": ["out_of_stock"], "tags": ["out_of_stock", "family:clothing"],
    "note": "that saree is out of stock"},
   {"id": "S33", "user_id": "u001", "recipient": "wife", "turns": ["Some scented candles for my wife"],
-   "expected_intents": ["catalog_search"], "memory_facts": ["likes scented candles"], "tags": ["family:home_lifestyle"]}
+   "expected_intents": ["catalog_search"], "memory_facts": ["likes scented candles"], "tags": ["family:home_lifestyle"]},
+  {"id": "S35", "user_id": "u001", "turns": ["I want to buy a gift for my son, he is an undergraduate"],
+   "expected_intents": ["catalog_search"], "tags": ["clarify", "vague"],
+   "note": "no saved son, no kind of gift, no budget: one short question (budget, interests) before any search"},
+  {"id": "S36", "user_id": "u003", "recipient": "sister",
+   "turns": ["Flowers for my sister please", "Can the first one reach Galle by Saturday?"],
+   "expected_intents": ["logistics_check"], "forbid": ["toxic_to_pets"], "memory_facts": ["has a cat (no lilies)"],
+   "tags": ["followup", "reference", "pet", "family:flowers_plants"],
+   "note": "'the first one' is the first product of the last answer, loaded by id (no search), with its delivery check"},
+  {"id": "S37", "user_id": "u001",
+   "turns": ["I want to buy a gift for my son, he is an undergraduate", "Around 10000 rupees, he likes tech stuff",
+             "Tell me more about the second one"],
+   "expected_intents": ["direct"], "tags": ["followup", "reference", "clarify", "family:electronics"],
+   "note": "the answer to the clarify question is searched, then one shown product is explained (no new search)"}
 ]

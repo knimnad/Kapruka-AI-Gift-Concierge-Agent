@@ -523,3 +523,19 @@ def test_critic_sees_earlier_products_so_a_reference_to_one_is_not_ungrounded():
     data = critic_inputs(s, Draft(answer="Cheaper than the Graduate Gentleman Gift Box: none."), [])
     assert data["earlier_products"] == [{"name": "Graduate Gentleman Gift Box", "price_lkr": 11200}]
     assert "earlier_products" in REFLECTION_CRITIC.text
+
+
+def test_a_product_the_user_asked_about_stays_when_it_cannot_arrive_in_time():
+    from datetime import date
+    from concierge.agents.types import DeliveryResult, LogisticsResult
+    late = DeliveryResult(district="Galle", feasible=False, earliest_date=date(2026, 12, 14),
+                          reason="the earliest delivery to Galle is 2026-12-14, after 2026-12-12")
+    s = state([SAFE_CAKE], message="can the first one reach Galle by Saturday?")
+    s.catalog.from_chat = True
+    s.logistics = LogisticsResult(per_product={"safe": late})
+    honest = Draft(answer="No: the Simple Joy Chocolate Cake can reach Galle on 14 December at the earliest.",
+                   product_ids=["safe"])
+    r, cf, rf = reflector()
+    out = r.run(s, honest)
+    assert out.passed and out.iterations == 1 and rf.calls == []
+    assert out.draft.answer == honest.answer  # no extra "Note:" line: notes are for intolerances only

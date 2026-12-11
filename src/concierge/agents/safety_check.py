@@ -180,7 +180,10 @@ def _product_violations(state: AgentState, hit: CatalogHit, answer: str,
         add("stock", "is out of stock")
     per = state.logistics.per_product if state.logistics else {}
     if pid in per and not per[pid].feasible:
-        add("delivery", f"cannot arrive in time: {per[pid].reason}")
+        # a product the user asked about by reference ("can the first one reach Galle?"): "no, the earliest date
+        # is ..." is the answer, not a bad recommendation (eval S36). The critic still fails a false promise.
+        asked_about = bool(state.catalog and state.catalog.from_chat)
+        add("delivery", f"cannot arrive in time: {per[pid].reason}", blocking=not asked_about)
     url = p.get("url") or ""
     if needs_warning(hit, state) and UNVERIFIED_INGREDIENTS_WARNING.format(url=url) not in answer:
         add("warning", "has no ingredient list, and the answer lacks the 'can't guarantee the ingredients' line")

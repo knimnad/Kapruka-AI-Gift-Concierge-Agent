@@ -115,3 +115,12 @@ def test_switched_off_in_settings():
 def test_a_dislike_alone_does_not_say_what_to_buy():
     soft = [UsedFact(recipient="son", field="dislikes", value="black colour", how="all")]
     assert ask(make_state(soft=soft, recipients=["son"])) is not None
+
+
+def test_the_senders_usual_budget_is_used_instead_of_asking_for_it():
+    # eval S35: memory already holds u001's usual budget, so "what's your budget?" asks a known fact
+    s = make_state()
+    s.profile = UserProfile.model_validate({"user": {"default_budget_lkr": 10000}, "recipients": {}})
+    q = ask(s)
+    assert q is not None and "what's your budget" not in q.lower()
+    assert "LKR 10,000" in q and "what is he into" in q.lower()

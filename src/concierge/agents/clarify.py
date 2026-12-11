@@ -84,5 +84,10 @@ def clarify_question(state: AgentState, turns: list[Turn], settings: Settings) -
     name, pronoun = _who(state)
     be = "are" if pronoun == "they" else "is"
     opener = f"Happy to help you find a gift for {name}!" if name else "Happy to help you find a gift!"
-    return (f"{opener} To pick something {pronoun} will really like: what's your budget, and what {be} {pronoun} "
-            f"into (for example {INTERESTS})? Or just say \"anything\" and I'll suggest a few ideas.")
+    into = f"what {be} {pronoun} into (for example {INTERESTS})?"
+    usual = state.profile.user.default_budget_lkr if state.profile is not None else None
+    if usual:  # memory knows the sender's usual budget: use it, do not ask for it again
+        return (f"{opener} I'll keep it around your usual LKR {usual:,.0f} unless you tell me otherwise. To pick "
+                f"something {pronoun} will really like: {into} Or just say \"anything\" and I'll suggest a few ideas.")
+    return (f"{opener} To pick something {pronoun} will really like: what's your budget, and {into} "
+            f"Or just say \"anything\" and I'll suggest a few ideas.")

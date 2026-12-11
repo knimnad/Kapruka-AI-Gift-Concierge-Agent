@@ -219,6 +219,8 @@ def _with_notes(draft: Draft, notes: list[Violation]) -> Draft:
     """Intolerances never block: code adds one short note per product unless the answer already says so."""
     answer = draft.answer
     for v in notes:
+        if v.type != "intolerance":
+            continue
         word = v.detail.split(" intolerance")[0].rsplit(" ", 1)[-1]  # "... has a lactose intolerance" → lactose
         if v.product_id in draft.product_ids and word.lower() not in answer.lower():
             answer += f"\n\nNote: {v.detail}."

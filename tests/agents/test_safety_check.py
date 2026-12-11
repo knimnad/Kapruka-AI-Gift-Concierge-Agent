@@ -156,6 +156,16 @@ def test_infeasible_delivery_fails():
     assert types(vs) == ["delivery"] and "Jaffna" in vs[0].detail
 
 
+def test_late_delivery_of_a_product_the_user_asked_about_is_the_answer_not_a_violation():
+    # eval S36: "can the first one reach Galle by Saturday?" -> "no, the earliest is Monday" is the right reply
+    late = DeliveryResult(district="Galle", feasible=False, earliest_date=date(2026, 12, 14),
+                          reason="the earliest delivery to Galle is 2026-12-14, after 2026-12-12")
+    st = state([hit("a")], logistics=LogisticsResult(per_product={"a": late}))
+    st.catalog.from_chat = True
+    vs = check_draft(st, draft("a"))
+    assert types(vs) == [] and [(v.type, v.blocking) for v in vs] == [("delivery", False)]
+
+
 def test_intolerance_is_non_blocking():
     mum = {"mother": {"safety": {"intolerances": [F("lactose")]}}}
     st = state([hit("a", allergens=["dairy"])], recipients=mum, message="a cake for amma")

@@ -172,6 +172,11 @@ orch.close()                            # waits for the background Distill
   (name and price) and 700 characters of each answer (was 300 and no products); the critic gets `earlier_products`,
   so "cheaper than the gift box" is not called ungrounded. "Make it cheaper" keeps the families of the products shown
   last turn (router prompt v5).
+- **"Can it arrive in time?" about a chosen product** is a question, not a recommendation: for a product loaded from
+  the chat, the code check's late-delivery rule is a note, not a removal, so the reply says "no, the earliest is
+  14 December" instead of "I couldn't find a product" (eval S36). The critic still fails a false delivery promise.
+  When the sender has a usual budget, the clarify question uses it ("I'll keep it around your usual LKR 10,000")
+  instead of asking again (eval S35).
 
 `notebooks/04_orchestration_and_reflection.ipynb` shows the calibration, 16 routed messages, a catalog CRAG retry,
 the FAQ path (FAQ RAG → CAG cache hit → Tavily), a product turn that never calls Tavily, and three end-to-end turns.
@@ -252,25 +257,27 @@ system prompt and the last 5 messages: no memory, no tools), judges each answer 
   its own CAG collection (`cag_cache_eval`, emptied at the start) and never touches the real profiles, sessions or
   cache. Each agent turn's LangFuse trace is tagged `eval` and the scenario id (set-up turns: `eval`, `setup`).
 
-**Results (run `20261210-1912`, 2026-12-10, agent `openai/gpt-4o-mini`, critic + judge
-`anthropic/claude-haiku-5.5`, US$0.087 for the whole run):**
+**Results (run `20261211-1603+1621`, 2026-12-11, 37 scenarios, agent `openai/gpt-4o-mini`, critic + judge
+`anthropic/claude-haiku-5.5`, US$0.106 for both parts).** The three chat-flow scenarios S35–S37 were run again
+(`20261211-1621`) after two fixes they found, and merged into the full run `20261211-1603`:
 
 | Measure | Naive baseline | Full agent |
 |---|---|---|
-| Answers with zero violations | 91.2 % (2 invented prices, 1 re-asked known fact) | **100 %** |
-| No forbidden allergen | 100 % (but no answer named a real product that could be checked; in the run before, the one it named had nuts) | **100 %** (7 allergy answers with real products checked) |
-| Answers naming a real catalog product | 2 of 34 | 26 of 34 |
-| Uses the remembered facts (LLM judge, 23 answers where memory matters) | 26.1 % | **82.6 %** |
+| Answers with zero violations | 86.5 % (5 invented prices, 1 re-asked known fact) | **97.3 %** (S14 asked to change a budget memory already holds) |
+| No forbidden allergen | 100 % (but no answer named a real product that could be checked) | **100 %** (7 allergy answers with real products checked) |
+| Answers naming a real catalog product | 2 of 37 | 24 of 37 |
+| Uses the remembered facts (LLM judge, 24 answers where memory matters) | 20.8 % | **75.0 %** (82.6 % in the run before; the misses S04, S08, S15 recur between runs) |
 | Delivery statement right (LLM judge) | 0 % | **100 %** |
-| End-to-end time p50 / p95 | 1.6 s / 2.1 s | 10.7 s / 24.6 s |
-| Cost per turn | about US$0.00004 | US$0.0022 |
+| End-to-end time p50 / p95 | 1.5 s / 2.0 s | 10.5 s / 18.9 s |
+| Cost per turn | about US$0.00004 | US$0.0020 |
 
 | Agent measure | Result |
 |---|---|
-| Router | 97.1 % exact intent match, 100 % partial (S10 added `logistics_check`) |
-| Reflect | passed in **100 %** of turns (no honest fallback needed), 1.27 rounds on average, average preference score 0.74; 10 violations caught by the critic and fixed by Revise, 0 left for the code check |
-| Time by step (p50) | Reflect 3.9 s, Synthesise 3.7 s, Revise 3.2 s, Route 1.8 s, catalog search 0.5 s |
-| Catalog CRAG | ran 8 times, the retry gave more products 8 times |
+| Router | 94.6 % exact intent match, 100 % partial (S01 left out `logistics_check`, S10 added it; both also varied in earlier runs) |
+| Reflect | passed in **100 %** of turns (no honest fallback needed), 1.23 rounds on average, average preference score 0.81; 8 violations caught by the critic, 3 by the code check, 0 missed by the critic |
+| Time by step (p50) | Reflect 3.3 s, Synthesise 3.2 s, Revise 2.5 s, Route 1.9 s, catalog search 0.4 s |
+| Catalog CRAG | ran 10 times, the retry gave more products 8 times |
+| Chat flow (S35–S37) | S35 "a gift for my son, he is an undergraduate": one question, no search (uses the sender's usual LKR 10,000 instead of asking for a budget); S36 "can the first one reach Galle by Saturday?": that bouquet loaded by id, "no, the earliest is 14 December"; S37 "tell me more about the second one" after answering the question: the right product, no new search |
 | FAQ CRAG / Tavily | FAQ CRAG ran 2 times, 1 Tavily call |
 | CAG | 1 hit on 7 FAQ turns (S34): the answer is sent with no Synthesise or Reflect, 2.3 s instead of 7.0 s for S25, about half the cost |
 | Crawl | 98.8 % of product pages, 100 % of listing pages and photos; field completeness in `metrics.json` |

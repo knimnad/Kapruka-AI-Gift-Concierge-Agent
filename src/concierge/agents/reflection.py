@@ -62,6 +62,8 @@ def critic_inputs(state: AgentState, draft: Draft, recommended: list[CatalogHit]
         if earlier:  # shown in earlier turns: the draft may name them as context ("cheaper than ...")
             data["earlier_products"] = [{"name": p.name, "price_lkr": p.price_lkr}
                                         for p in list(earlier.values())[-MAX_EARLIER:]]
+    if state.brief is not None:  # agreed in this chat: grounded, not invented (2026-12-14)
+        data["gift_brief"] = state.brief.model_dump(mode="json", exclude_defaults=True)
     if state.catalog and state.catalog.past_gift:
         data["past_gift"] = state.catalog.past_gift.model_dump(mode="json")
     if state.logistics and state.logistics.general:

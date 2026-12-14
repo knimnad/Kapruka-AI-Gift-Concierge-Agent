@@ -10,7 +10,7 @@ from concierge.memory.long_term import CatalogHit, FaqHit
 from concierge.memory.recall import RecallResult, UsedFact
 from concierge.memory.semantic import UserProfile
 from concierge.memory.short_term import ShownProduct
-from concierge.state import RouteDecision, TurnConstraints
+from concierge.state import GiftBrief, RouteDecision, TurnConstraints
 
 
 class StepEvent(BaseModel):
@@ -143,6 +143,7 @@ class AgentState(BaseModel):
     route: RouteDecision | None = None
     constraints: TurnConstraints = TurnConstraints()
     assumed_budget_lkr: float | None = None  # the usual budget, used because the answer to "what's your budget?" gave none
+    brief: GiftBrief | None = None  # what this chat has agreed so far (2026-12-14)
     catalog: CatalogResult | None = None
     logistics: LogisticsResult | None = None
     faq: FaqResult | None = None

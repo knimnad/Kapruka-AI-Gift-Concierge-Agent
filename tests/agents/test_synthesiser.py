@@ -275,20 +275,23 @@ def test_writer_prompt_handles_a_product_the_customer_already_picked():
     assert "refers_to" in text and "cannot place orders" in text and "code adds how to order" in text
 
 
-def _picked(message):
+def _picked(message, wants="buy"):
+    from concierge.state import GiftBrief
     st = state([hit("d1", name="Daisy Darling Bunny Doll", food=False)])
     st.message = message
     st.route = RouteDecision.model_validate({"intents": ["logistics_check"], "confidence": 0.9,
                                              "params": {"refers_to": ["d1"]}})
+    st.brief = GiftBrief(recipient="cousin", chosen_ids=["d1"], wants=wants)
     return st
 
 
 def test_wanting_to_buy_a_picked_product_says_how_to_order_it():
-    # live 2026-12-14: "I need to purchase it" got no word on how to buy
+    # live 2026-12-14: "I need to purchase it" got no word on how to buy. The brief says the customer wants to buy
+    # (the router reads it from the meaning), so any wording works, with no word list.
     from concierge.agents.synthesiser import ORDER_NOTE
     s = Synthesiser(chat_json_fn=Fake(None))
     d = s.enforce_rules(Draft(answer="Yes, it can reach Anuradhapura by 18 December.", product_ids=["d1"]),
-                        _picked("this is fine I need to purchase it and deliver before 20th december"))
+                        _picked("this one is perfect, let's go with it"))
     assert d.answer.endswith(ORDER_NOTE) and "View on kapruka.com" in ORDER_NOTE
     assert s.enforce_rules(d, _picked("I want to buy it")).answer.count(ORDER_NOTE) == 1
 
@@ -296,8 +299,51 @@ def test_wanting_to_buy_a_picked_product_says_how_to_order_it():
 def test_no_order_note_without_wanting_to_buy_or_without_a_picked_product():
     from concierge.agents.synthesiser import ORDER_NOTE
     s = Synthesiser(chat_json_fn=Fake(None))
-    d = s.enforce_rules(Draft(answer="Yes, by 18 December.", product_ids=["d1"]), _picked("can it reach Kandy?"))
+    d = s.enforce_rules(Draft(answer="Yes, by 18 December.", product_ids=["d1"]),
+                        _picked("can I buy it in Kandy?", wants="info"))
     assert ORDER_NOTE not in d.answer
     st = state([hit("a")])
     st.message = "I want to buy a cake"  # a new search, nothing picked yet
     assert ORDER_NOTE not in s.enforce_rules(Draft(answer="Here is one.", product_ids=["a"]), st).answer
+
+
+def test_the_writer_sees_the_gift_brief():
+    st = _picked("I want to buy it")
+    data = Synthesiser(chat_json_fn=Fake(None))._inputs(st)
+    assert data["gift_brief"] == {"recipient": "cousin", "chosen_ids": ["d1"], "wants": "buy"}
+
+
+# ---------- a price with no products this turn ----------
+
+def _no_products(message="hi", clarify=None, brief=None, constraints=None):
+    from concierge.state import GiftBrief
+    st = state([], constraints)
+    st.catalog = None
+    st.message = message
+    st.route = RouteDecision.model_validate({"intents": ["logistics_check"], "confidence": 0.9, "clarify": clarify})
+    st.brief = brief
+    return st
+
+
+def test_an_invented_price_with_no_products_is_replaced():
+    from concierge.agents.synthesiser import NO_SEARCH_ANSWER
+    s = Synthesiser(chat_json_fn=Fake(None))
+    d = s.enforce_rules(Draft(answer="A lovely doll for LKR 2,300 would be perfect."), _no_products())
+    assert d.answer == NO_SEARCH_ANSWER
+
+
+def test_a_budget_already_said_is_not_an_invented_price():
+    # live 2026-12-14: the writer repeated the question's "your usual LKR 10,000" and the whole answer was replaced
+    from concierge.state import GiftBrief
+    s = Synthesiser(chat_json_fn=Fake(None))
+    q = "What's your budget? If you don't say, I'll keep it around your usual LKR 10,000."
+    d = s.enforce_rules(Draft(answer="Yes, we deliver to Anuradhapura. " + q), _no_products(clarify=q))
+    assert "LKR 10,000" in d.answer
+    d = s.enforce_rules(Draft(answer="Noted: dolls under LKR 4,999."),
+                        _no_products(brief=GiftBrief(budget_max_lkr=4999)))
+    assert "LKR 4,999" in d.answer
+    d = s.enforce_rules(Draft(answer="Noted, below Rs. 5000."), _no_products(message="lower than LKr5000"))
+    assert "Rs. 5000" in d.answer
+    d = s.enforce_rules(Draft(answer="Noted: up to LKR 3,000."),
+                        _no_products(constraints=TurnConstraints(budget_max_lkr=3000)))
+    assert "LKR 3,000" in d.answer

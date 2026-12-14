@@ -25,13 +25,39 @@ PROMPT_NAME = "kapruka-synthesiser-system"
 MAX_PRODUCTS_IN_PROMPT = 8
 RECENT_ANSWER_CHARS = 700  # enough of an earlier answer to follow the chat ("the second one", "cheaper")
 DESCRIPTION_CHARS = 160  # enough for what a product is for; the whole page is too long
-_PRICE = re.compile(r"\b(?:lkr|rs\.?|usd)\s*\d|\$\s*\d", re.I)
+_PRICE = re.compile(r"\b(?:lkr|rs\.?|usd)\s*(\d[\d,]*(?:\.\d+)?)|\$\s*(\d[\d,]*(?:\.\d+)?)", re.I)
+_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 CAP_NOTE = "I can show up to {n} products at a time, so here are {n}. Ask for more and I'll show you others."
 ORDER_NOTE = ("To buy it, tap \"View on kapruka.com\" on the product card and order it there "
               "(I can't place orders for you).")
-_WANTS_TO_BUY = re.compile(r"\b(buy|purchase|order|checkout|check out|pay for|take (it|this|that))\b", re.I)
 NO_SEARCH_ANSWER = ("I haven't searched Kapruka's catalog for this yet. Would you like me to find some gift ideas? "
                     "Tell me who it is for and your budget.")
+
+
+def _amount(text: str) -> float:
+    return float(text.replace(",", ""))
+
+
+def known_amounts(state: AgentState) -> set[float]:
+    """Amounts already said in this turn, not prices from the catalog: the customer's message, the question code
+    asks, the budget in the constraints and the gift brief, and the sender's usual budget."""
+    texts = [state.message, (state.route.clarify or "") if state.route else ""]
+    out = {_amount(m) for t in texts for m in _NUMBER.findall(t)}
+    c = state.constraints
+    out |= {v for v in (c.budget_max_lkr, c.budget_min_lkr, state.assumed_budget_lkr) if v is not None}
+    if state.brief is not None:
+        out |= {v for v in (state.brief.budget_max_lkr, state.brief.budget_min_lkr) if v is not None}
+    if state.profile is not None and state.profile.user.default_budget_lkr:
+        out.add(float(state.profile.user.default_budget_lkr))
+    if c.budget_max_lkr is not None:
+        out.add(c.budget_max_lkr + 1)  # "below 5,000" is kept as a 4,999 limit
+    return out
+
+
+def invents_a_price(answer: str, state: AgentState) -> bool:
+    """A price in the answer that is not an amount already said this turn (no products were searched)."""
+    known = known_amounts(state)
+    return any(_amount(a or b) not in known for a, b in _PRICE.findall(answer))
 
 
 def product_limit(state: AgentState, settings: Settings | None = None) -> int:
@@ -91,6 +117,8 @@ class Synthesiser:
         data["constraints"] = state.constraints.model_dump(mode="json", exclude_defaults=True)
         if state.assumed_budget_lkr is not None:
             data["assumed_budget_lkr"] = state.assumed_budget_lkr
+        if state.brief is not None:  # what this chat has agreed so far: who, where, when, budget, the product picked
+            data["gift_brief"] = state.brief.model_dump(mode="json", exclude_defaults=True)
         if state.recall:
             r = state.recall
             data["memory"] = {**memory_view(state), "recent_turns": [
@@ -144,8 +172,9 @@ class Synthesiser:
 
     def enforce_rules(self, draft: Draft, state: AgentState) -> Draft:
         hits = _hits(state)
-        if not hits and _PRICE.search(draft.answer):
-            # no products were searched this turn, so any price in the text is not from the catalog
+        if not hits and invents_a_price(draft.answer, state):
+            # no products were searched this turn, so a price in the text is not from the catalog (a budget the
+            # customer gave or the question offers is fine: live 2026-12-14)
             logger.warning("draft named a price with no products this turn: replaced")
             return Draft(answer=NO_SEARCH_ANSWER, asked_question=True, from_fallback=True)
         limit = product_limit(state, self.settings)
@@ -157,7 +186,8 @@ class Synthesiser:
             if note not in answer:
                 answer += "\n\n" + note
         refs = state.route.params.refers_to if state.route else []
-        if refs and ids and _WANTS_TO_BUY.search(state.message) and ORDER_NOTE not in answer:
+        wants_to_buy = state.brief is not None and state.brief.wants == "buy"  # from the chat's meaning (brief)
+        if refs and ids and wants_to_buy and ORDER_NOTE not in answer:
             answer += "\n\n" + ORDER_NOTE  # a picked product: say how to buy it (live 2026-12-14)
         for pid in ids:
             h = hits[pid]

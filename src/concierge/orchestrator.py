@@ -1,7 +1,8 @@
 """The orchestrator: one user turn in plain Python.
 
-Recall → Route → Build constraints → Dispatch (parallel specialists) → Synthesise → Reflect → Answer,
-then Save Memory, CAG save (FAQ only) and a background Distill. No agent framework.
+Recall → Route (+ the gift brief, written in parallel) → Build constraints → Ask first (when the brief misses who,
+what or the budget) → Dispatch (parallel specialists) → Synthesise → Reflect → Answer, then Save Memory (with the
+brief), CAG save (FAQ only) and a background Distill. No agent framework.
 """
 from __future__ import annotations
 
@@ -17,12 +18,13 @@ from loguru import logger
 from concierge import tracing
 from concierge.agents.catalog_agent import CatalogAgent
 from concierge.agents.chat_agent import ChatAgent
-from concierge.agents.clarify import assumed_budget, clarify_question, named_recipient
-from concierge.agents.constraints import build_constraints, drop_guessed_recipient, fill_chat_district, resolve_recipients
+from concierge.agents.brief import BriefWriter, apply_brief, last_brief, settle_brief, take_said_date
+from concierge.agents.clarify import assumed_budget, brief_question
+from concierge.agents.constraints import build_constraints, resolve_recipients
 from concierge.agents.direct_agent import DirectAgent
 from concierge.agents.faq_agent import FaqAgent
 from concierge.agents.logistics_agent import LogisticsAgent
-from concierge.agents.references import points_back, resolve_refs
+from concierge.agents.references import resolve_refs
 from concierge.agents.reflection import Reflector, safe_fallback
 from concierge.agents.small_talk import CHAT_FALLBACK, small_talk_reply
 from concierge.agents.router import Router
@@ -63,8 +65,10 @@ class _Steps:
 class Orchestrator:
     def __init__(self, *, store, recall, router, catalog, logistics, faq, direct, synthesiser, distiller,
                  st_factory: Callable[[str], ShortTermMemory] = ShortTermMemory, settings: Settings | None = None,
-                 reflector: Reflector | None = None, chat: ChatAgent | None = None) -> None:
+                 reflector: Reflector | None = None, chat: ChatAgent | None = None,
+                 briefer: BriefWriter | None = None) -> None:
         self.store, self.recall, self.router = store, recall, router
+        self.briefer = briefer or BriefWriter()
         self.chat = chat or ChatAgent()
         self.catalog, self.logistics, self.faq, self.direct = catalog, logistics, faq, direct
         self.synthesiser, self.distiller, self.st_factory = synthesiser, distiller, st_factory
@@ -170,44 +174,68 @@ class Orchestrator:
             steps, "recall", lambda: self.recall.run(user_id, message, st), lambda e: RecallResult(recalled_st=st.turns),
             lambda r: f"recipients: {', '.join(r.recipients) or 'none'}; {len(r.used_facts)} fact(s) used")
         t0 = time.perf_counter()
-        route: RouteDecision = self.router.run(message, recall, profile, recall.recalled_st, now)
+        prev_brief = last_brief(st.turns)
+        # the brief writer reads the chat at the same time as the router: two small calls, no extra wait
+        brief_job = tracing.submit_in_context(self._pool, self.briefer.run, message, st.turns, prev_brief, profile, now)
+        route: RouteDecision = self.router.run(message, recall, profile, recall.recalled_st, now, brief=prev_brief)
         route.params.refers_to = resolve_refs(message, route.params.refers_to, st.turns)
-        if drop_guessed_recipient(route, message, st.turns, profile):  # "her" is the cousin, not the saved wife
-            logger.info("router's recipient was a guess from memory: dropped")
-        fill_chat_district(route, st.turns)
-        if not route.params.refers_to:
-            back = points_back(message, st.turns)
-            if back:  # "I'll buy it": about the product just shown, not a new search (code backup for the router)
-                route.params.refers_to = back
-                route.intents = [i for i in route.intents if i != "catalog_search"] or ["direct"]
-        steps.add("route", "ok", f"{'+'.join(route.intents)} ({route.confidence:.2f})", t0)
         if route.params.chit_chat and route.intents == ["direct"] and not route.params.recipient \
                 and not route.params.refers_to:
-            # normal conversation ("how are you?"): one quick chat reply, no Writer or Checker (2026-12-14)
+            # normal conversation ("how are you?"): one quick chat reply, no Writer or Checker (2026-12-14).
+            # The turn saves no brief, so the gift brief of the chat carries on after it.
+            steps.add("route", "ok", f"{'+'.join(route.intents)} ({route.confidence:.2f})", t0)
             return self._chat_turn(message, CHAT_FALLBACK, route, now, st, profile, steps, small_talk=False)
+        # the gift brief: what the chat agreed so far, read by the brief writer from the chat's meaning; code checks
+        # its facts and fills this turn from it (who, where, when, kind of gift, budget, the product picked)
+        try:
+            update = brief_job.result()
+        except Exception as exc:  # the saved brief is kept as it is
+            logger.error("brief writer failed: {}", exc)
+            update = None
+        brief = settle_brief(prev_brief, update, message, st.turns, profile, now.date(), self.settings)
+        if brief is not None:
+            take_said_date(brief, route, message, self.settings)
+            apply_brief(route, brief, prev_brief)
+        steps.add("route", "ok", f"{'+'.join(route.intents)} ({route.confidence:.2f}); brief: {_brief_summary(brief)}",
+                  t0, data={"brief": brief.model_dump(mode="json", exclude_defaults=True) if brief else None,
+                            "meaning": update.meaning if update else None})
 
         t0 = time.perf_counter()
         constraints = build_constraints(route, recall, profile, message)
         assumed = assumed_budget(message, constraints, st.turns, profile)
         if assumed is not None:  # asked for a budget, got none: use the usual one, and the answer says so
             constraints.budget_max_lkr = assumed
+            if brief is not None:
+                brief.budget_max_lkr = assumed  # agreed from now on in this chat
         steps.add("constraints", "ok", _constraints_summary(constraints)
                   + (f"; usual budget LKR {assumed:,.0f} assumed" if assumed is not None else ""), t0)
         state = AgentState(user_id=user_id, session_id=session_id, message=message, now=now, recall=recall,
-                           profile=profile, route=route, constraints=constraints, assumed_budget_lkr=assumed)
+                           profile=profile, route=route, constraints=constraints, assumed_budget_lkr=assumed,
+                           brief=brief)
 
+        question = brief_question(state, st.turns, self.settings)
+        only_question = False
+        if question is not None:
+            # ask before showing products (who, what, budget), or "which one?" for several picked products
+            route.clarify = question.text
+            rest = [i for i in route.intents if i != "catalog_search"]
+            if rest or route.params.refers_to:
+                # a delivery or FAQ part, or picked products: those still run, and the writer answers them and
+                # asks the question in the same reply
+                route.intents = rest or ["direct"]
+            else:
+                only_question = True
         intents = set(route.intents)
         both_free = route.confidence < self.settings.router.min_confidence and intents == {"faq", "catalog_search"}
-        question = clarify_question(state, st.turns, self.settings)
-        if question is None:
+        if not only_question:
             self._dispatch(state, intents, both_free, steps)
 
         cached = state.faq.cached_answer if state.faq and state.faq.cag_hit and route.intents == ["faq"] else None
-        if question is not None:
-            # a vague gift request: ask before searching, so the search has something to go on (no LLM, no Reflect:
-            # fixed text with no product, price or promise in it)
-            steps.add("clarify", "ok", "asked for the budget and interests before searching", time.perf_counter())
-            outcome = ReflectOutcome(draft=Draft(answer=question, asked_question=True), passed=True, iterations=0)
+        if only_question:
+            # no LLM, no Reflect: fixed text with no product, price or promise in it
+            steps.add("clarify", "ok", "asked before searching: " + question.text[:80], time.perf_counter())
+            outcome = ReflectOutcome(draft=Draft(answer=question.text, asked_question=True), passed=True,
+                                     iterations=0)
         elif cached and not both_free:
             # a CAG hit returns the cached answer immediately, no LLM. It passed Reflect when it was
             # saved, and the cache only holds answers with no personal data, products, prices or stock.
@@ -215,6 +243,8 @@ class Orchestrator:
             outcome = ReflectOutcome(draft=Draft(answer=cached), passed=True, iterations=0)
         else:
             outcome = self._draft_and_reflect(state, steps)
+            if question is not None:
+                steps.add("clarify", "ok", "the answer also asks: " + question.text[:80], time.perf_counter())
         draft = outcome.draft
 
         if state.faq is not None and route.intents == ["faq"] and outcome.passed and not both_free and not cached:
@@ -228,13 +258,14 @@ class Orchestrator:
         t0 = time.perf_counter()
         try:
             st.add_turn(Turn(user=message, assistant=draft.answer, recipients=recipients, shown_products=shown, at=now,
-                             clarify_for=named_recipient(state) if question is not None else None))
+                             clarify_for=question.recipient if question is not None and not question.which else None,
+                             asked_which=question is not None and question.which, brief=brief))
             steps.add("save_memory", "ok", "turn saved", t0)
         except Exception as exc:
             logger.error("save_memory failed: {}", exc)
             steps.add("save_memory", "error", "could not save the turn", t0)
 
-        metrics = self._metrics(state, outcome, reflected=not cached and question is None)
+        metrics = self._metrics(state, outcome, reflected=not cached and not only_question)
         if question is not None:
             metrics["clarify_asked"] = 1.0
         events = list(steps.events)  # the answer's events; Distill reports later through on_event only
@@ -386,6 +417,17 @@ class Orchestrator:
         if outcome.preference_score is not None:
             metrics["preference_score"] = outcome.preference_score
         return metrics
+
+
+def _brief_summary(b) -> str:
+    """The gift brief in one line for the Thinking panel."""
+    if b is None:
+        return "none"
+    parts = [b.recipient, b.gift_kind, b.district,
+             b.delivery_date.isoformat() if b.delivery_date else None,
+             f"max LKR {b.budget_max_lkr:,.0f}" if b.budget_max_lkr is not None else None,
+             f"{len(b.chosen_ids)} picked" if b.chosen_ids else None, b.wants]
+    return ", ".join(p for p in parts if p) or "empty"
 
 
 def _constraints_summary(c) -> str:

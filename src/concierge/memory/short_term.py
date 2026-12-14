@@ -17,6 +17,7 @@ from concierge import tracing
 from concierge.config import PROJECT_ROOT, get_settings
 from concierge.crawler.store import write_json_atomic
 from concierge.memory.tokens import count_tokens
+from concierge.state import GiftBrief
 
 SESSIONS_DIR = PROJECT_ROOT / "data" / "sessions"
 _SESSION_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
@@ -36,6 +37,8 @@ class Turn(BaseModel):
     recipients: list[str] = []
     shown_products: list[ShownProduct] = []
     clarify_for: str | None = None  # this turn asked the clarify-first question for this recipient ("" = unknown)
+    asked_which: bool = False       # this turn asked which of several chosen products the customer means
+    brief: GiftBrief | None = None  # the chat's gift brief after this turn
     at: datetime
 
 

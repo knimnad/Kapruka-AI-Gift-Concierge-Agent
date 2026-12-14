@@ -31,7 +31,7 @@ short_term:
 recall:
   st_share: 0.6
   lt_share: 0.4
-  token_budget: 2500
+  token_budget: 5000           # 2026-12-14: was 2500; the chat part (1,500 tokens) held only 2-3 turns with full answers
   # recall_top_k, recall_min_score, fact_embed_template and use_query_prefix were chosen by the labelled
   # recall test in notebooks/03_memory.ipynb (Phase 2e, 23 cases): best F1 = topic + value text, no query
   # prefix, topic-first, k=3, min_score=0.60 (Recall@k 0.91, precision 0.73).
@@ -70,6 +70,8 @@ cag:
   time_sensitive_keywords: [today, tomorrow, tonight, this week, now, poya, avurudu, christmas, vesak, delay, closed, closure, holiday]
 router:
   min_confidence: 0.6
+  recent_turns: 6            # earlier turns the router reads, with the gift brief (2026-12-14)
+  answer_chars: 1000         # each earlier answer cut to this length (was 300: the router lost what was said)
   # words that give a delivery date; with none of them, a date the router returns is dropped (eval S06/S09)
   date_words: [today, tonight, tomorrow, now, asap, urgent, urgently, immediately, same day, same-day,
                this week, next week, weekend, monday, tuesday, wednesday, thursday, friday, saturday, sunday,
@@ -94,8 +96,7 @@ synthesiser:
   max_products: 3
   max_products_asked: 6       # "give me 10 products" shows this many and says so
 clarify:
-  enabled: true              # a vague gift request (no kind of gift, no budget, no known likes): one question first
-  skip_words: [anything, surprise me, you choose, you pick, up to you, whatever, any idea, any ideas]
+  enabled: true              # the gift brief misses who, what or the budget: one question before searching
 chat:                        # normal conversation ("how are you?"): one quick LLM reply, no Writer or Checker
   recent_turns: 4            # earlier turns it sees
   answer_chars: 300          # each earlier answer cut to this length

@@ -16,16 +16,15 @@ from concierge.config import Settings, get_settings
 from concierge.ingest.rules_config import get_tag_rules, normalise
 from concierge.llm.client import LLMError, chat_json
 from concierge.llm.prompts import get_prompt_text
-from concierge.memory.recall import RecallResult, _topic_patterns
+from concierge.memory.recall import RecallResult
 from concierge.memory.semantic import UserProfile
 from concierge.memory.short_term import Turn
-from concierge.state import RouteDecision, RouteParams
+from concierge.state import GiftBrief, RouteDecision
 
 PROMPT_NAME = "kapruka-router-system"
 COLOMBO = ZoneInfo("Asia/Colombo")
 FALLBACK_CLARIFY = "Sorry, could you say that again in a few words?"
 LOW_CONFIDENCE_CLARIFY = "Could you tell me a little more about what you need?"
-RECENT_TURNS = 4
 
 _TOKEN = re.compile(r"[a-z0-9]+(?:-free)?|[,&]")
 _TRIGGERS = {"no", "without", "avoid", "not"}
@@ -94,13 +93,17 @@ def clean_search_text(text: str) -> tuple[str, list[str]]:
     return " ".join(w for w in out if w not in {",", "&"}), allergens
 
 
-def memory_brief(recall: RecallResult, profile: UserProfile | None, turns: list[Turn]) -> str:
-    """Recalled memory in short form for the router."""
-    data: dict = {"recent_turns": [
-        {"user": t.user, "assistant": t.assistant[:300], "recipients": t.recipients,
+def memory_brief(recall: RecallResult, profile: UserProfile | None, turns: list[Turn],
+                 brief: GiftBrief | None = None, settings: Settings | None = None) -> str:
+    """Recalled memory for the router: the gift brief so far, the recent chat (answers nearly whole, so the router
+    reads the chat as a person would) and the saved profiles."""
+    cfg = (settings or get_settings()).router
+    data: dict = {"gift_brief": brief.model_dump(mode="json", exclude_defaults=True) if brief else None,
+                  "recent_turns": [
+        {"user": t.user, "assistant": t.assistant[:cfg.answer_chars], "recipients": t.recipients,
          "shown_products": [{"id": p.id, "name": p.name, "family": p.family, "price_lkr": p.price_lkr}
                             for p in t.shown_products]}
-        for t in turns[-RECENT_TURNS:]]}
+        for t in turns[-cfg.recent_turns:]]}
     if profile is not None:
         data["sender"] = {"district": profile.user.district, "default_budget_lkr": profile.user.default_budget_lkr}
         recs = {}
@@ -165,32 +168,16 @@ def asks_for_other_products(message: str) -> bool:
 
 
 _BRAND_WORDS = re.compile(r"\bbrand(s|ed)?\b", re.I)
-_BUDGET_WORDS = re.compile(r"\b(budget|budjet|cheaper|cheap|price|lkr|rs|under|below|less|lower|expensive|afford)"
-                           r"|\d{3,}", re.I)
 _BELOW = re.compile(r"\b(?:lower than|less than|below|under|cheaper than)\s*(?:lkr|rs\.?)?\s*(\d[\d,]*)", re.I)
 
 
-def _names_a_kind(message: str) -> bool:
-    low = message.lower()
-    return any(pat.search(low) for _, pat in _topic_patterns())
-
-
-def _keep_last_kind(p: RouteParams, message: str, turns: list[Turn]) -> None:
-    """Code backup (live 2026-12-14): "budget should be lower than LKR 5000" after dolls came back with no family,
-    and the search returned vouchers. A budget-only follow-up keeps the families of the products just shown."""
-    if p.constraints.families or not turns or not turns[-1].shown_products:
-        return
-    if not _BUDGET_WORDS.search(message) or _names_a_kind(message):
-        return
-    p.constraints.families = list(dict.fromkeys(sp.family for sp in turns[-1].shown_products if sp.family))
-
-
-def _below_means_below(p: RouteParams, message: str) -> None:
-    """"Lower than 5000" is below 5000: a LKR 5,000 item does not fit (the critic failed it three times)."""
+def below_limit(message: str, amount: float | None) -> float | None:
+    """"Lower than 5000" is below 5000: a LKR 5,000 item does not fit (the critic failed it three times). A price
+    limit, so code keeps it exact; used on the turn's budget and on the gift brief's."""
     m = _BELOW.search(message)
-    if m and p.constraints.budget_max_lkr is not None and \
-            float(m.group(1).replace(",", "")) == p.constraints.budget_max_lkr:
-        p.constraints.budget_max_lkr -= 1
+    if m and amount is not None and float(m.group(1).replace(",", "")) == amount:
+        return amount - 1
+    return amount
 
 
 class Router:
@@ -199,7 +186,7 @@ class Router:
         self.settings = settings
 
     def _post(self, d: RouteDecision, today: date, message: str = "",
-              profile: UserProfile | None = None, turns: list[Turn] | None = None) -> RouteDecision:
+              profile: UserProfile | None = None) -> RouteDecision:
         p = d.params
         text, allergens = clean_search_text(p.search_text)
         p.search_text = text
@@ -210,9 +197,7 @@ class Router:
             p.exclude_shown = True  # code backup: the router sometimes leaves this flag out
         if "catalog_search" in d.intents and _BRAND_WORDS.search(message):
             p.prefer_brands = True
-        if "catalog_search" in d.intents:
-            _keep_last_kind(p, message, turns or [])
-        _below_means_below(p, message)
+        p.constraints.budget_max_lkr = below_limit(message, p.constraints.budget_max_lkr)
         if p.delivery_date is not None and p.delivery_date < today:
             logger.info("router date {} is in the past: dropped", p.delivery_date)
             p.delivery_date = None
@@ -228,17 +213,18 @@ class Router:
         return d
 
     def run(self, message: str, recall: RecallResult, profile: UserProfile | None, turns: list[Turn],
-            now: datetime) -> RouteDecision:
+            now: datetime, brief: GiftBrief | None = None) -> RouteDecision:
         local = now.replace(tzinfo=COLOMBO) if now.tzinfo is None else now.astimezone(COLOMBO)
+        settings = self.settings or get_settings()
         days = {(local.date() + timedelta(days=i)).strftime("%A"): (local.date() + timedelta(days=i)).isoformat()
                 for i in range(1, 8)}
         body = json.dumps({"today": local.date().isoformat(), "weekday": local.strftime("%A"),
                            "time": local.strftime("%H:%M"), "next_7_days": days, "message": message}, ensure_ascii=False)
         messages = [{"role": "system", "content": get_prompt_text(PROMPT_NAME)},
-                    {"role": "user", "content": f"{body}\nMEMORY: {memory_brief(recall, profile, turns)}"}]
+                    {"role": "user", "content": f"{body}\nMEMORY: {memory_brief(recall, profile, turns, brief, settings)}"}]
         try:
             d = self.chat_json_fn(messages, RouteDecision, name="router")
         except LLMError as exc:
             logger.warning("router failed: {}", exc)
             return RouteDecision(intents=["direct"], confidence=0.0, reasoning="router error", clarify=FALLBACK_CLARIFY)
-        return self._post(d, local.date(), message, profile, turns)
+        return self._post(d, local.date(), message, profile)

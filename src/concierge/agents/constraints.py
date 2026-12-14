@@ -12,9 +12,7 @@ from concierge import tracing
 from concierge.ingest.rules_config import get_profile_mapping, get_tag_rules, normalise
 from concierge.memory.recall import RecallResult, match_recipients
 from concierge.memory.semantic import Recipient, UserProfile
-from concierge.memory.short_term import Turn
 from concierge.state import RouteDecision, TurnConstraints
-from concierge.tools.delivery_check import load_delivery_rules, normalise_district
 
 AGE_ORDER = ["baby", "kids", "teen", "adult", "senior"]
 CHILD_AGES = {"baby", "kids", "teen"}
@@ -54,46 +52,6 @@ def resolve_recipients(route: RouteDecision, recall: RecallResult, profile: User
             others = [k for k in others if k in named]
     out.extend(k for k in others if k not in out)
     return out
-
-
-def drop_guessed_recipient(route: RouteDecision, message: str, turns: list[Turn], profile: UserProfile | None,
-                           rules: dict | None = None) -> bool:
-    """Drop a saved recipient the router only guessed; True when dropped.
-
-    Live 2026-12-14: after "a gift to my cousin, she is in Anuradhapura", "I want to gift her a doll" came back as
-    recipient "wife", district "Colombo" (the wife's saved district). A saved recipient is kept only when this
-    message or the turn before names them. When dropped, their saved district goes too (unless typed now), and the
-    latest district the customer typed in this chat is used instead.
-    """
-    if profile is None or not route.params.recipient:
-        return False
-    key = _find_key(route.params.recipient, profile)
-    if key is None or key in match_recipients(message, profile):
-        return False
-    last = turns[-1] if turns else None
-    if last is not None and (key in last.recipients or key in match_recipients(last.user, profile)):
-        return False
-    rules = load_delivery_rules() if rules is None else rules
-    rec = profile.recipients[key]
-    saved = rec.logistics.district.value if rec.logistics.district else None
-    route.params.recipient = None
-    if route.params.district and route.params.district == saved and normalise_district(message, rules) != saved:
-        route.params.district = None
-    fill_chat_district(route, turns, rules)
-    return True
-
-
-def fill_chat_district(route: RouteDecision, turns: list[Turn], rules: dict | None = None) -> None:
-    """No saved recipient and no district: use the latest district the customer typed in this chat, so a gift for
-    an unsaved cousin "in Anuradhapura" is checked for Anuradhapura, not the sender's own district."""
-    if route.params.recipient or route.params.district:
-        return
-    rules = load_delivery_rules() if rules is None else rules
-    for t in reversed(turns):
-        found = normalise_district(t.user, rules)
-        if found:
-            route.params.district = found
-            return
 
 
 def _age_group(rec: Recipient) -> str | None:

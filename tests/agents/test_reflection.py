@@ -579,6 +579,15 @@ def test_critic_sees_what_the_customer_said_earlier_in_the_chat():
                                                         "I want to gift her a doll"]
 
 
+def test_critic_sees_the_gift_brief():
+    from concierge.state import GiftBrief
+    st = state([SAFE_CAKE], TurnConstraints(), "can it reach her by the 19th?")
+    st.brief = GiftBrief(recipient="cousin", district="Anuradhapura")
+    fake = Fake(CriticVerdict(passed=True))
+    Critic(chat_json_fn=fake).run(st, SAFE_DRAFT)
+    assert user_json(fake)["gift_brief"] == {"recipient": "cousin", "district": "Anuradhapura"}
+
+
 def test_critic_prompt_accepts_facts_from_earlier_messages():
     from concierge.llm.prompts import REFLECTION_CRITIC
     assert REFLECTION_CRITIC.version >= 10 and "earlier_user_messages" in REFLECTION_CRITIC.text

@@ -140,6 +140,8 @@ class RouterSettings(_Section):
     min_confidence: float
     # a delivery date is kept only when the message says one of these (or a number such as "15th", "12/25")
     date_words: list[str] = []
+    recent_turns: int = 6      # earlier turns the router reads, next to the gift brief
+    answer_chars: int = 1000   # each earlier answer cut to this length
 
 
 class ReflectionSettings(_Section):
@@ -169,10 +171,7 @@ class SynthesiserSettings(_Section):
 
 
 class ClarifySettings(_Section):
-    enabled: bool = True   # a vague gift request (no kind of gift, no budget, no known likes) gets one question
-    # with one of these in the message the user does not want questions: search at once
-    skip_words: list[str] = ["anything", "surprise me", "you choose", "you pick", "up to you", "whatever",
-                             "any idea", "any ideas"]
+    enabled: bool = True   # the gift brief misses who it is for, what to look for or the budget: ask first
 
 
 class ChatSettings(_Section):

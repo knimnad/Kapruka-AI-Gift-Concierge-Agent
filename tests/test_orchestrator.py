@@ -38,8 +38,21 @@ class FakeRouter:
     def __init__(self, decision):
         self.decision = decision
 
-    def run(self, message, recall, profile, turns, now):
+    def run(self, message, recall, profile, turns, now, brief=None):
+        self.brief_in = brief
         return RouteDecision.model_validate(self.decision)
+
+
+class FakeBriefWriter:
+    """The brief update is the decision's "brief" (None when the test gives none)."""
+
+    def __init__(self, router):
+        self.router = router
+
+    def run(self, message, turns, brief, profile, now):
+        from concierge.state import BriefUpdate
+        out = self.router.decision.get("brief")
+        return BriefUpdate.model_validate(out) if out is not None else None
 
 
 class FakeCatalog:
@@ -146,6 +159,7 @@ def make(tmp_path, decision, *, catalog=None, distiller=None, max_workers=3, ref
                  logistics=FakeLogistics(), faq=FakeFaq(), direct=FakeDirect(), synthesiser=FakeSynth(),
                  distiller=distiller or FakeDistiller(), reflector=reflector or FakeReflector(),
                  chat=chat or FakeChat(), st_factory=lambda sid: ShortTermMemory(sid, sessions_dir=tmp_path))
+    parts["briefer"] = FakeBriefWriter(parts["router"])
     return Orchestrator(**parts), parts
 
 
@@ -673,46 +687,96 @@ def test_a_follow_up_that_asks_for_new_products_searches_and_does_not_load(tmp_p
     assert parts["catalog"].loaded == [] and len(parts["catalog"].calls) == 1
 
 
-def test_a_follow_up_that_points_back_uses_the_shown_product_even_when_the_router_searches(tmp_path):
-    # live 2026-12-14: "this is fine I need to purchase it..." came back as a new search with no reference
+def test_buying_the_product_just_shown_loads_it_with_no_new_search(tmp_path):
+    # live 2026-12-14: "this is fine I need to purchase it..." came back as a new search. The router's gift brief
+    # says, from the meaning, that the customer wants to buy the doll just shown.
     _earlier_turn(tmp_path, "f4", ["p1"])
     orch, parts = make(tmp_path, {"intents": ["logistics_check", "catalog_search"], "confidence": 0.9, "params": {
-        "district": "Kandy", "delivery_date": "2026-12-19", "search_text": "doll"}})
+        "district": "Kandy", "delivery_date": "2026-12-19", "search_text": "doll"},
+        "brief": {"recipient": "son", "district": "Kandy", "chosen_ids": ["p1"], "wants": "buy"}})
     r = orch.run_turn("u1", "f4", "this is fine I need to purchase it and deliver before 20th december", now=NOW)
     orch.wait_for_background()
     assert parts["catalog"].loaded == [["p1"]] and parts["catalog"].calls == []  # no new search
     assert parts["logistics"].product_calls == 1 and [p.id for p in r.products] == ["p1"]
 
 
-def test_her_after_an_unsaved_cousin_does_not_become_the_saved_wife(tmp_path):
+def test_the_brief_keeps_the_person_and_place_of_the_chat(tmp_path):
+    # live 2026-12-14: "I want to gift her a doll" after "my cousin in Anuradhapura" became the saved wife.
+    # The router read "her" right in its brief; its params still guessed the wife: the brief wins.
     from concierge.memory.short_term import Turn
-    ShortTermMemory("g1", sessions_dir=tmp_path).add_turn(
-        Turn(user="a gift to my cousin, she is in anuradhapura", assistant="ok", recipients=[], at=NOW))
+    from concierge.state import GiftBrief
+    ShortTermMemory("g1", sessions_dir=tmp_path).add_turn(Turn(
+        user="a gift to my cousin, she is in anuradhapura", assistant="ok", at=NOW,
+        brief=GiftBrief(recipient="cousin", recipient_gender="female", district="Anuradhapura")))
     orch, parts = make(tmp_path, {"intents": ["catalog_search"], "confidence": 0.9, "params": {
-        "recipient": "wife", "search_text": "doll"}})
+        "recipient": "wife", "search_text": "doll"}, "brief": {
+        "recipient": "cousin", "recipient_gender": "female", "district": "Anuradhapura", "gift_kind": "doll",
+        "budget_max_lkr": 4999}})
     r = orch.run_turn("u1", "g1", "I want to gift her a doll", now=NOW)
     orch.wait_for_background()
-    assert r.route.params.recipient is None and r.route.params.district == "Anuradhapura"
+    assert parts["router"].brief_in.district == "Anuradhapura"  # the router read the chat's brief
+    assert r.route.params.recipient == "cousin" and r.route.params.district == "Anuradhapura"
+    saved = ShortTermMemory("g1", sessions_dir=tmp_path).turns[-1].brief
+    assert saved is not None and saved.gift_kind == "doll"
     orch.close()
 
 
-VAGUE = {"intents": ["catalog_search"], "confidence": 0.9, "params": {"recipient": "son", "search_text": "gift for son"}}
+VAGUE = {"intents": ["catalog_search"], "confidence": 0.9, "params": {"recipient": "son", "search_text": "gift for son"},
+         "brief": {"recipient": "son", "recipient_gender": "male"}}
 
 
 def test_a_vague_gift_request_gets_one_question_and_no_search(tmp_path):
     orch, parts = make(tmp_path, VAGUE)
     r = orch.run_turn("u1", "c1", "I want to buy a gift for my son, he is an undergraduate", now=NOW)
     orch.wait_for_background()
-    assert "budget" in r.answer.lower() and r.products == []
+    assert "budget" in r.answer.lower() and "what is he into" in r.answer.lower() and r.products == []
     steps = [e.step for e in r.events]
     assert "clarify" in steps and "catalog" not in steps and "synthesise" not in steps and "reflect" not in steps
     assert parts["catalog"].calls == [] and parts["reflector"].calls == []
     assert ShortTermMemory("c1", sessions_dir=tmp_path).turns[-1].clarify_for == "son"
     assert parts["distiller"].runs == 1  # "he is an undergraduate" may still hold a fact
 
+    parts["router"].decision = {**VAGUE, "brief": {"recipient": "son", "likes": ["tech"], "budget_max_lkr": 10000}}
     r2 = orch.run_turn("u1", "c1", "around 10000, he likes tech", now=NOW)  # the answer is searched
     orch.wait_for_background()
     assert len(parts["catalog"].calls) == 1 and "clarify" not in [e.step for e in r2.events]
+
+
+def test_a_delivery_question_with_a_vague_request_is_answered_and_the_question_asked(tmp_path):
+    # "a gift to my cousin in Anuradhapura, can you deliver?": no products yet, the delivery part still answered
+    orch, parts = make(tmp_path, {"intents": ["catalog_search", "logistics_check"], "confidence": 0.9, "params": {
+        "recipient": "cousin", "district": "Anuradhapura"}, "brief": {"recipient": "cousin",
+                                                                       "district": "Anuradhapura"}})
+    r = orch.run_turn("u1", "c2", "hi i need a gift for my cousin in anuradhapura, can you deliver", now=NOW)
+    orch.wait_for_background()
+    assert parts["catalog"].calls == [] and r.route.intents == ["logistics_check"]
+    assert "budget" in (r.route.clarify or "").lower()
+    steps = [e.step for e in r.events]
+    assert "logistics" in steps and "synthesise" in steps and "clarify" in steps
+    assert ShortTermMemory("c2", sessions_dir=tmp_path).turns[-1].clarify_for == "cousin"
+
+
+def test_buying_one_of_several_products_asks_which_one(tmp_path):
+    _earlier_turn(tmp_path, "w1", ["p1", "p2"])
+    orch, parts = make(tmp_path, {"intents": ["direct"], "confidence": 0.9, "params": {},
+                                  "brief": {"recipient": "son", "chosen_ids": ["p1", "p2"], "wants": "buy"}})
+    r = orch.run_turn("u1", "w1", "ok I will buy it", now=NOW)
+    orch.wait_for_background()
+    assert (r.route.clarify or "").startswith("Which one would you like to buy")
+    assert parts["catalog"].loaded == [["p1", "p2"]] and parts["catalog"].calls == []
+    assert ShortTermMemory("w1", sessions_dir=tmp_path).turns[-1].asked_which
+
+
+def test_a_chat_turn_keeps_the_brief_for_the_next_turn(tmp_path):
+    from concierge.memory.short_term import Turn
+    from concierge.state import GiftBrief
+    ShortTermMemory("k1", sessions_dir=tmp_path).add_turn(Turn(user="a doll for my cousin", assistant="ok", at=NOW,
+                                                               brief=GiftBrief(recipient="cousin", gift_kind="doll")))
+    orch, parts = make(tmp_path, {"intents": ["direct"], "confidence": 0.9, "params": {"chit_chat": True}})
+    orch.run_turn("u1", "k1", "are you a real person?", now=NOW)
+    orch.run_turn("u1", "k1", "ok", now=NOW)
+    orch.wait_for_background()
+    assert parts["router"].brief_in is not None and parts["router"].brief_in.gift_kind == "doll"
 
 
 def test_constraints_log_shows_families_price_range_and_skipped_products():

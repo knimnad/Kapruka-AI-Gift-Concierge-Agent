@@ -97,6 +97,60 @@ class RouteParams(BaseModel):
         return data
 
 
+Wants = Literal["ideas", "buy", "info", "chat"]
+
+
+class GiftBrief(BaseModel):
+    """What this chat has agreed so far (2026-12-14): one running note, saved with every turn of the session.
+
+    The brief writer (`agents/brief.py`, its own small LLM call next to the router) sends only what THIS message
+    adds or changes (the keys it gives); code merges that into the saved brief. It reads the meaning of the chat ("her" is the cousin from two turns ago,
+    "I'll buy it" is the doll just shown), so a follow-up never starts from zero. Code only checks facts in it
+    (`agents/brief.py`). It is never saved to the profile: Distill is the only writer of lasting facts.
+    """
+
+    model_config = ConfigDict(extra="ignore")
+
+    recipient: str | None = None            # "cousin", "wife", "Nimali"
+    recipient_gender: Literal["female", "male"] | None = None   # "her" → female
+    district: str | None = None
+    occasion: str | None = None
+    delivery_date: date | None = None
+    gift_kind: str | None = None            # only a kind the customer asked for: "doll", "chocolate cake"
+    families: list[str] = []
+    likes: list[str] = []                   # what the recipient is into, said in this chat
+    budget_min_lkr: float | None = None
+    budget_max_lkr: float | None = None
+    chosen_ids: list[str] = []              # shown products the customer picked or is talking about
+    wants: Wants = "ideas"                  # ideas: show products; buy: a chosen product; info: a question; chat
+    open_to_anything: bool = False          # "anything", "surprise me": no questions before searching
+    new_gift: bool = False                  # router only: a different gift starts a fresh brief
+
+    @model_validator(mode="before")
+    @classmethod
+    def _loose(cls, data: object) -> object:
+        """The LLM writes "unknown" for a gender, null for a list, or its own word for `wants`: keep the brief."""
+        if not isinstance(data, dict):
+            return data
+        data = dict(data)
+        if data.get("recipient_gender") not in ("female", "male"):
+            data.pop("recipient_gender", None)  # left out, not set to null: a saved gender stays
+        if data.get("wants") not in ("ideas", "buy", "info", "chat"):
+            data.pop("wants", None)
+        for k in ("families", "likes", "chosen_ids"):
+            if not isinstance(data.get(k), list):
+                data.pop(k, None)
+        return data
+
+
+class BriefUpdate(GiftBrief):
+    """The brief writer's output: only the keys THIS message adds or changes, plus a one-line note of what the
+    customer means (asked for first, so the model reads the chat before it fills the keys). The note is logged and
+    shown in the Thinking panel, never saved."""
+
+    meaning: str = ""
+
+
 class RouteDecision(BaseModel):
     """The router's validated JSON output."""
 

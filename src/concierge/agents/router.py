@@ -16,10 +16,10 @@ from concierge.config import Settings, get_settings
 from concierge.ingest.rules_config import get_tag_rules, normalise
 from concierge.llm.client import LLMError, chat_json
 from concierge.llm.prompts import get_prompt_text
-from concierge.memory.recall import RecallResult
+from concierge.memory.recall import RecallResult, _topic_patterns
 from concierge.memory.semantic import UserProfile
 from concierge.memory.short_term import Turn
-from concierge.state import RouteDecision
+from concierge.state import RouteDecision, RouteParams
 
 PROMPT_NAME = "kapruka-router-system"
 COLOMBO = ZoneInfo("Asia/Colombo")
@@ -165,6 +165,32 @@ def asks_for_other_products(message: str) -> bool:
 
 
 _BRAND_WORDS = re.compile(r"\bbrand(s|ed)?\b", re.I)
+_BUDGET_WORDS = re.compile(r"\b(budget|budjet|cheaper|cheap|price|lkr|rs|under|below|less|lower|expensive|afford)"
+                           r"|\d{3,}", re.I)
+_BELOW = re.compile(r"\b(?:lower than|less than|below|under|cheaper than)\s*(?:lkr|rs\.?)?\s*(\d[\d,]*)", re.I)
+
+
+def _names_a_kind(message: str) -> bool:
+    low = message.lower()
+    return any(pat.search(low) for _, pat in _topic_patterns())
+
+
+def _keep_last_kind(p: RouteParams, message: str, turns: list[Turn]) -> None:
+    """Code backup (live 2026-12-14): "budget should be lower than LKR 5000" after dolls came back with no family,
+    and the search returned vouchers. A budget-only follow-up keeps the families of the products just shown."""
+    if p.constraints.families or not turns or not turns[-1].shown_products:
+        return
+    if not _BUDGET_WORDS.search(message) or _names_a_kind(message):
+        return
+    p.constraints.families = list(dict.fromkeys(sp.family for sp in turns[-1].shown_products if sp.family))
+
+
+def _below_means_below(p: RouteParams, message: str) -> None:
+    """"Lower than 5000" is below 5000: a LKR 5,000 item does not fit (the critic failed it three times)."""
+    m = _BELOW.search(message)
+    if m and p.constraints.budget_max_lkr is not None and \
+            float(m.group(1).replace(",", "")) == p.constraints.budget_max_lkr:
+        p.constraints.budget_max_lkr -= 1
 
 
 class Router:
@@ -173,7 +199,7 @@ class Router:
         self.settings = settings
 
     def _post(self, d: RouteDecision, today: date, message: str = "",
-              profile: UserProfile | None = None) -> RouteDecision:
+              profile: UserProfile | None = None, turns: list[Turn] | None = None) -> RouteDecision:
         p = d.params
         text, allergens = clean_search_text(p.search_text)
         p.search_text = text
@@ -184,6 +210,9 @@ class Router:
             p.exclude_shown = True  # code backup: the router sometimes leaves this flag out
         if "catalog_search" in d.intents and _BRAND_WORDS.search(message):
             p.prefer_brands = True
+        if "catalog_search" in d.intents:
+            _keep_last_kind(p, message, turns or [])
+        _below_means_below(p, message)
         if p.delivery_date is not None and p.delivery_date < today:
             logger.info("router date {} is in the past: dropped", p.delivery_date)
             p.delivery_date = None
@@ -212,4 +241,4 @@ class Router:
         except LLMError as exc:
             logger.warning("router failed: {}", exc)
             return RouteDecision(intents=["direct"], confidence=0.0, reasoning="router error", clarify=FALLBACK_CLARIFY)
-        return self._post(d, local.date(), message, profile)
+        return self._post(d, local.date(), message, profile, turns)

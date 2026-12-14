@@ -564,3 +564,27 @@ def test_a_failed_memory_answer_falls_back_to_the_saved_facts():
                     note="Past gifts for mother: Fruit Basket (avurudu, 2026-04-10, loved)")
     out = r.run(s, Draft(answer="You sent roses."))
     assert "Fruit Basket (avurudu, 2026-04-10, loved)" in out.draft.answer
+
+
+def test_critic_sees_what_the_customer_said_earlier_in_the_chat():
+    # live 2026-12-14: "a gift to my cousin in Anuradhapura" two turns back; the critic called "cousin" invented twice
+    from concierge.memory.short_term import Turn
+    st = state([SAFE_CAKE], TurnConstraints(), "this is fine, can it reach her by the 19th?")
+    st.recall = RecallResult(recalled_st=[
+        Turn(user="a gift for my cousin, she is in Anuradhapura", assistant="Happy to help!" * 50, at=NOW),
+        Turn(user="I want to gift her a doll", assistant="Here is a doll.", at=NOW)])
+    fake = Fake(CriticVerdict(passed=True))
+    Critic(chat_json_fn=fake).run(st, SAFE_DRAFT)
+    assert user_json(fake)["earlier_user_messages"] == ["a gift for my cousin, she is in Anuradhapura",
+                                                        "I want to gift her a doll"]
+
+
+def test_critic_prompt_accepts_facts_from_earlier_messages():
+    from concierge.llm.prompts import REFLECTION_CRITIC
+    assert REFLECTION_CRITIC.version >= 10 and "earlier_user_messages" in REFLECTION_CRITIC.text
+
+
+def test_writer_prompt_asks_which_one_and_skips_ingredients_for_non_food():
+    from concierge.llm.prompts import SYNTHESISER_SYSTEM
+    text = SYNTHESISER_SYSTEM.text
+    assert "ask which one" in text and "toys" in text

@@ -266,3 +266,38 @@ def test_writer_prompt_gives_the_general_answer_first_and_says_an_assumed_budget
     text = SYNTHESISER_SYSTEM.text
     assert SYNTHESISER_SYSTEM.version >= 8
     assert "general answer first" in text and "assumed_budget_lkr" in text
+
+
+def test_writer_prompt_handles_a_product_the_customer_already_picked():
+    from concierge.llm.prompts import SYNTHESISER_SYSTEM
+    text = SYNTHESISER_SYSTEM.text
+    assert SYNTHESISER_SYSTEM.version >= 9
+    assert "refers_to" in text and "cannot place orders" in text and "code adds how to order" in text
+
+
+def _picked(message):
+    st = state([hit("d1", name="Daisy Darling Bunny Doll", food=False)])
+    st.message = message
+    st.route = RouteDecision.model_validate({"intents": ["logistics_check"], "confidence": 0.9,
+                                             "params": {"refers_to": ["d1"]}})
+    return st
+
+
+def test_wanting_to_buy_a_picked_product_says_how_to_order_it():
+    # live 2026-12-14: "I need to purchase it" got no word on how to buy
+    from concierge.agents.synthesiser import ORDER_NOTE
+    s = Synthesiser(chat_json_fn=Fake(None))
+    d = s.enforce_rules(Draft(answer="Yes, it can reach Anuradhapura by 18 December.", product_ids=["d1"]),
+                        _picked("this is fine I need to purchase it and deliver before 20th december"))
+    assert d.answer.endswith(ORDER_NOTE) and "View on kapruka.com" in ORDER_NOTE
+    assert s.enforce_rules(d, _picked("I want to buy it")).answer.count(ORDER_NOTE) == 1
+
+
+def test_no_order_note_without_wanting_to_buy_or_without_a_picked_product():
+    from concierge.agents.synthesiser import ORDER_NOTE
+    s = Synthesiser(chat_json_fn=Fake(None))
+    d = s.enforce_rules(Draft(answer="Yes, by 18 December.", product_ids=["d1"]), _picked("can it reach Kandy?"))
+    assert ORDER_NOTE not in d.answer
+    st = state([hit("a")])
+    st.message = "I want to buy a cake"  # a new search, nothing picked yet
+    assert ORDER_NOTE not in s.enforce_rules(Draft(answer="Here is one.", product_ids=["a"]), st).answer

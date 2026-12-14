@@ -18,11 +18,11 @@ from concierge import tracing
 from concierge.agents.catalog_agent import CatalogAgent
 from concierge.agents.chat_agent import ChatAgent
 from concierge.agents.clarify import assumed_budget, clarify_question, named_recipient
-from concierge.agents.constraints import build_constraints, resolve_recipients
+from concierge.agents.constraints import build_constraints, drop_guessed_recipient, fill_chat_district, resolve_recipients
 from concierge.agents.direct_agent import DirectAgent
 from concierge.agents.faq_agent import FaqAgent
 from concierge.agents.logistics_agent import LogisticsAgent
-from concierge.agents.references import resolve_refs
+from concierge.agents.references import points_back, resolve_refs
 from concierge.agents.reflection import Reflector, safe_fallback
 from concierge.agents.small_talk import CHAT_FALLBACK, small_talk_reply
 from concierge.agents.router import Router
@@ -172,6 +172,14 @@ class Orchestrator:
         t0 = time.perf_counter()
         route: RouteDecision = self.router.run(message, recall, profile, recall.recalled_st, now)
         route.params.refers_to = resolve_refs(message, route.params.refers_to, st.turns)
+        if drop_guessed_recipient(route, message, st.turns, profile):  # "her" is the cousin, not the saved wife
+            logger.info("router's recipient was a guess from memory: dropped")
+        fill_chat_district(route, st.turns)
+        if not route.params.refers_to:
+            back = points_back(message, st.turns)
+            if back:  # "I'll buy it": about the product just shown, not a new search (code backup for the router)
+                route.params.refers_to = back
+                route.intents = [i for i in route.intents if i != "catalog_search"] or ["direct"]
         steps.add("route", "ok", f"{'+'.join(route.intents)} ({route.confidence:.2f})", t0)
         if route.params.chit_chat and route.intents == ["direct"] and not route.params.recipient \
                 and not route.params.refers_to:
@@ -317,7 +325,9 @@ class Orchestrator:
             steps.add(name, status, summary, t0, data=_result_data(name, out))
         # delivery per product when the user asked about delivery or gave a date
         params = state.route.params if state.route else None
-        if state.catalog and state.catalog.hits and (want_logistics or (params and params.delivery_date)):
+        # (a known district too: the writer must not repeat an earlier turn's date it cannot show, live 2026-12-14)
+        if state.catalog and state.catalog.hits and (want_logistics or (params and (params.delivery_date
+                                                                                     or params.district))):
             t0 = time.perf_counter()
             try:
                 per = self.logistics.check_products(state, state.catalog.hits)  # every hit: Reflect may use any

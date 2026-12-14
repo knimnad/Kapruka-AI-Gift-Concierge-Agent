@@ -241,3 +241,43 @@ def test_asking_for_a_brand_sets_prefer_brands():
     assert not run(out, message="speakers for my son")[0].params.prefer_brands
     from concierge.llm.prompts import ROUTER_SYSTEM
     assert ROUTER_SYSTEM.version >= 8 and "prefer_brands" in ROUTER_SYSTEM.text
+
+
+def test_router_prompt_reads_before_a_date_as_the_day_before():
+    from concierge.llm.prompts import ROUTER_SYSTEM
+    assert ROUTER_SYSTEM.version >= 9 and "before 20 December" in ROUTER_SYSTEM.text
+
+
+def test_router_prompt_never_turns_her_into_a_saved_recipient():
+    from concierge.llm.prompts import ROUTER_SYSTEM
+    assert ROUTER_SYSTEM.version >= 10 and "not a saved recipient" in ROUTER_SYSTEM.text
+
+
+_DOLLS = [Turn(user="I want to gift her a doll", assistant="Here are dolls.", at=NOW, shown_products=[
+    ShownProduct(id="d1", name="Pink Bunny Plush Doll", family="toys_kids", price_lkr=2300),
+    ShownProduct(id="d2", name="Sophie Rag Doll", family="toys_kids", price_lkr=5800)])]
+
+
+def test_a_budget_only_follow_up_keeps_the_last_kind_of_gift():
+    # live 2026-12-14: "budget should be lower than LKR 5000" after dolls came back with no family: vouchers
+    out = {"intents": ["catalog_search"], "confidence": 0.9, "params": {"search_text": "gift",
+                                                                       "constraints": {"budget_max_lkr": 5000}}}
+    for msg in ["budjet shoul be lower than LKr5000", "make it cheaper", "under 3000 please"]:
+        r = run(out, turns=_DOLLS, message=msg)[0]
+        assert r.params.constraints.families == ["toys_kids"], msg
+
+
+def test_a_follow_up_naming_a_new_kind_or_with_families_is_left_alone():
+    out = {"intents": ["catalog_search"], "confidence": 0.9, "params": {"search_text": "perfume"}}
+    assert run(out, turns=_DOLLS, message="a perfume under 5000")[0].params.constraints.families == []
+    fam = {"intents": ["catalog_search"], "confidence": 0.9, "params": {"constraints": {"families": ["electronics"]}}}
+    assert run(fam, turns=_DOLLS, message="cheaper please")[0].params.constraints.families == ["electronics"]
+    assert run(out, turns=[], message="under 5000")[0].params.constraints.families == []
+
+
+def test_lower_than_a_budget_is_below_it():
+    out = {"intents": ["catalog_search"], "confidence": 0.9, "params": {"constraints": {"budget_max_lkr": 5000}}}
+    for msg in ["budjet shoul be lower than LKr5000", "less than 5,000", "below Rs. 5000", "under 5000"]:
+        assert run(out, message=msg)[0].params.constraints.budget_max_lkr == 4999, msg
+    for msg in ["up to 5000", "around 5000", "max 5000"]:
+        assert run(out, message=msg)[0].params.constraints.budget_max_lkr == 5000, msg

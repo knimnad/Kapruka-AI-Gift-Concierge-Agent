@@ -27,6 +27,9 @@ RECENT_ANSWER_CHARS = 700  # enough of an earlier answer to follow the chat ("th
 DESCRIPTION_CHARS = 160  # enough for what a product is for; the whole page is too long
 _PRICE = re.compile(r"\b(?:lkr|rs\.?|usd)\s*\d|\$\s*\d", re.I)
 CAP_NOTE = "I can show up to {n} products at a time, so here are {n}. Ask for more and I'll show you others."
+ORDER_NOTE = ("To buy it, tap \"View on kapruka.com\" on the product card and order it there "
+              "(I can't place orders for you).")
+_WANTS_TO_BUY = re.compile(r"\b(buy|purchase|order|checkout|check out|pay for|take (it|this|that))\b", re.I)
 NO_SEARCH_ANSWER = ("I haven't searched Kapruka's catalog for this yet. Would you like me to find some gift ideas? "
                     "Tell me who it is for and your budget.")
 
@@ -153,6 +156,9 @@ class Synthesiser:
             note = CAP_NOTE.format(n=limit)
             if note not in answer:
                 answer += "\n\n" + note
+        refs = state.route.params.refers_to if state.route else []
+        if refs and ids and _WANTS_TO_BUY.search(state.message) and ORDER_NOTE not in answer:
+            answer += "\n\n" + ORDER_NOTE  # a picked product: say how to buy it (live 2026-12-14)
         for pid in ids:
             h = hits[pid]
             url = h.payload.get("url") or ""

@@ -350,6 +350,16 @@ def test_research_hook_without_tool_returns_nothing(tmp_path):
     orch.close()
 
 
+def test_a_known_district_checks_the_products_delivery_without_a_logistics_intent(tmp_path):
+    # live 2026-12-14: the writer repeated an earlier delivery date the checker could not see, twice
+    decision = {"intents": ["catalog_search"], "confidence": 0.9, "params": {"district": "Anuradhapura",
+                                                                             "search_text": "doll"}}
+    orch, parts = make(tmp_path, decision)
+    orch.run_turn("u1", "s1", "I want to gift her a doll", now=NOW)
+    assert parts["logistics"].product_calls == 1 and parts["logistics"].calls == 0
+    orch.close()
+
+
 def test_delivery_date_without_logistics_intent_checks_products(tmp_path):
     decision = {"intents": ["catalog_search"], "confidence": 0.9, "params": {"delivery_date": "2026-12-13"}}
     orch, parts = make(tmp_path, decision)
@@ -649,7 +659,7 @@ def test_a_follow_up_about_a_shown_product_loads_it_by_id_and_checks_its_deliver
 def test_an_id_never_shown_in_this_session_is_ignored(tmp_path):
     _earlier_turn(tmp_path, "f2", ["p1"])
     orch, parts = make(tmp_path, {"intents": ["direct"], "confidence": 0.9, "params": {"refers_to": ["ghost"]}})
-    orch.run_turn("u1", "f2", "tell me about it", now=NOW)
+    orch.run_turn("u1", "f2", "tell me about the blue gift box", now=NOW)
     orch.wait_for_background()
     assert parts["catalog"].loaded == []
 
@@ -661,6 +671,29 @@ def test_a_follow_up_that_asks_for_new_products_searches_and_does_not_load(tmp_p
     orch.run_turn("u1", "f3", "something like the first one but cheaper", now=NOW)
     orch.wait_for_background()
     assert parts["catalog"].loaded == [] and len(parts["catalog"].calls) == 1
+
+
+def test_a_follow_up_that_points_back_uses_the_shown_product_even_when_the_router_searches(tmp_path):
+    # live 2026-12-14: "this is fine I need to purchase it..." came back as a new search with no reference
+    _earlier_turn(tmp_path, "f4", ["p1"])
+    orch, parts = make(tmp_path, {"intents": ["logistics_check", "catalog_search"], "confidence": 0.9, "params": {
+        "district": "Kandy", "delivery_date": "2026-12-19", "search_text": "doll"}})
+    r = orch.run_turn("u1", "f4", "this is fine I need to purchase it and deliver before 20th december", now=NOW)
+    orch.wait_for_background()
+    assert parts["catalog"].loaded == [["p1"]] and parts["catalog"].calls == []  # no new search
+    assert parts["logistics"].product_calls == 1 and [p.id for p in r.products] == ["p1"]
+
+
+def test_her_after_an_unsaved_cousin_does_not_become_the_saved_wife(tmp_path):
+    from concierge.memory.short_term import Turn
+    ShortTermMemory("g1", sessions_dir=tmp_path).add_turn(
+        Turn(user="a gift to my cousin, she is in anuradhapura", assistant="ok", recipients=[], at=NOW))
+    orch, parts = make(tmp_path, {"intents": ["catalog_search"], "confidence": 0.9, "params": {
+        "recipient": "wife", "search_text": "doll"}})
+    r = orch.run_turn("u1", "g1", "I want to gift her a doll", now=NOW)
+    orch.wait_for_background()
+    assert r.route.params.recipient is None and r.route.params.district == "Anuradhapura"
+    orch.close()
 
 
 VAGUE = {"intents": ["catalog_search"], "confidence": 0.9, "params": {"recipient": "son", "search_text": "gift for son"}}

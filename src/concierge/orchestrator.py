@@ -376,16 +376,24 @@ class Orchestrator:
 
 def _constraints_summary(c) -> str:
     parts = []
+    if c.families:
+        parts.append(", ".join(c.families))
     if c.exclude_allergens:
         parts.append("no " + ", ".join(c.exclude_allergens))
     if c.household_exclude_allergens:
         parts.append("household: no " + ", ".join(c.household_exclude_allergens))
     if c.dietary:
         parts.append(", ".join(c.dietary))
-    if c.budget_max_lkr is not None:
+    if c.budget_min_lkr is not None and c.budget_max_lkr is not None:
+        parts.append(f"LKR {c.budget_min_lkr:,.0f} to {c.budget_max_lkr:,.0f}")
+    elif c.budget_max_lkr is not None:
         parts.append(f"max LKR {c.budget_max_lkr:,.0f}")
+    elif c.budget_min_lkr is not None:
+        parts.append(f"min LKR {c.budget_min_lkr:,.0f}")
     if c.exclude_toxic_to_pets:
         parts.append("pet-safe for " + ", ".join(c.exclude_toxic_to_pets))
+    if c.exclude_ids:
+        parts.append(f"{len(c.exclude_ids)} shown product(s) skipped")
     return "; ".join(parts) or "no extra filters"
 
 

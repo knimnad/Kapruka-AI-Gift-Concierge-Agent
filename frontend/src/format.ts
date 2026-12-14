@@ -16,3 +16,11 @@ export function formatDate(iso: string | null, withYear = false): string | null 
 export function label(field: string): string {
   return field.replace(/_/g, " ");
 }
+
+/** The writer sometimes wraps a product name in **stars**: show it bold instead of the raw stars. */
+export function splitBold(text: string): { text: string; bold: boolean }[] {
+  return text
+    .split(/\*\*(.+?)\*\*/g)
+    .map((part, i) => ({ text: part, bold: i % 2 === 1 }))
+    .filter((p) => p.text !== "");
+}

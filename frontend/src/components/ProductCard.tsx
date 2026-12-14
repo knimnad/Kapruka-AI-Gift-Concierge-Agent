@@ -29,7 +29,7 @@ export function ProductCard({ card }: { card: Card }) {
   const [broken, setBroken] = useState(false);
   const price = formatLkr(card.price_lkr);
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <article className="flex flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-kp-100 transition hover:shadow-md">
       {card.image_url && !broken ? (
         <img
           src={card.image_url}
@@ -47,7 +47,7 @@ export function ProductCard({ card }: { card: Card }) {
       <div className="flex flex-1 flex-col gap-1.5 p-3">
         <h3 className="line-clamp-2 text-sm font-medium text-slate-900">{card.name}</h3>
         <div className="flex items-center justify-between gap-2">
-          {price && <span className="text-sm font-semibold text-teal-800">{price}</span>}
+          {price && <span className="text-sm font-bold text-kp-700">{price}</span>}
           <Stock value={card.availability} />
         </div>
         <div>
@@ -58,7 +58,7 @@ export function ProductCard({ card }: { card: Card }) {
             href={card.url}
             target="_blank"
             rel="noreferrer"
-            className="mt-auto pt-1 text-xs font-medium text-teal-700 hover:underline"
+            className="mt-auto rounded-full bg-gold-400 px-3 py-1.5 text-center text-xs font-semibold text-kp-900 hover:bg-gold-300"
           >
             View on kapruka.com ↗
           </a>

@@ -39,7 +39,7 @@ function Recipient({ r }: { r: RecipientView }) {
       {r.likes.length > 0 && (
         <div className="flex gap-1">
           <span className="text-slate-500">Likes</span>
-          <Chips items={r.likes} tone="bg-teal-50 text-teal-800" />
+          <Chips items={r.likes} tone="bg-kp-50 text-kp-800" />
         </div>
       )}
       {r.dislikes.length > 0 && (

@@ -2,18 +2,17 @@ import { useEffect, useState } from "react";
 import { getProfile, getUsers } from "./api/client";
 import type { ProfileView, UserSummary } from "./api/types";
 import { ChatWindow } from "./components/ChatWindow";
-import { ProfileSidebar } from "./components/ProfileSidebar";
-import { ThinkingPanel } from "./components/ThinkingPanel";
-import { UserSelector } from "./components/UserSelector";
+import { DevPanel } from "./components/DevPanel";
 import { useChatStream } from "./hooks/useChatStream";
 
+/** Left: the chat exactly as a customer sees it. Right: every developer log (steps, memory, profiles). */
 export default function App() {
   const [users, setUsers] = useState<UserSummary[]>([]);
   const [userId, setUserId] = useState("");
   const [apiDown, setApiDown] = useState(false);
   const [profile, setProfile] = useState<ProfileView | null>(null);
-  const [panel, setPanel] = useState<"none" | "profiles" | "thinking">("none");
-  const { state, send, newChat } = useChatStream(userId);
+  const [logsOpen, setLogsOpen] = useState(false); // small screens: the dev panel slides over the chat
+  const { state, send, newChat, sessionId } = useChatStream(userId);
 
   useEffect(() => {
     getUsers()
@@ -37,58 +36,51 @@ export default function App() {
     };
   }, [userId, savedCount]);
 
-  const current = state.turns[state.turns.length - 1];
-  const sidebar = (
-    <div className="space-y-4 p-4">
-      <UserSelector users={users} value={userId} onChange={setUserId} />
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Recipients</h2>
-      <ProfileSidebar profile={profile} />
-    </div>
+  const fullName = users.find((u) => u.user_id === userId)?.name ?? null;
+  const firstName = fullName ? fullName.split(" ")[0] : null;
+  const panel = (
+    <DevPanel
+      state={state}
+      users={users}
+      userId={userId}
+      onUserChange={setUserId}
+      profile={profile}
+      sessionId={sessionId}
+      apiDown={apiDown}
+    />
   );
-  const thinking = <ThinkingPanel turn={current} streaming={state.status === "streaming"} />;
 
   return (
-    <div className="flex h-dvh flex-col text-slate-900">
-      <header className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
-        <div>
-          <h1 className="text-lg font-semibold text-teal-800">🎁 Gift-Concierge</h1>
-          <p className="text-xs text-slate-500">Student prototype — not affiliated with Kapruka</p>
+    <div className="flex h-dvh bg-gradient-to-br from-kp-100 via-kp-50 to-gold-300/30 text-slate-900">
+      <main className="flex min-w-0 flex-1 justify-center sm:p-6">
+        <div className="h-full w-full max-w-3xl">
+          <ChatWindow state={state} onSend={send} onNewChat={newChat} customerName={firstName} />
         </div>
-        <button onClick={newChat} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50">
-          New chat
-        </button>
-      </header>
-
-      {apiDown && (
-        <div className="bg-rose-50 px-4 py-2 text-sm text-rose-800">
-          API not reachable — start it with <code className="font-mono">make api</code>
-        </div>
-      )}
-
-      <div className="flex gap-2 border-b border-slate-200 bg-white px-4 py-2 lg:hidden">
-        {(["profiles", "thinking"] as const).map((p) => (
-          <button
-            key={p}
-            onClick={() => setPanel(panel === p ? "none" : p)}
-            className={`rounded-full px-3 py-1 text-xs ${panel === p ? "bg-teal-700 text-white" : "bg-slate-100 text-slate-700"}`}
-          >
-            {p === "profiles" ? "Profiles" : "Thinking…"}
-          </button>
-        ))}
-      </div>
-      {panel !== "none" && (
-        <div className="max-h-[45dvh] overflow-y-auto border-b border-slate-200 bg-slate-50 lg:hidden">
-          {panel === "profiles" ? sidebar : thinking}
-        </div>
-      )}
-
-      <main className="flex min-h-0 flex-1">
-        <aside className="hidden w-72 shrink-0 overflow-y-auto border-r border-slate-200 bg-slate-50 lg:block">
-          {sidebar}
-        </aside>
-        <ChatWindow state={state} onSend={send} />
-        <div className="hidden w-80 shrink-0 border-l border-slate-200 bg-white lg:block">{thinking}</div>
       </main>
+
+      <div className="hidden w-[420px] shrink-0 border-l border-slate-200 lg:block">{panel}</div>
+
+      <button
+        onClick={() => setLogsOpen(true)}
+        className="fixed bottom-24 right-4 rounded-full bg-slate-900 px-3 py-2 text-xs font-medium text-white shadow-lg lg:hidden"
+      >
+        🛠 Logs
+      </button>
+      {logsOpen && (
+        <div className="fixed inset-0 z-20 flex lg:hidden">
+          <button aria-label="Close logs" onClick={() => setLogsOpen(false)} className="flex-1 bg-black/40" />
+          <div className="relative h-full w-[90vw] max-w-[420px]">
+            {panel}
+            <button
+              onClick={() => setLogsOpen(false)}
+              className="absolute -left-10 top-3 rounded-full bg-slate-900 px-2.5 py-1 text-sm text-white"
+              aria-label="Close"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

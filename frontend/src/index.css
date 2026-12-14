@@ -1,1 +1,28 @@
 @import "tailwindcss";
+
+/* Kapruka-style colours: deep purple with a warm gold accent (no logo: this is a student prototype). */
+@theme {
+  --color-kp-50: #f7f2fc;
+  --color-kp-100: #eee3f8;
+  --color-kp-200: #dcc6f0;
+  --color-kp-300: #c19de2;
+  --color-kp-400: #a06fcf;
+  --color-kp-500: #8149b6;
+  --color-kp-600: #6a339b;
+  --color-kp-700: #572880;
+  --color-kp-800: #451f66;
+  --color-kp-900: #33174c;
+  --color-gold-300: #fdd76a;
+  --color-gold-400: #fbc531;
+  --color-gold-500: #f4a90c;
+  --color-gold-600: #d48806;
+}
+
+@keyframes typing {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+
+.typing-dot {
+  animation: typing 1.2s infinite ease-in-out;
+}

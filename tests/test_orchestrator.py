@@ -680,3 +680,12 @@ def test_a_vague_gift_request_gets_one_question_and_no_search(tmp_path):
     r2 = orch.run_turn("u1", "c1", "around 10000, he likes tech", now=NOW)  # the answer is searched
     orch.wait_for_background()
     assert len(parts["catalog"].calls) == 1 and "clarify" not in [e.step for e in r2.events]
+
+
+def test_constraints_log_shows_families_price_range_and_skipped_products():
+    from concierge.orchestrator import _constraints_summary
+    from concierge.state import TurnConstraints
+    text = _constraints_summary(TurnConstraints(families=["electronics"], budget_min_lkr=8000, budget_max_lkr=10000,
+                                                exclude_ids=["a", "b", "c"]))
+    assert "electronics" in text and "LKR 8,000 to 10,000" in text and "3 shown product(s) skipped" in text
+    assert "min LKR 8,000" in _constraints_summary(TurnConstraints(budget_min_lkr=8000))

@@ -85,7 +85,7 @@ tests/                   pytest suite
 | 3 | Router + catalog / logistics / FAQ agents | done |
 | 4 | Reflection loop (LLM critic + code safety check, Revise, safe fallback) | done |
 | 5 | Evaluation (scenarios, baseline vs agent, retrieval ablation, metrics, charts) | done; report in Phase 7 |
-| 6 | Concierge UI (bonus): FastAPI + SSE, React "Thinking…" panel, memory badges | done |
+| 6 | Concierge UI (bonus): FastAPI + SSE, customer chat widget + developer log panel (steps, memory, profiles) | done |
 
 ## Phase 1: the crawler
 
@@ -364,17 +364,23 @@ is from one machine. A LangFuse screenshot of an `eval` trace for the report is 
 ![The Concierge UI](reports/figures/ui_demo.png)
 
 Run it in two terminals: `make api`, then `make ui-install` (once) and `make ui`, and open http://localhost:5173.
-Pick a demo customer and chat. The screenshot is a real turn for u001: "I need a cake for my wife's birthday this
-Sunday. Same as last year." (about US$0.002).
+Pick a demo customer in the developer panel and chat. The screenshot is a real two-turn chat for u001 ("a gift for
+my son ... between Rs 8000 and 10000", then "you showed these before, give me other ones like speakers or power
+banks"). The test browser was headless, and Kapruka's image server refuses headless browsers, so the cards show
+"No photo"; in a normal browser they show the product photo.
 
-- **Left:** the demo customer and their recipients (allergies, likes, dislikes, district, past gifts). It reloads
-  whenever Distill saves a new fact.
-- **Centre:** the chat. Each answer shows real product cards (photo from the original `image_url`, price in LKR,
-  stock, a delivery badge and a link to kapruka.com), FAQ source links with a "From cache" or "Live from
-  kapruka.com" badge, a **Memory found** badge with the facts the agent used, and a **Memory saved** note for each
-  fact Distill stores.
-- **Right:** the **Thinking…** panel, each step as it happens, with its summary and time. On a phone the two side
-  panels become buttons above the chat.
+The screen has two parts (2026-12-14):
+
+- **Left, the customer view:** the chat as a customer would see it, in a Kapruka-style purple and gold theme
+  (no Kapruka logo; the footer says it is a student prototype). A header with the concierge avatar and "Online",
+  welcome bubbles, quick-reply buttons, product cards (photo from the original `image_url`, price in LKR, stock, a
+  delivery badge and a "View on kapruka.com" button), FAQ source links, and a "Type your message here" box.
+- **Right, the developer logs** (never shown to a customer): the demo-customer picker and session id, then three
+  tabs. **Steps** lists every step of every turn in this chat as it happens, with its summary, time and raw `data`.
+  **Memory** shows, per turn, the intents, the **Memory found** facts, each **Memory saved** fact from Distill, the
+  "From cache" / "Live from kapruka.com" badges and the LangFuse trace link. **Profiles** shows the customer's
+  recipients (allergies, likes, dislikes, district, past gifts) and reloads whenever Distill saves a fact.
+  On a phone the panel opens from a "Logs" button.
 
 **How it works.** `POST /chat` runs `Orchestrator.run_turn` in a worker thread and turns every step event into a
 Server-Sent Event: `recall`, `route`, `constraints`, `catalog`, `crag_retry`, `faq`, `cache_hit`, `web_search`,

@@ -61,3 +61,17 @@ def test_unknown_router_recipient_does_not_use_previous_recipient_district():
 def test_router_alias_resolves_recipient_district():
     s = _state({"recipient": "Wife"}, [])
     assert LogisticsAgent(RULES).run(s).general.district == "Jaffna"
+
+
+def test_the_result_says_where_the_district_came_from():
+    # live test 2026-12-14: a watch for the father was "delivered to Colombo", the sender's own district, and the
+    # answer never said that was a guess
+    agent = LogisticsAgent(RULES)
+    assert agent.run(_state({"district": "Colombo"}, ["wife"])).general.district_from == "said"
+    assert agent.run(_state({}, ["wife"])).general.district_from == "recipient"
+    assert agent.run(_state({}, [])).general.district_from == "sender"
+
+
+def test_the_writer_is_told_to_say_the_sender_district_is_a_guess():
+    from concierge.llm.prompts import SYNTHESISER_SYSTEM
+    assert "district_from" in SYNTHESISER_SYSTEM.text

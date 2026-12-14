@@ -15,7 +15,7 @@ from loguru import logger
 from concierge import tracing
 from concierge.agents.safety_check import check_draft, recommended_ids
 from concierge.agents.synthesiser import Synthesiser, memory_view, product_limit
-from concierge.agents.types import (AgentState, CatalogResult, CriticVerdict, Draft, ReflectOutcome,
+from concierge.agents.types import (AgentState, CatalogResult, CriticVerdict, Draft, ReflectOutcome, delivery_district_from,
                                     Violation)
 from concierge.config import Settings, get_settings
 from concierge.llm.client import chat_json
@@ -68,6 +68,8 @@ def critic_inputs(state: AgentState, draft: Draft, recommended: list[CatalogHit]
         data["past_gift"] = state.catalog.past_gift.model_dump(mode="json")
     if state.logistics and state.logistics.general:
         data["delivery"] = state.logistics.general.model_dump(mode="json")
+    if delivery_district_from(state):
+        data["delivery_district_from"] = delivery_district_from(state)
     if state.logistics and state.logistics.per_product:
         # every product checked this turn, not only the recommended ones: an answer that says "none of them can
         # arrive in time" recommends nothing, and must still be checkable (eval S09)
@@ -203,7 +205,7 @@ def safe_fallback(state: AgentState, violations: list[Violation], allowed_ids: l
             p = hits[i].payload
             price = p.get("price_lkr")
             price_txt = f"LKR {price:,.0f}" if isinstance(price, (int, float)) else "price not listed"
-            lines.append(f"- {p.get('name') or i}: {price_txt} {p.get('url') or ''}".rstrip())
+            lines.append(f"- {p.get('name') or i}: {price_txt}")  # each product card has its own link button
         parts.append("These options pass every safety check I can run:\n" + "\n".join(lines))
     elif state.faq and state.faq.sources:
         parts.append("You can check Kapruka's own pages here: " + ", ".join(state.faq.sources[:3]))

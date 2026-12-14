@@ -285,28 +285,6 @@ def _picked(message, wants="buy"):
     return st
 
 
-def test_wanting_to_buy_a_picked_product_says_how_to_order_it():
-    # live 2026-12-14: "I need to purchase it" got no word on how to buy. The brief says the customer wants to buy
-    # (the router reads it from the meaning), so any wording works, with no word list.
-    from concierge.agents.synthesiser import ORDER_NOTE
-    s = Synthesiser(chat_json_fn=Fake(None))
-    d = s.enforce_rules(Draft(answer="Yes, it can reach Anuradhapura by 18 December.", product_ids=["d1"]),
-                        _picked("this one is perfect, let's go with it"))
-    assert d.answer.endswith(ORDER_NOTE) and "View on kapruka.com" in ORDER_NOTE
-    assert s.enforce_rules(d, _picked("I want to buy it")).answer.count(ORDER_NOTE) == 1
-
-
-def test_no_order_note_without_wanting_to_buy_or_without_a_picked_product():
-    from concierge.agents.synthesiser import ORDER_NOTE
-    s = Synthesiser(chat_json_fn=Fake(None))
-    d = s.enforce_rules(Draft(answer="Yes, by 18 December.", product_ids=["d1"]),
-                        _picked("can I buy it in Kandy?", wants="info"))
-    assert ORDER_NOTE not in d.answer
-    st = state([hit("a")])
-    st.message = "I want to buy a cake"  # a new search, nothing picked yet
-    assert ORDER_NOTE not in s.enforce_rules(Draft(answer="Here is one.", product_ids=["a"]), st).answer
-
-
 def test_the_writer_sees_the_gift_brief():
     st = _picked("I want to buy it")
     data = Synthesiser(chat_json_fn=Fake(None))._inputs(st)
@@ -347,3 +325,13 @@ def test_a_budget_already_said_is_not_an_invented_price():
     d = s.enforce_rules(Draft(answer="Noted: up to LKR 3,000."),
                         _no_products(constraints=TurnConstraints(budget_max_lkr=3000)))
     assert "LKR 3,000" in d.answer
+
+
+def test_writer_and_critic_see_that_the_district_was_the_senders_own():
+    from concierge.agents.reflection import critic_inputs
+    from concierge.agents.types import DeliveryResult, LogisticsResult
+    st = state([hit("w1", food=False)])
+    st.logistics = LogisticsResult(per_product={"w1": DeliveryResult(
+        district="Colombo", feasible=True, earliest_date=date(2026, 12, 10), reason="ok", district_from="sender")})
+    assert Synthesiser(chat_json_fn=Fake(None))._inputs(st)["delivery_district_from"] == "sender"
+    assert critic_inputs(st, Draft(answer="x"), [])["delivery_district_from"] == "sender"

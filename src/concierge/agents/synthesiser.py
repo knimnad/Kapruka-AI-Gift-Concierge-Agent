@@ -14,7 +14,7 @@ from loguru import logger
 from concierge.agents.brands import find_brand
 from concierge.agents.constraints import resolve_recipients
 from concierge.agents.safety_check import needs_warning
-from concierge.agents.types import AgentState, Draft
+from concierge.agents.types import AgentState, Draft, delivery_district_from
 from concierge.config import Settings, get_settings
 from concierge.llm.client import LLMError, chat_json
 from concierge.llm.prompts import UNVERIFIED_INGREDIENTS_WARNING, get_prompt_text
@@ -28,8 +28,6 @@ DESCRIPTION_CHARS = 160  # enough for what a product is for; the whole page is t
 _PRICE = re.compile(r"\b(?:lkr|rs\.?|usd)\s*(\d[\d,]*(?:\.\d+)?)|\$\s*(\d[\d,]*(?:\.\d+)?)", re.I)
 _NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 CAP_NOTE = "I can show up to {n} products at a time, so here are {n}. Ask for more and I'll show you others."
-ORDER_NOTE = ("To buy it, tap \"View on kapruka.com\" on the product card and order it there "
-              "(I can't place orders for you).")
 NO_SEARCH_ANSWER = ("I haven't searched Kapruka's catalog for this yet. Would you like me to find some gift ideas? "
                     "Tell me who it is for and your budget.")
 
@@ -149,6 +147,8 @@ class Synthesiser:
         if state.logistics:
             g = state.logistics.general
             data["delivery"] = g.model_dump(mode="json") if g else {"error": state.logistics.error}
+        if delivery_district_from(state):
+            data["delivery_district_from"] = delivery_district_from(state)
         if state.faq:
             f = state.faq
             data["faq"] = {"cached_answer": f.cached_answer,
@@ -185,10 +185,6 @@ class Synthesiser:
             note = CAP_NOTE.format(n=limit)
             if note not in answer:
                 answer += "\n\n" + note
-        refs = state.route.params.refers_to if state.route else []
-        wants_to_buy = state.brief is not None and state.brief.wants == "buy"  # from the chat's meaning (brief)
-        if refs and ids and wants_to_buy and ORDER_NOTE not in answer:
-            answer += "\n\n" + ORDER_NOTE  # a picked product: say how to buy it (live 2026-12-14)
         for pid in ids:
             h = hits[pid]
             url = h.payload.get("url") or ""

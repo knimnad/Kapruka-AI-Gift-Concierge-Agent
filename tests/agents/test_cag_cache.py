@@ -112,3 +112,23 @@ def test_cag_cache_uses_its_collection():
     assert cache.save("What is your return policy?", "Returns within 7 days.", SRC, "stable")
     assert cache.lookup("What is your return policy?") is not None
     assert not c.collection_exists(CAG) and c.count("cag_eval").count == 1
+
+
+def test_an_answer_from_an_older_writer_prompt_is_dropped(monkeypatch):
+    # live 2026-12-14: "can I pay cash on delivery?" got an old cached answer about cakes only, written before
+    # the writer learned to give the general rule first
+    import concierge.tools.cag_cache as cag
+    cache = make([T0])
+    monkeypatch.setattr(cag, "writer_version", lambda: 7)
+    cache.save("How do I return an item?", "Within 7 days.", SRC, "stable")
+    monkeypatch.setattr(cag, "writer_version", lambda: 8)
+    assert cache.lookup("How do I return an item?") is None
+    assert cache.client.count(CAG).count == 0
+
+
+def test_an_entry_saved_before_versions_existed_is_dropped():
+    cache = make([T0])
+    old = {"question": "How do I return an item?", "answer": "Old.", "sources": SRC, "kind": "stable",
+           "created_at": T0.isoformat(), "expires_at": (T0 + timedelta(days=7)).isoformat()}
+    cache.client.upsert(CAG, points=[models.PointStruct(id=1, vector={"text": [1, 0, 0, 0]}, payload=old)])
+    assert cache.lookup("How do I return an item?") is None

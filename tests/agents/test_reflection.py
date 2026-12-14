@@ -597,3 +597,18 @@ def test_writer_prompt_asks_which_one_and_skips_ingredients_for_non_food():
     from concierge.llm.prompts import SYNTHESISER_SYSTEM
     text = SYNTHESISER_SYSTEM.text
     assert "ask which one" in text and "toys" in text
+
+
+def test_fallback_product_lines_carry_no_raw_link():
+    from concierge.agents.reflection import safe_fallback
+    # user test 2026-12-14: the list showed long kapruka.com addresses; each product card has its own button
+    code = [Violation(type="allergy", detail="contains nuts", product_id="bad", source="safety_check")]
+    d = safe_fallback(state(), code, ["safe"], 3)
+    assert d.product_ids == ["safe"] and "https://" not in d.answer.split("\n\n")[1]
+
+
+def test_writer_prompt_keeps_allergy_talk_to_food_and_skin_products():
+    # live 2026-12-14: "Since your wife is allergic to nuts, these options are safe for her" for jewellery
+    from concierge.llm.prompts import SYNTHESISER_SYSTEM
+    assert SYNTHESISER_SYSTEM.version >= 13 and "ONLY for food, drinks and things put on the skin" in SYNTHESISER_SYSTEM.text
+    assert "jewellery" in SYNTHESISER_SYSTEM.text

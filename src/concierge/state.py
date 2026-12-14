@@ -149,6 +149,7 @@ class BriefUpdate(GiftBrief):
     shown in the Thinking panel, never saved."""
 
     meaning: str = ""
+    asks_how_to_buy: bool = False   # "how can I purchase?": code answers with Kapruka's ordering steps
 
 
 class RouteDecision(BaseModel):

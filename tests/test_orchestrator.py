@@ -369,7 +369,7 @@ def test_a_known_district_checks_the_products_delivery_without_a_logistics_inten
     decision = {"intents": ["catalog_search"], "confidence": 0.9, "params": {"district": "Anuradhapura",
                                                                              "search_text": "doll"}}
     orch, parts = make(tmp_path, decision)
-    orch.run_turn("u1", "s1", "I want to gift her a doll", now=NOW)
+    orch.run_turn("u1", "s1", "I want to gift her a doll, she is in Anuradhapura", now=NOW)
     assert parts["logistics"].product_calls == 1 and parts["logistics"].calls == 0
     orch.close()
 
@@ -779,6 +779,44 @@ def test_a_chat_turn_keeps_the_brief_for_the_next_turn(tmp_path):
     assert parts["router"].brief_in is not None and parts["router"].brief_in.gift_kind == "doll"
 
 
+def test_how_can_i_purchase_gets_the_steps_and_the_product_links(tmp_path):
+    # user test 2026-12-14: "how can i purchase?" went to the FAQ search and got "I couldn't confirm the answer"
+    from concierge.agents.purchase import HOW_TO_BUY_SOURCES
+    from concierge.memory.short_term import ShownProduct, Turn
+    ShortTermMemory("h1", sessions_dir=tmp_path).add_turn(Turn(user="watches for my dad", assistant="Here.", at=NOW,
+        shown_products=[ShownProduct(id=i, name=f"Watch {i}", price_lkr=10990, url=f"https://www.kapruka.com/p/{i}")
+                        for i in ("w1", "w2")]))
+    orch, parts = make(tmp_path, {"intents": ["faq"], "confidence": 0.9, "params": {},
+                                  "brief": {"wants": "buy", "chosen_ids": ["w1", "w2"], "asks_how_to_buy": True}})
+    r = orch.run_turn("u1", "h1", "how can i purchase?", now=NOW)
+    orch.wait_for_background()
+    assert r.answer.startswith("Here's how to buy one of them on Kapruka:")
+    assert "https://www.kapruka.com/p/w1" in r.answer and "https://www.kapruka.com/p/w2" in r.answer
+    assert "1337" in r.answer and "couldn't confirm" not in r.answer
+    assert parts["faq"].calls == [] and parts["reflector"].calls == []  # code text from Kapruka's pages
+    assert r.faq is not None and r.faq.sources == HOW_TO_BUY_SOURCES
+    assert "purchase" in [e.step for e in r.events]
+
+
+def test_wanting_to_buy_a_shown_product_adds_the_steps_under_the_answer(tmp_path):
+    _earlier_turn(tmp_path, "h2", ["p1"])
+    orch, parts = make(tmp_path, {"intents": ["logistics_check"], "confidence": 0.9, "params": {"district": "Kandy"},
+                                  "brief": {"recipient": "son", "district": "Kandy", "chosen_ids": ["p1"],
+                                            "wants": "buy"}})
+    r = orch.run_turn("u1", "h2", "ok I'll take it, deliver it to Kandy", now=NOW)
+    orch.wait_for_background()
+    assert r.answer.startswith("Here you go.") and "How to buy it on Kapruka:" in r.answer
+    assert "delivery address in Kandy" in r.answer and [p.id for p in r.products] == ["p1"]
+
+
+def test_no_steps_when_the_customer_only_wants_ideas(tmp_path):
+    orch, parts = make(tmp_path, {**CAT_LOG, "brief": {"recipient": "wife", "gift_kind": "cake",
+                                                       "budget_max_lkr": 8000}})
+    r = orch.run_turn("u1", "h3", "a cake for my wife", now=NOW)
+    orch.wait_for_background()
+    assert "How to buy" not in r.answer
+
+
 def test_constraints_log_shows_families_price_range_and_skipped_products():
     from concierge.orchestrator import _constraints_summary
     from concierge.state import TurnConstraints
@@ -786,3 +824,31 @@ def test_constraints_log_shows_families_price_range_and_skipped_products():
                                                 exclude_ids=["a", "b", "c"]))
     assert "electronics" in text and "LKR 8,000 to 10,000" in text and "3 shown product(s) skipped" in text
     assert "min LKR 8,000" in _constraints_summary(TurnConstraints(budget_min_lkr=8000))
+
+
+def test_a_district_the_customer_never_said_is_not_used(tmp_path):
+    # live 2026-12-14: a watch for the father was "delivered to Colombo"; nobody said Colombo
+    decision = {"intents": ["catalog_search"], "confidence": 0.9, "params": {"district": "Colombo",
+                                                                             "search_text": "watch"}}
+    orch, parts = make(tmp_path, decision)
+    r = orch.run_turn("u1", "s1", "a watch for my father please", now=NOW)
+    assert r.route.params.district is None
+    orch.close()
+
+
+def test_a_faq_answer_shaped_by_this_chats_gift_is_not_cached(tmp_path):
+    # live 2026-12-15: after a watch chat, "can I pay cash on delivery?" was cached as "... high-value items like
+    # watches", and every later customer got the watch line
+    decision = {"intents": ["faq"], "confidence": 0.9,
+                "brief": {"wants": "info", "recipient": "father", "gift_kind": "watch"}}
+    orch, parts = make(tmp_path, decision)
+    orch.run_turn("u1", "s1", "can I pay cash on delivery?", now=NOW)
+    assert parts["faq"].saved == 0
+    orch.close()
+
+
+def test_a_plain_faq_question_in_a_chat_with_no_gift_is_still_cached(tmp_path):
+    orch, parts = make(tmp_path, {"intents": ["faq"], "confidence": 0.9, "brief": {"wants": "info"}})
+    orch.run_turn("u1", "s1", "can I pay cash on delivery?", now=NOW)
+    assert parts["faq"].saved == 1
+    orch.close()

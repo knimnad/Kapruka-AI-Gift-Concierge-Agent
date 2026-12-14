@@ -37,6 +37,14 @@ class CagEntry(BaseModel):
     kind: Kind
     created_at: datetime
     expires_at: datetime
+    writer_version: int = 0  # the writer prompt version that wrote the answer; 0 = saved before versions
+
+
+def writer_version() -> int:
+    """The writer prompt's version: an answer written by an older writer is not served (2026-12-15: an old answer
+    about cake orders only kept coming back for "can I pay cash on delivery?")."""
+    from concierge.llm.prompts import SYNTHESISER_SYSTEM
+    return SYNTHESISER_SYSTEM.version
 
 
 def _has_phrase(text: str, phrase: str) -> bool:
@@ -111,7 +119,7 @@ class CagCache:
             except Exception:  # a broken entry is removed, never served
                 self.client.delete(self.collection, points_selector=models.PointIdsList(points=[p.id]))
                 continue
-            if entry.expires_at <= now:
+            if entry.expires_at <= now or entry.writer_version != writer_version():
                 self.client.delete(self.collection, points_selector=models.PointIdsList(points=[p.id]))
                 continue
             return entry
@@ -125,7 +133,7 @@ class CagCache:
             return False
         now = self.now_fn()
         entry = CagEntry(question=question, answer=answer, sources=sources, kind=kind, created_at=now,
-                         expires_at=now + timedelta(hours=hours))
+                         expires_at=now + timedelta(hours=hours), writer_version=writer_version())
         pid = str(uuid.uuid5(uuid.NAMESPACE_URL, " ".join(question.lower().split())))
         point = models.PointStruct(id=pid, vector={"text": self._vec(question)}, payload=entry.model_dump(mode="json"))
         self.client.upsert(self.collection, points=[point])

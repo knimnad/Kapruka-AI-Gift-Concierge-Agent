@@ -94,7 +94,7 @@ def settle_brief(prev: GiftBrief | None, new: GiftBrief | None, message: str, tu
         return prev.model_copy() if prev is not None else None
     # the router gives only what this message adds or changes; every key it leaves out keeps its value
     base = GiftBrief() if prev is None or new.new_gift else prev.model_copy(deep=True)
-    changes = {k: getattr(new, k) for k in new.model_fields_set if k not in ("new_gift", "meaning")}
+    changes = {k: getattr(new, k) for k in new.model_fields_set if k not in ("new_gift", "meaning", "asks_how_to_buy")}
     b = base.model_copy(update=changes, deep=True)
     b.new_gift = False
     if new.new_gift:
@@ -128,6 +128,22 @@ def take_said_date(brief: GiftBrief, route: RouteDecision, message: str, setting
 
 
 _SEARCH_FIELDS = ("gift_kind", "families", "likes", "budget_min_lkr", "budget_max_lkr")
+
+
+def keep_said_district(route: RouteDecision, brief: GiftBrief | None, message: str, turns: list[Turn]) -> None:
+    """The router may keep only a district the customer said in this chat, or the brief's. A guessed one (the
+    sender's or another recipient's district) is dropped, so delivery uses the recipient's saved district or says
+    it used the sender's own (live test 2026-12-14: a watch for the father was "delivered to Colombo")."""
+    district = route.params.district
+    if not district:
+        return
+    if brief is not None and brief.district and brief.district.lower() == district.lower():
+        return
+    said = " ".join([message, *(t.user for t in turns)]).lower()
+    if district.lower() in said:
+        return
+    logger.info("router district {} was not said in this chat: dropped", district)
+    route.params.district = brief.district if brief is not None else None
 
 
 def apply_brief(route: RouteDecision, brief: GiftBrief, prev: GiftBrief | None = None) -> None:

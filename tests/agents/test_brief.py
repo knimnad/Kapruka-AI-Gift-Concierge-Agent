@@ -244,3 +244,47 @@ def test_brief_prompt_covers_buying_picks_and_the_date_rules():
     from concierge.llm.prompts import BRIEF_SYSTEM
     for key in ("wants", "chosen_ids", "new_gift", "meaning", "before 20 December", "never guess"):
         assert key in BRIEF_SYSTEM.text, key
+
+
+def test_asking_how_to_buy_is_a_flag_for_this_message_only():
+    from concierge.state import BriefUpdate
+    u = BriefUpdate.model_validate({"wants": "buy", "asks_how_to_buy": True})
+    assert u.asks_how_to_buy
+    b = settle(u, prev=COUSIN.model_copy(update={"chosen_ids": ["d1"]}), turns=[turn(shown=DOLLS)])
+    assert "asks_how_to_buy" not in b.model_dump() and b.wants == "buy"
+
+
+def test_brief_prompt_marks_how_to_buy_questions():
+    from concierge.llm.prompts import BRIEF_SYSTEM
+    assert BRIEF_SYSTEM.version >= 3 and "asks_how_to_buy" in BRIEF_SYSTEM.text
+    assert "how can I purchase?" in BRIEF_SYSTEM.text
+
+
+def test_brief_prompt_keeps_payment_questions_out_of_how_to_buy():
+    # live test 2026-12-14: "can I pay cash on delivery?" got the ordering steps instead of the FAQ answer
+    from concierge.llm.prompts import BRIEF_SYSTEM
+    assert BRIEF_SYSTEM.version >= 4
+    assert "can I pay cash on delivery?" in BRIEF_SYSTEM.text
+
+
+# ---------- a district must be said ----------
+
+def test_a_district_nobody_said_is_dropped():
+    from concierge.agents.brief import keep_said_district
+    r = route(district="Colombo")
+    keep_said_district(r, GiftBrief(recipient="father"), "around 15000", [turn("I need a watch for my father")])
+    assert r.params.district is None
+
+
+def test_a_district_said_in_this_chat_is_kept():
+    from concierge.agents.brief import keep_said_district
+    r = route(district="Kandy")
+    keep_said_district(r, None, "by Friday please", [turn("a watch for my father in kandy")])
+    assert r.params.district == "Kandy"
+
+
+def test_the_brief_district_replaces_a_guess():
+    from concierge.agents.brief import keep_said_district
+    r = route(district="Colombo")
+    keep_said_district(r, COUSIN, "cheaper please", [])
+    assert r.params.district == "Anuradhapura"

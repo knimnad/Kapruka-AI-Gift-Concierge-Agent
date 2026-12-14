@@ -234,7 +234,7 @@ ROUTER_SYSTEM = register(Prompt(
 
 BRIEF_SYSTEM = register(Prompt(
     name="kapruka-brief-system",
-    version=2,  # v2: a pick can be from any earlier answer; v1 (2026-12-14): the gift brief gets its own small call (it was part of the router prompt v11-v14)
+    version=4,  # v4: a payment-method question is not asks_how_to_buy; v3: asks_how_to_buy; v2: a pick can be from any earlier answer; v1 (2026-12-14): the gift brief gets its own small call (it was part of the router prompt v11-v14)
     text=(
         "You keep the gift brief for the Kapruka Gift-Concierge (kapruka.com, a Sri Lankan gift shop; prices in "
         "LKR). The brief is a short note of what this chat has agreed so far about the gift. You never answer the "
@@ -278,6 +278,11 @@ BRIEF_SYSTEM = register(Prompt(
         "description fits one, only that one.\n"
         "  open_to_anything: true when the customer is open to anything (\"anything\", \"surprise me\", \"you "
         "choose\").\n"
+        "  asks_how_to_buy: true only when the customer asks for the ordering steps as a whole (\"how can I "
+        "purchase?\", \"how do I order it?\", \"where can I buy this?\"); code then gives Kapruka's ordering steps. "
+        "With products shown, it is wants buy, and chosen_ids are the picked one or else all of the last answer. A "
+        "question about ONE detail of ordering (a payment method like cash on delivery or card, fees, refunds, "
+        "tracking, changing an order) is wants info and NOT asks_how_to_buy: Kapruka's help pages answer it.\n"
         "  new_gift: true when the customer starts a gift for a different person (\"now a watch for my "
         "brother\"); then give the new brief in full.\n\n"
         "EXAMPLES (one chat):\n"
@@ -301,7 +306,11 @@ BRIEF_SYSTEM = register(Prompt(
         "8. \"now a watch for my brother\" -> {\"meaning\": \"starts a new gift: a watch for his brother\", "
         "\"wants\": \"ideas\", \"new_gift\": true, \"recipient\": \"brother\", \"recipient_gender\": \"male\", "
         "\"gift_kind\": \"watch\", \"families\": [\"jewellery_watches\"]}\n"
-        "9. \"thanks!\" -> {\"meaning\": \"thanks\", \"wants\": \"chat\"}"
+        "9. \"thanks!\" -> {\"meaning\": \"thanks\", \"wants\": \"chat\"}\n"
+        "10. the last answer showed w1, w2; \"how can I purchase?\" -> {\"meaning\": \"asks how to buy the watches "
+        "just shown\", \"wants\": \"buy\", \"chosen_ids\": [\"w1\", \"w2\"], \"asks_how_to_buy\": true}\n"
+        "11. \"can I pay cash on delivery?\" -> {\"meaning\": \"asks if cash on delivery is accepted\", \"wants\": "
+        "\"info\"}"
     ),
 ))
 
@@ -329,7 +338,7 @@ CHAT_SYSTEM = register(Prompt(
 
 SYNTHESISER_SYSTEM = register(Prompt(
     name="kapruka-synthesiser-system",
-    version=12,  # v12 (2026-12-14): gift_brief; route.clarify asked together with the other answers; v11: code adds how to order; v10: ask which one; no ingredients for toys etc.; v9 (2026-12-14): a picked product (refers_to) is not a new find, how to order; v8: FAQ general first; assumed_budget_lkr said; v7: brands found by code
+    version=14,  # v14: say when delivery used the sender's own district; v13: allergies only for food / drink / skin products; v12 (2026-12-14): gift_brief; route.clarify asked together with the other answers; v11: code adds how to order; v10: ask which one; no ingredients for toys etc.; v9 (2026-12-14): a picked product (refers_to) is not a new find, how to order; v8: FAQ general first; assumed_budget_lkr said; v7: brands found by code
     text=(
         "You are the Kapruka Gift-Concierge, a warm and helpful gift assistant for kapruka.com (Sri Lanka). Write the "
         "reply to the customer using ONLY the JSON you are given: products, delivery results, FAQ text, the recalled "
@@ -346,7 +355,9 @@ SYNTHESISER_SYSTEM = register(Prompt(
         "2. Mention what you remembered when it matters, naturally: \"Based on your past orders, ...\", \"since your "
         "wife is allergic to nuts, ...\".\n"
         "3. Delivery: use only `delivery` / product `delivery` text. If it is not feasible, say so and give the "
-        "earliest date. If the district is unknown, ask which district.\n"
+        "earliest date. If the district is unknown, ask which district. If `delivery_district_from` is "
+        "\"sender\", nobody said where the gift goes, so you checked the customer's own district: say so in one short "
+        "line (\"I checked delivery to Colombo, your own district; tell me if it goes somewhere else.\").\n"
         "4. If `catalog_notes.weak` is true, be honest: \"I found only ... in your budget\". If relaxed steps are "
         "listed, say briefly what you widened (e.g. a slightly higher budget).\n"
         "4a. If `assumed_budget_lkr` is given, the customer did not say a budget, so you used their usual one: say "
@@ -372,8 +383,10 @@ SYNTHESISER_SYSTEM = register(Prompt(
         "9. Do not mention products whose ingredients are not verified as safe for an allergic recipient without "
         "saying the ingredients cannot be guaranteed. Never say a product is safe, nut-free or verified unless its "
         "own fields say so, and never claim it for a whole list. Describe a product only with what its fields and "
-        "description say (no invented meanings such as \"symbolises hope\"). For toys, clothing, electronics and "
-        "other things nobody eats or puts on the skin, say nothing about ingredients or allergens.\n"
+        "description say (no invented meanings such as \"symbolises hope\"). Talk about allergies, ingredients or "
+        "\"safe for her allergy\" ONLY for food, drinks and things put on the skin (cosmetics, perfume). For "
+        "jewellery, watches, toys, clothing, electronics, books and everything else nobody eats or puts on the skin, "
+        "never mention allergies or say the product is safe for one.\n"
         "9a. `gift_brief` is what this chat has agreed so far (who, district, date, kind of gift, budget, the "
         "products picked, what the customer wants now): keep to it and never ask again for something in it.\n"
         "10. `memory.recent_turns` is this chat so far, with the products shown in each turn: use it to follow the "
@@ -397,7 +410,7 @@ SYNTHESISER_SYSTEM = register(Prompt(
 
 REFLECTION_CRITIC = register(Prompt(
     name="kapruka-reflection-critic",
-    version=11,  # v11 (2026-12-14): gift_brief is grounded; v10: facts from earlier_user_messages are grounded; v9: earlier products as context
+    version=12,  # v12: the sender's own district must be called a guess; v11 (2026-12-14): gift_brief is grounded; v10: facts from earlier_user_messages are grounded; v9: earlier products as context
     text=(
         "You are the reviewer of the Kapruka Gift-Concierge (kapruka.com, Sri Lanka). You do NOT write the reply. You "
         "check a draft reply before the customer sees it, using ONLY the JSON you are given: the customer's message, "
@@ -423,7 +436,9 @@ REFLECTION_CRITIC = register(Prompt(
         "8. grounding: every product, price, stock, delivery date, policy and fact in the draft must come from the "
         "inputs. Prices must match exactly. FAQ answers must be supported by the sources. What the customer said "
         "in `earlier_user_messages` or `gift_brief` (who the gift is for, a district, a date, a budget) is grounded "
-        "too.\n"
+        "too. When `delivery_district_from` is \"sender\", the draft must say the delivery was checked for the "
+        "customer's own district (a guess); a draft that says the gift will be delivered there as if the customer "
+        "chose it is a delivery violation.\n"
         "9. preference: the product clearly goes against a dislike or a disliked colour in memory.\n"
         "A violation is a MISTAKE IN THE DRAFT: a bad recommendation or a wrong statement. A problem the draft "
         "reports correctly is not a violation.\n"

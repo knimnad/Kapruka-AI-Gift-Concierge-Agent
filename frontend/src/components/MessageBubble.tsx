@@ -2,14 +2,12 @@ import type { ReactNode } from "react";
 import { splitBold, splitLinks } from "../format";
 import type { Turn } from "../hooks/chatReducer";
 import { ProductCard } from "./ProductCard";
-import { SourceLinks } from "./SourceLinks";
+import { LinkButton, SourceLinks } from "./SourceLinks";
 
 function withLinks(text: string): ReactNode[] {
   return splitLinks(text).map((part, i) =>
     part.url ? (
-      <a key={i} href={part.url} target="_blank" rel="noreferrer" className="break-all text-kp-600 underline">
-        {part.text}
-      </a>
+      <LinkButton key={i} url={part.url} label={part.text} />
     ) : (
       splitBold(part.text).map((b, j) =>
         b.bold ? (

@@ -19,11 +19,20 @@ def _recipient_district(state: AgentState) -> str | None:
     return None
 
 
+def district_and_origin(state: AgentState) -> tuple[str | None, str | None]:
+    """Router's district (said) → recipient's saved district → sender's own district, and which one it was."""
+    if state.route and state.route.params.district:
+        return state.route.params.district, "said"
+    saved = _recipient_district(state)
+    if saved:
+        return saved, "recipient"
+    own = state.profile.user.district if state.profile else None
+    return own, ("sender" if own else None)
+
+
 def turn_district(state: AgentState) -> str | None:
     """Router's district → recipient's district → sender's district."""
-    if state.route and state.route.params.district:
-        return state.route.params.district
-    return _recipient_district(state) or (state.profile.user.district if state.profile else None)
+    return district_and_origin(state)[0]
 
 
 class LogisticsAgent:
@@ -32,7 +41,9 @@ class LogisticsAgent:
 
     def _check(self, state: AgentState, perishable: bool) -> DeliveryResult:
         target = state.route.params.delivery_date if state.route else None
-        return delivery_check(turn_district(state), perishable=perishable, target_date=target, now=state.now, rules=self.rules)
+        district, origin = district_and_origin(state)
+        result = delivery_check(district, perishable=perishable, target_date=target, now=state.now, rules=self.rules)
+        return result.model_copy(update={"district_from": origin})
 
     def run(self, state: AgentState) -> LogisticsResult:
         try:

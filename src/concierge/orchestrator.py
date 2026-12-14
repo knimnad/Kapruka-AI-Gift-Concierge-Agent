@@ -18,27 +18,29 @@ from loguru import logger
 from concierge import tracing
 from concierge.agents.catalog_agent import CatalogAgent
 from concierge.agents.chat_agent import ChatAgent
-from concierge.agents.brief import BriefWriter, apply_brief, last_brief, settle_brief, take_said_date
+from concierge.agents.brief import (BriefWriter, apply_brief, keep_said_district, last_brief, settle_brief,
+                                   take_said_date)
 from concierge.agents.clarify import assumed_budget, brief_question
 from concierge.agents.constraints import build_constraints, resolve_recipients
 from concierge.agents.direct_agent import DirectAgent
 from concierge.agents.faq_agent import FaqAgent
 from concierge.agents.logistics_agent import LogisticsAgent
+from concierge.agents.purchase import HOW_TO_BUY_SOURCES, purchase_answer, purchase_steps
 from concierge.agents.references import resolve_refs
 from concierge.agents.reflection import Reflector, safe_fallback
 from concierge.agents.small_talk import CHAT_FALLBACK, small_talk_reply
 from concierge.agents.router import Router
 from concierge.agents.synthesiser import Synthesiser, shown_products
 from concierge.agents.turn_view import faq_view, product_cards
-from concierge.agents.types import (AgentState, CatalogResult, Draft, FaqResult, LogisticsResult, ReflectOutcome,
-                                    StepEvent, TurnResult)
+from concierge.agents.types import (AgentState, CatalogResult, Draft, FaqResult, FaqView, LogisticsResult,
+                                    ReflectOutcome, StepEvent, TurnResult)
 from concierge.config import Settings, get_settings
 from concierge.llm.client import usage_tracker
 from concierge.memory.long_term import CatalogHit
 from concierge.memory.recall import RecallResult
 from concierge.memory.semantic import UserProfile
 from concierge.memory.short_term import ShortTermMemory, Turn
-from concierge.state import RouteDecision, TurnConstraints
+from concierge.state import GiftBrief, RouteDecision, TurnConstraints
 
 COLOMBO = ZoneInfo("Asia/Colombo")
 EventFn = Callable[[StepEvent], None]
@@ -196,6 +198,7 @@ class Orchestrator:
         if brief is not None:
             take_said_date(brief, route, message, self.settings)
             apply_brief(route, brief, prev_brief)
+        keep_said_district(route, brief, message, st.turns)
         steps.add("route", "ok", f"{'+'.join(route.intents)} ({route.confidence:.2f}); brief: {_brief_summary(brief)}",
                   t0, data={"brief": brief.model_dump(mode="json", exclude_defaults=True) if brief else None,
                             "meaning": update.meaning if update else None})
@@ -213,7 +216,11 @@ class Orchestrator:
                            profile=profile, route=route, constraints=constraints, assumed_budget_lkr=assumed,
                            brief=brief)
 
-        question = brief_question(state, st.turns, self.settings)
+        # "how can I purchase?": Kapruka's ordering steps, written by code from Kapruka's pages (user test
+        # 2026-12-14: the FAQ search found no page and answered "I couldn't confirm")
+        how_to_buy = bool(update and update.asks_how_to_buy)
+        purchase_only = how_to_buy and set(route.intents) <= {"faq", "direct", "preference_update"}
+        question = None if purchase_only else brief_question(state, st.turns, self.settings)
         only_question = False
         if question is not None:
             # ask before showing products (who, what, budget), or "which one?" for several picked products
@@ -227,11 +234,17 @@ class Orchestrator:
                 only_question = True
         intents = set(route.intents)
         both_free = route.confidence < self.settings.router.min_confidence and intents == {"faq", "catalog_search"}
-        if not only_question:
+        if not only_question and not purchase_only:
             self._dispatch(state, intents, both_free, steps)
 
         cached = state.faq.cached_answer if state.faq and state.faq.cag_hit and route.intents == ["faq"] else None
-        if only_question:
+        if purchase_only:
+            products = _picked_products(brief, st.turns)
+            text = purchase_answer(products, (brief.district if brief else None) or route.params.district)
+            steps.add("purchase", "ok", f"Kapruka's ordering steps for {len(products)} product(s) (code, from "
+                      "Kapruka's pages)", time.perf_counter())
+            outcome = ReflectOutcome(draft=Draft(answer=text), passed=True, iterations=0)
+        elif only_question:
             # no LLM, no Reflect: fixed text with no product, price or promise in it
             steps.add("clarify", "ok", "asked before searching: " + question.text[:80], time.perf_counter())
             outcome = ReflectOutcome(draft=Draft(answer=question.text, asked_question=True), passed=True,
@@ -247,13 +260,18 @@ class Orchestrator:
                 steps.add("clarify", "ok", "the answer also asks: " + question.text[:80], time.perf_counter())
         draft = outcome.draft
 
-        if state.faq is not None and route.intents == ["faq"] and outcome.passed and not both_free and not cached:
+        if (state.faq is not None and route.intents == ["faq"] and outcome.passed and not both_free and not cached
+                and not _about_a_gift(brief)):
             try:
                 self.faq.save_to_cag(state, draft, state.faq)
             except Exception as exc:
                 logger.error("CAG save failed: {}", exc)
 
         shown = shown_products(draft, state)
+        wants_buy = how_to_buy or (brief is not None and brief.wants == "buy")
+        if shown and wants_buy and not purchase_only:  # the customer wants a product shown here: how to buy it
+            district = (brief.district if brief else None) or route.params.district
+            draft = draft.model_copy(update={"answer": draft.answer.rstrip() + "\n\n" + purchase_steps(district)})
         recipients = resolve_recipients(route, recall, profile, message) if route.params.recipient else recall.recipients
         t0 = time.perf_counter()
         try:
@@ -265,7 +283,7 @@ class Orchestrator:
             logger.error("save_memory failed: {}", exc)
             steps.add("save_memory", "error", "could not save the turn", t0)
 
-        metrics = self._metrics(state, outcome, reflected=not cached and not only_question)
+        metrics = self._metrics(state, outcome, reflected=not cached and not only_question and not purchase_only)
         if question is not None:
             metrics["clarify_asked"] = 1.0
         events = list(steps.events)  # the answer's events; Distill reports later through on_event only
@@ -275,7 +293,8 @@ class Orchestrator:
         else:
             self._distill(user_id, message, draft.answer, shown, list(route.intents), recipients, steps)
         return TurnResult(answer=draft.answer, products=shown, product_cards=product_cards(draft, state),
-                          faq=faq_view(state), used_facts=list(recall.used_facts), route=route,
+                          faq=_with_purchase_sources(faq_view(state), purchase_only or bool(shown and wants_buy)),
+                          used_facts=list(recall.used_facts), route=route,
                           constraints=constraints, events=events, metrics=metrics)
 
     def _chat_turn(self, message: str, fixed: str, route: RouteDecision, now: datetime, st: ShortTermMemory,
@@ -417,6 +436,34 @@ class Orchestrator:
         if outcome.preference_score is not None:
             metrics["preference_score"] = outcome.preference_score
         return metrics
+
+
+def _picked_products(brief, turns: list[Turn]) -> list:
+    """The products the customer picked (the brief's chosen ids), else the ones in the last answer that showed any."""
+    shown = {p.id: p for t in turns for p in t.shown_products}
+    picked = [shown[i] for i in (brief.chosen_ids if brief else []) if i in shown]
+    if picked:
+        return picked
+    for t in reversed(turns):
+        if t.shown_products:
+            return list(t.shown_products)
+    return []
+
+
+def _with_purchase_sources(view: FaqView | None, used: bool) -> FaqView | None:
+    """The answer gave Kapruka's ordering steps: show the pages they come from."""
+    if not used:
+        return view
+    view = view or FaqView()
+    return view.model_copy(update={"sources": list(dict.fromkeys([*view.sources, *HOW_TO_BUY_SOURCES]))})
+
+
+def _about_a_gift(brief: GiftBrief | None) -> bool:
+    """The chat is about a gift (who, where, what, which product): a FAQ answer written in it may use those details,
+    so it is not saved to the shared answer cache (2026-12-15: "... high-value items like watches" was cached and
+    served to the next customer)."""
+    return brief is not None and bool(brief.recipient or brief.district or brief.gift_kind or brief.families
+                                      or brief.likes or brief.chosen_ids)
 
 
 def _brief_summary(b) -> str:

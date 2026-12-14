@@ -31,6 +31,7 @@ class DeliveryResult(BaseModel):
     reason: str
     source: str | None = None
     assumed: list[str] = []
+    district_from: str | None = None  # said | recipient | sender: where the district came from
 
 
 class LogisticsResult(BaseModel):
@@ -190,3 +191,12 @@ class TurnResult(BaseModel):
     usage: dict[str, float] = {}
     metrics: dict[str, float] = {}  # this turn's LangFuse scores (Phase 5)
     trace_url: str | None = None
+
+
+def delivery_district_from(state: "AgentState") -> str | None:
+    """Where this turn's delivery district came from (said | recipient | sender), from any delivery check."""
+    lg = state.logistics
+    if lg is None:
+        return None
+    results = ([lg.general] if lg.general else []) + list(lg.per_product.values())
+    return next((r.district_from for r in results if r.district_from), None)

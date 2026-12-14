@@ -14,13 +14,28 @@ export default function App() {
   const [logsOpen, setLogsOpen] = useState(false); // small screens: the dev panel slides over the chat
   const { state, send, newChat, sessionId } = useChatStream(userId);
 
+  // load the demo customers; if the API is not up yet (or restarting), try again every 3 s until it answers
   useEffect(() => {
-    getUsers()
-      .then((u) => {
-        setUsers(u);
-        if (u.length) setUserId(u[0].user_id);
-      })
-      .catch(() => setApiDown(true));
+    let live = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const load = () =>
+      getUsers()
+        .then((u) => {
+          if (!live) return;
+          setApiDown(false);
+          setUsers(u);
+          if (u.length) setUserId(u[0].user_id);
+        })
+        .catch(() => {
+          if (!live) return;
+          setApiDown(true);
+          timer = setTimeout(load, 3000);
+        });
+    load();
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
   }, []);
 
   // re-read the profile when the user changes and whenever Distill saves a new fact
@@ -54,7 +69,14 @@ export default function App() {
     <div className="flex h-dvh bg-gradient-to-br from-kp-100 via-kp-50 to-gold-300/30 text-slate-900">
       <main className="flex min-w-0 flex-1 justify-center sm:p-6">
         <div className="h-full w-full max-w-3xl">
-          <ChatWindow state={state} onSend={send} onNewChat={newChat} customerName={firstName} />
+          <ChatWindow
+            state={state}
+            onSend={send}
+            onNewChat={newChat}
+            customerName={firstName}
+            ready={Boolean(userId)}
+            apiDown={apiDown}
+          />
         </div>
       </main>
 

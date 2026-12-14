@@ -52,15 +52,19 @@ export function ChatWindow({
   onSend,
   onNewChat,
   customerName,
+  ready,
+  apiDown,
 }: {
   state: ChatState;
   onSend: (text: string) => void;
   onNewChat: () => void;
   customerName: string | null;
+  ready: boolean; // the demo customers are loaded, so a message can be sent
+  apiDown: boolean;
 }) {
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
-  const busy = state.status === "streaming";
+  const busy = state.status === "streaming" || !ready;
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -94,6 +98,11 @@ export function ChatWindow({
 
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto bg-kp-50 px-4 py-5">
         <Welcome name={customerName} onSend={onSend} busy={busy} />
+        {!ready && (
+          <p className="mx-auto w-fit rounded-full bg-white px-4 py-1.5 text-xs text-slate-500 shadow-sm">
+            {apiDown ? "Can't reach the concierge yet. Retrying every few seconds…" : "Connecting to the concierge…"}
+          </p>
+        )}
         {state.turns.map((t) => (
           <MessageBubble key={t.id} turn={t} canRetry={canRetry(state, t)} onRetry={onSend} />
         ))}

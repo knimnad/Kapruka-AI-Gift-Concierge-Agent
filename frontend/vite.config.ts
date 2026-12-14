@@ -4,5 +4,6 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: { port: 5173, strictPort: true },
+  // polling: file-change events are sometimes lost in synced folders (OneDrive), so the dev server served old code
+  server: { port: 5173, strictPort: true, watch: { usePolling: true, interval: 300 } },
 });

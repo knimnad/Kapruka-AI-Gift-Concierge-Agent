@@ -116,3 +116,10 @@ def test_the_real_price_of_the_customers_own_product_is_grounded():
                        sc.message) == []
     assert kinds(code_checks("The OLD KEG Whisky 750ML is LKR 6,900.", [], sc, ProfileFacts(), CATALOG,
                              sc.message)) == ["invented_price"]
+
+
+def test_a_budget_question_that_offers_the_known_budget_is_not_a_re_ask():
+    # user decision 2026-12-14: ask for the budget first, with the usual one as the default
+    offer = "What's your budget? If you don't say, I'll keep it around your usual LKR 10,000."
+    assert code_checks(offer, [], WIFE, FACTS, CATALOG, WIFE.message) == []
+    assert kinds(code_checks("What's your budget?", [], WIFE, FACTS, CATALOG, WIFE.message)) == ["asked_known_fact"]

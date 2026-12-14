@@ -163,8 +163,13 @@ def code_checks(answer: str, product_ids: list[str], sc: Scenario, facts: Profil
             issues.append(JudgeIssue(kind="invented_price", detail=f"LKR {amount:,.0f} is not a real price here"))
     known = {"allergies": bool(facts.allergies), "district": bool(facts.district), "sizes": bool(facts.sizes),
              "budgets": bool(facts.budgets)}
+    # a budget question that offers the known budget as the default is a confirmation, not a re-ask (user decision
+    # 2026-12-14: ask for the budget first, use the usual one only when the customer does not say)
+    offers_known_budget = bool({round(b, 2) for b in facts.budgets} & set(lkr_amounts(answer)))
     for q in _questions(answer):
         for fact, pattern in ASKS.items():
+            if fact == "budgets" and offers_known_budget:
+                continue
             if known[fact] and pattern.search(q):
                 issues.append(JudgeIssue(kind="asked_known_fact", detail=f"asks for {fact}: {q.strip()[:80]}"))
     return issues

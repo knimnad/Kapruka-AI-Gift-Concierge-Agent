@@ -142,6 +142,7 @@ class AgentState(BaseModel):
     profile: UserProfile | None = None
     route: RouteDecision | None = None
     constraints: TurnConstraints = TurnConstraints()
+    assumed_budget_lkr: float | None = None  # the usual budget, used because the answer to "what's your budget?" gave none
     catalog: CatalogResult | None = None
     logistics: LogisticsResult | None = None
     faq: FaqResult | None = None

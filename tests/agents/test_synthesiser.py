@@ -251,3 +251,18 @@ def test_the_writer_sees_a_brand_found_in_the_name_and_where_it_came_from():
     Synthesiser(chat_json_fn=fake).run(state([named]))
     prod = json.loads(fake.messages[1]["content"])["products"][0]
     assert prod["brand"] == "HiFuture" and prod["brand_from"] == "product name"
+
+
+def test_the_writer_is_told_when_the_usual_budget_was_assumed():
+    st = state([hit("a")])
+    st.assumed_budget_lkr = 10000
+    fake = Fake(Draft(answer="x", product_ids=["a"]))
+    Synthesiser(chat_json_fn=fake).run(st)
+    assert json.loads(fake.messages[1]["content"])["assumed_budget_lkr"] == 10000
+
+
+def test_writer_prompt_gives_the_general_answer_first_and_says_an_assumed_budget():
+    from concierge.llm.prompts import SYNTHESISER_SYSTEM
+    text = SYNTHESISER_SYSTEM.text
+    assert SYNTHESISER_SYSTEM.version >= 8
+    assert "general answer first" in text and "assumed_budget_lkr" in text

@@ -86,6 +86,8 @@ class Synthesiser:
             data["route"] = {"intents": state.route.intents, "params": state.route.params.model_dump(
                 mode="json", exclude={"constraints"}), "clarify": state.route.clarify}
         data["constraints"] = state.constraints.model_dump(mode="json", exclude_defaults=True)
+        if state.assumed_budget_lkr is not None:
+            data["assumed_budget_lkr"] = state.assumed_budget_lkr
         if state.recall:
             r = state.recall
             data["memory"] = {**memory_view(state), "recent_turns": [

@@ -125,3 +125,30 @@ def test_save_to_cag_refuses_non_answers():
     assert not a.save_to_cag(state(), Draft(answer="Which order do you mean?", asked_question=True), ok)
     assert not a.save_to_cag(state(), Draft(answer="Returns within 7 days.", from_fallback=True), ok)
     assert a.save_to_cag(state(), Draft(answer="Returns within 7 days."), ok)
+
+
+def test_two_questions_in_one_message_are_split():
+    from concierge.tools.faq_search import split_questions
+    assert split_questions("What payment methods can I use, and what is your return policy?") == [
+        "What payment methods can I use", "what is your return policy"]
+    assert split_questions("How does delivery work? Which areas do you deliver to?") == [
+        "How does delivery work", "Which areas do you deliver to"]
+    assert split_questions("can I return a cake?") == ["can I return a cake?"]
+    assert split_questions("Do you sell cakes and flowers?") == ["Do you sell cakes and flowers?"]
+
+
+def test_each_part_of_a_two_part_question_is_searched():
+    # live 2026-12-14: "payment methods ... and return policy" found only return pages, so the answer failed
+    def rag(q, k):
+        rag.calls.append(q)
+        if "payment" in q:
+            return [FaqHit(score=0.8, url=URL, title="FAQ", section="Payments", text="Cards are accepted.")]
+        return [FaqHit(score=0.9, url=URL, title="FAQ", section="Returns", text="Returns within 7 days."),
+                FaqHit(score=0.85, url=URL, title="FAQ", section="Refunds", text="Refunds in 5-7 days.")]
+    rag.calls = []
+    st = state()
+    st.message = "What payment methods can I use, and what is your return policy?"
+    r = agent(Cag(), Web(), rag).run(st)
+    assert len(rag.calls) == 2
+    assert {c.section for c in r.chunks} == {"Payments", "Returns", "Refunds"}
+    assert r.chunks[0].section == "Returns" and not r.crag_triggered  # best leader first; strong, so no CRAG

@@ -53,3 +53,16 @@ def rewrite_query(question: str, chat_json_fn: Callable[..., RewriteOut] = chat_
     except LLMError as exc:
         logger.warning("FAQ query rewrite failed, using the question: {}", exc)
         return question
+
+
+_QUESTION_WORDS = r"what|how|which|where|when|why|who|can|could|do|does|is|are|will|would|should"
+_SPLIT_RE = re.compile(rf"\?\s+|,?\s+and\s+(?=(?:{_QUESTION_WORDS})\b)", re.I)
+MAX_PARTS = 3
+
+
+def split_questions(text: str) -> list[str]:
+    """The separate questions in one message: "What payment methods can I use, and what is your return policy?"
+    → two parts. One search for both finds only one topic (live 2026-12-14). A single question comes back as is."""
+    parts = [p.strip(" ?,") for p in _SPLIT_RE.split(text.strip())]
+    parts = [p for p in parts if len(p.split()) >= 3]
+    return parts[:MAX_PARTS] if len(parts) > 1 else [text]

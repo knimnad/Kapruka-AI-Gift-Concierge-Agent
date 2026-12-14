@@ -17,7 +17,7 @@ from loguru import logger
 from concierge import tracing
 from concierge.agents.catalog_agent import CatalogAgent
 from concierge.agents.chat_agent import ChatAgent
-from concierge.agents.clarify import clarify_question
+from concierge.agents.clarify import assumed_budget, clarify_question, named_recipient
 from concierge.agents.constraints import build_constraints, resolve_recipients
 from concierge.agents.direct_agent import DirectAgent
 from concierge.agents.faq_agent import FaqAgent
@@ -180,9 +180,13 @@ class Orchestrator:
 
         t0 = time.perf_counter()
         constraints = build_constraints(route, recall, profile, message)
-        steps.add("constraints", "ok", _constraints_summary(constraints), t0)
+        assumed = assumed_budget(message, constraints, st.turns, profile)
+        if assumed is not None:  # asked for a budget, got none: use the usual one, and the answer says so
+            constraints.budget_max_lkr = assumed
+        steps.add("constraints", "ok", _constraints_summary(constraints)
+                  + (f"; usual budget LKR {assumed:,.0f} assumed" if assumed is not None else ""), t0)
         state = AgentState(user_id=user_id, session_id=session_id, message=message, now=now, recall=recall,
-                           profile=profile, route=route, constraints=constraints)
+                           profile=profile, route=route, constraints=constraints, assumed_budget_lkr=assumed)
 
         intents = set(route.intents)
         both_free = route.confidence < self.settings.router.min_confidence and intents == {"faq", "catalog_search"}
@@ -216,7 +220,7 @@ class Orchestrator:
         t0 = time.perf_counter()
         try:
             st.add_turn(Turn(user=message, assistant=draft.answer, recipients=recipients, shown_products=shown, at=now,
-                             clarify_for=(route.params.recipient or "") if question is not None else None))
+                             clarify_for=named_recipient(state) if question is not None else None))
             steps.add("save_memory", "ok", "turn saved", t0)
         except Exception as exc:
             logger.error("save_memory failed: {}", exc)

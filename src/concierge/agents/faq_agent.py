@@ -13,10 +13,11 @@ from concierge.agents.types import AgentState, Draft, FaqResult
 from concierge.config import get_settings
 from concierge.memory.long_term import FaqHit
 from concierge.tools.cag_cache import CagCache, cacheable, is_kapruka_url, is_time_sensitive
-from concierge.tools.faq_search import faq_rag, is_weak_faq, rewrite_query
+from concierge.tools.faq_search import faq_rag, is_weak_faq, rewrite_query, split_questions
 from concierge.tools.web_search import TavilySearch
 
 FIRST_K = 5
+PER_PART_K = 3  # a two-part question keeps the best 3 chunks of each part
 
 
 def _sources(chunks: list[FaqHit], web_urls: list[str]) -> list[str]:
@@ -49,6 +50,23 @@ class FaqAgent:
         return FaqResult(chunks=chunks, web=web, sources=_sources(chunks, [w.url for w in web]), crag_triggered=True,
                          tavily_called=reason is None, incomplete=not web)
 
+    def _search(self, question: str) -> list[FaqHit]:
+        """One search, or one per part of a multi-part question: the best chunk of each part first (strongest
+        part leading), then the rest, without repeats."""
+        parts = split_questions(question)
+        if len(parts) == 1:
+            return self.rag_fn(question, FIRST_K)
+        per_part = sorted((self.rag_fn(p, PER_PART_K) for p in parts),
+                          key=lambda hits: hits[0].score if hits else 0.0, reverse=True)
+        ordered = [h[0] for h in per_part if h] + [x for h in per_part for x in h[1:]]
+        seen: set[tuple[str, str, str]] = set()
+        out = []
+        for h in ordered:
+            if (h.url, h.section, h.text) not in seen:
+                seen.add((h.url, h.section, h.text))
+                out.append(h)
+        return out
+
     def run(self, state: AgentState, *, allow_cag: bool = True, allow_web: bool = True) -> FaqResult:
         question = state.message
         try:
@@ -56,7 +74,7 @@ class FaqAgent:
                 entry = self.cag.lookup(question)
                 if entry is not None:
                     return FaqResult(cached_answer=entry.answer, sources=entry.sources, cag_hit=True)
-            chunks = self.rag_fn(question, FIRST_K)
+            chunks = self._search(question)
             if not is_weak_faq(chunks):
                 return FaqResult(chunks=chunks, sources=_sources(chunks, []))
             return self._crag(question, allow_web)

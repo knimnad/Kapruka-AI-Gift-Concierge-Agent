@@ -5,9 +5,9 @@ import { BotAvatar, MessageBubble } from "./MessageBubble";
 // Quick replies: each one sends a normal message, so the agent handles it like typed text.
 const QUICK = [
   { label: "🎂 Find a birthday gift", text: "I need a birthday gift" },
-  { label: "🚚 Check delivery", text: "Can a cake reach Kandy by Friday?" },
-  { label: "💳 Payment & returns", text: "Can I pay cash on delivery?" },
-  { label: "👀 Just browsing", text: "Just browsing" },
+  { label: "🚚 Delivery details", text: "How does delivery work? Which areas do you deliver to and how long does it take?" },
+  { label: "💳 Payment & returns", text: "What payment methods can I use, and what is your return policy?" },
+  { label: "👋 Hi", text: "Hi" },
 ];
 
 function SendIcon() {

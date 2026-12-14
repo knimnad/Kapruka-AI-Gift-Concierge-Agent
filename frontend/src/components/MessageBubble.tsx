@@ -1,19 +1,17 @@
 import type { ReactNode } from "react";
-import { splitBold } from "../format";
+import { splitBold, splitLinks } from "../format";
 import type { Turn } from "../hooks/chatReducer";
 import { ProductCard } from "./ProductCard";
 import { SourceLinks } from "./SourceLinks";
 
-const URL_RE = /(https?:\/\/[^\s)]+)/g;
-
 function withLinks(text: string): ReactNode[] {
-  return text.split(URL_RE).map((part, i) =>
-    i % 2 === 1 ? (
-      <a key={i} href={part} target="_blank" rel="noreferrer" className="break-all text-kp-600 underline">
-        {part}
+  return splitLinks(text).map((part, i) =>
+    part.url ? (
+      <a key={i} href={part.url} target="_blank" rel="noreferrer" className="break-all text-kp-600 underline">
+        {part.text}
       </a>
     ) : (
-      splitBold(part).map((b, j) =>
+      splitBold(part.text).map((b, j) =>
         b.bold ? (
           <strong key={`${i}-${j}`} className="font-semibold text-kp-800">
             {b.text}

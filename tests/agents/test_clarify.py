@@ -117,10 +117,49 @@ def test_a_dislike_alone_does_not_say_what_to_buy():
     assert ask(make_state(soft=soft, recipients=["son"])) is not None
 
 
-def test_the_senders_usual_budget_is_used_instead_of_asking_for_it():
-    # eval S35: memory already holds u001's usual budget, so "what's your budget?" asks a known fact
+def test_the_budget_is_asked_first_with_the_usual_one_as_the_default():
+    # user decision 2026-12-14: ask for the budget first; only if it is not answered, use the usual one
     s = make_state()
     s.profile = UserProfile.model_validate({"user": {"default_budget_lkr": 10000}, "recipients": {}})
     q = ask(s)
-    assert q is not None and "what's your budget" not in q.lower()
-    assert "LKR 10,000" in q and "what is he into" in q.lower()
+    assert q is not None and "budget" in q.lower() and "what is he into" in q.lower()
+    assert "LKR 10,000" in q and "if you don't say" in q.lower()
+
+
+def test_a_recipient_the_message_never_names_is_not_guessed():
+    # live 2026-12-14: "I need a birthday gift" got "a gift for your nimali": the router guessed from memory
+    s = make_state(message="I need a birthday gift", params={"recipient": "nimali"})
+    s.profile = UserProfile.model_validate({"recipients": {"wife": {"relation": "wife", "name": "Nimali"}}})
+    q = ask(s)
+    assert q is not None and "nimali" not in q.lower() and "who is the gift for" in q.lower()
+
+
+def test_a_recipient_named_by_name_or_relation_is_used():
+    s = make_state(message="a birthday gift for Nimali", params={"recipient": "nimali"})
+    s.profile = UserProfile.model_validate({"recipients": {"wife": {"relation": "wife", "name": "Nimali",
+                                                                    "gender": "female"}}})
+    q = ask(s)
+    assert q is not None and "your wife" in q and "who is the gift for" not in q.lower()
+
+
+def _clarify_turn():
+    return Turn(user="I need a birthday gift", assistant="What's your budget?", recipients=[], clarify_for="", at=NOW)
+
+
+def test_the_usual_budget_is_used_when_the_answer_gives_none():
+    from concierge.agents.clarify import assumed_budget
+    profile = UserProfile.model_validate({"user": {"default_budget_lkr": 10000}, "recipients": {}})
+    turns = [_clarify_turn()]
+    assert assumed_budget("for my son, he likes tech", TurnConstraints(), turns, profile) == 10000
+    # the router copied the usual budget itself: still an assumption the answer must say
+    assert assumed_budget("for my son", TurnConstraints(budget_max_lkr=10000), turns, profile) == 10000
+
+
+def test_no_budget_is_assumed_when_the_user_gives_one_or_was_not_asked():
+    from concierge.agents.clarify import assumed_budget
+    profile = UserProfile.model_validate({"user": {"default_budget_lkr": 10000}, "recipients": {}})
+    turns = [_clarify_turn()]
+    assert assumed_budget("around 5000 rupees", TurnConstraints(budget_max_lkr=5000), turns, profile) is None
+    assert assumed_budget("something cheap", TurnConstraints(budget_max_lkr=3000), turns, profile) is None
+    assert assumed_budget("for my son", TurnConstraints(), [], profile) is None  # no question was asked
+    assert assumed_budget("for my son", TurnConstraints(), turns, UserProfile()) is None  # no usual budget

@@ -174,6 +174,11 @@ class ClarifySettings(_Section):
                              "any idea", "any ideas"]
 
 
+class ChatSettings(_Section):
+    recent_turns: int = 4      # earlier turns the chat reply sees, so "and you?" makes sense
+    answer_chars: int = 300    # each earlier answer is cut to this many characters (product lists are long)
+
+
 class OrchestratorSettings(_Section):
     max_workers: int = 3
     distill_in_background: bool = True
@@ -203,6 +208,7 @@ class Settings(_Section):
     enrichment: EnrichmentSettings = EnrichmentSettings()
     synthesiser: SynthesiserSettings = SynthesiserSettings()
     clarify: ClarifySettings = ClarifySettings()
+    chat: ChatSettings = ChatSettings()
     orchestrator: OrchestratorSettings = OrchestratorSettings()
     api: ApiSettings = ApiSettings()
 

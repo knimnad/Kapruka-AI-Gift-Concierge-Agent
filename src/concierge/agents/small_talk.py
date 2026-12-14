@@ -1,7 +1,8 @@
-"""Small-talk fast path (latency, 2026-12-10): a pure greeting, thanks or goodbye gets a fixed reply.
+"""Small-talk fast path (latency, 2026-12-10): spot a pure greeting, thanks or goodbye with no LLM.
 
-No router, no LLM, no Reflect: the reply is fixed text written here, so there is nothing to check. A message that
-asks for anything more ("hi, I need a cake") is not small talk and takes the normal path.
+No router and no Reflect. Since 2026-12-14 the reply comes from the chat agent (one quick LLM call); the fixed
+texts here are its fallback when that call fails or its reply is blocked. A message that asks for anything more
+("hi, I need a cake") is not small talk and takes the normal path.
 """
 from __future__ import annotations
 
@@ -18,6 +19,9 @@ GREETING = ("Hello{name}! I'm your gift concierge. Tell me who the gift is for a
             "something from Kapruka's shop. You can also ask about delivery or ordering.")
 WELCOME = "You're welcome! Tell me if you need anything else: a gift idea, a delivery date or a question about ordering."
 GOODBYE_REPLY = "Goodbye! Come back any time you need a gift idea."
+# the fallback for router-found chit-chat ("how are you?") when the chat reply fails: no name, no saved facts
+CHAT_FALLBACK = ("Hello! I'm your gift concierge. Tell me who the gift is for and the occasion, or ask me about "
+                 "delivery or ordering.")
 OKAY_REPLY = "Great! Tell me if you'd like anything else: a gift idea, a delivery date or a question about ordering."
 
 

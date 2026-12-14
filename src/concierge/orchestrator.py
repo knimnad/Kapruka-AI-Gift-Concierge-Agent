@@ -16,6 +16,7 @@ from loguru import logger
 
 from concierge import tracing
 from concierge.agents.catalog_agent import CatalogAgent
+from concierge.agents.chat_agent import ChatAgent
 from concierge.agents.clarify import clarify_question
 from concierge.agents.constraints import build_constraints, resolve_recipients
 from concierge.agents.direct_agent import DirectAgent
@@ -23,7 +24,7 @@ from concierge.agents.faq_agent import FaqAgent
 from concierge.agents.logistics_agent import LogisticsAgent
 from concierge.agents.references import resolve_refs
 from concierge.agents.reflection import Reflector, safe_fallback
-from concierge.agents.small_talk import small_talk_reply
+from concierge.agents.small_talk import CHAT_FALLBACK, small_talk_reply
 from concierge.agents.router import Router
 from concierge.agents.synthesiser import Synthesiser, shown_products
 from concierge.agents.turn_view import faq_view, product_cards
@@ -33,6 +34,7 @@ from concierge.config import Settings, get_settings
 from concierge.llm.client import usage_tracker
 from concierge.memory.long_term import CatalogHit
 from concierge.memory.recall import RecallResult
+from concierge.memory.semantic import UserProfile
 from concierge.memory.short_term import ShortTermMemory, Turn
 from concierge.state import RouteDecision, TurnConstraints
 
@@ -61,8 +63,9 @@ class _Steps:
 class Orchestrator:
     def __init__(self, *, store, recall, router, catalog, logistics, faq, direct, synthesiser, distiller,
                  st_factory: Callable[[str], ShortTermMemory] = ShortTermMemory, settings: Settings | None = None,
-                 reflector: Reflector | None = None) -> None:
+                 reflector: Reflector | None = None, chat: ChatAgent | None = None) -> None:
         self.store, self.recall, self.router = store, recall, router
+        self.chat = chat or ChatAgent()
         self.catalog, self.logistics, self.faq, self.direct = catalog, logistics, faq, direct
         self.synthesiser, self.distiller, self.st_factory = synthesiser, distiller, st_factory
         self.reflector = reflector or Reflector()
@@ -155,9 +158,13 @@ class Orchestrator:
     def _turn(self, user_id: str, session_id: str, message: str, now: datetime, steps: _Steps) -> TurnResult:
         st = self.st_factory(session_id)
         profile = self.store.get(user_id)
-        reply = small_talk_reply(message, profile)
-        if reply is not None:
-            return self._small_talk_turn(message, reply, now, st, steps)
+        fixed = small_talk_reply(message, profile)
+        if fixed is not None:  # a pure greeting, thanks or bye: no Recall, no router
+            t0 = time.perf_counter()
+            route = RouteDecision(intents=["direct"], confidence=1.0, reasoning="small talk",
+                                  params={"chit_chat": True})
+            steps.add("route", "ok", "small talk (no router)", t0)
+            return self._chat_turn(message, fixed, route, now, st, profile, steps, small_talk=True)
 
         recall: RecallResult = self._call(
             steps, "recall", lambda: self.recall.run(user_id, message, st), lambda e: RecallResult(recalled_st=st.turns),
@@ -166,6 +173,10 @@ class Orchestrator:
         route: RouteDecision = self.router.run(message, recall, profile, recall.recalled_st, now)
         route.params.refers_to = resolve_refs(message, route.params.refers_to, st.turns)
         steps.add("route", "ok", f"{'+'.join(route.intents)} ({route.confidence:.2f})", t0)
+        if route.params.chit_chat and route.intents == ["direct"] and not route.params.recipient \
+                and not route.params.refers_to:
+            # normal conversation ("how are you?"): one quick chat reply, no Writer or Checker (2026-12-14)
+            return self._chat_turn(message, CHAT_FALLBACK, route, now, st, profile, steps, small_talk=False)
 
         t0 = time.perf_counter()
         constraints = build_constraints(route, recall, profile, message)
@@ -224,22 +235,34 @@ class Orchestrator:
                           faq=faq_view(state), used_facts=list(recall.used_facts), route=route,
                           constraints=constraints, events=events, metrics=metrics)
 
-    def _small_talk_turn(self, message: str, reply: str, now: datetime, st: ShortTermMemory,
-                         steps: _Steps) -> TurnResult:
-        """A pure greeting, thanks or goodbye: a fixed reply, no router, no LLM and no Reflect (latency)."""
-        t0 = time.perf_counter()
-        route = RouteDecision(intents=["direct"], confidence=1.0, reasoning="small talk")
-        steps.add("route", "ok", "small talk: fixed reply (no LLM)", t0)
+    def _chat_turn(self, message: str, fixed: str, route: RouteDecision, now: datetime, st: ShortTermMemory,
+                   profile: UserProfile | None, steps: _Steps, *, small_talk: bool) -> TurnResult:
+        """Normal conversation: one chat LLM call, no Writer and no Checker (the reply names no product, price or
+        saved fact, and a code guard blocks one that does). `fixed` is sent if the call fails or is blocked."""
         t0 = time.perf_counter()
         try:
-            st.add_turn(Turn(user=message, assistant=reply, recipients=[], shown_products=[], at=now))
+            reply = self.chat.run(message, st.turns, profile)
+        except Exception as exc:  # the chat agent catches LLM errors; this is for anything else
+            logger.error("chat reply failed: {}", exc)
+            reply = None
+        if reply:
+            steps.add("chat", "ok", "chat reply (1 LLM call, no search)", t0)
+        else:
+            steps.add("chat", "error", "chat call failed or was blocked: fixed reply sent", t0)
+        answer = reply or fixed
+        t0 = time.perf_counter()
+        try:
+            st.add_turn(Turn(user=message, assistant=answer, recipients=[], shown_products=[], at=now))
             steps.add("save_memory", "ok", "turn saved", t0)
         except Exception as exc:
             logger.error("save_memory failed: {}", exc)
             steps.add("save_memory", "error", "could not save the turn", t0)
-        steps.add("distill", "skipped", "small talk: nothing to remember", time.perf_counter())
-        return TurnResult(answer=reply, route=route, constraints=TurnConstraints(), events=list(steps.events),
-                          metrics={"router_confidence": 1.0, "small_talk": 1.0})
+        steps.add("distill", "skipped", "normal conversation: nothing to remember", time.perf_counter())
+        metrics = {"router_confidence": route.confidence, "chat_reply": 1.0 if reply else 0.0}
+        if small_talk:
+            metrics["small_talk"] = 1.0
+        return TurnResult(answer=answer, route=route, constraints=TurnConstraints(), events=list(steps.events),
+                          metrics=metrics)
 
     def _draft_and_reflect(self, state: AgentState, steps: _Steps) -> ReflectOutcome:
         draft = self._call(steps, "synthesise", lambda: self.synthesiser.run(state),

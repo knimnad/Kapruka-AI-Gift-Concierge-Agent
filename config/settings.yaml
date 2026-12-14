@@ -95,6 +95,9 @@ synthesiser:
 clarify:
   enabled: true              # a vague gift request (no kind of gift, no budget, no known likes): one question first
   skip_words: [anything, surprise me, you choose, you pick, up to you, whatever, any idea, any ideas]
+chat:                        # normal conversation ("how are you?"): one quick LLM reply, no Writer or Checker
+  recent_turns: 4            # earlier turns it sees
+  answer_chars: 300          # each earlier answer cut to this length
 orchestrator:
   max_workers: 3
   distill_in_background: true

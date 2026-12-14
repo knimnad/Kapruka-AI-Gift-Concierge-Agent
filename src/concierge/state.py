@@ -52,8 +52,8 @@ class TurnConstraints(BaseModel):
 
 # RouteParams keys that are not TurnConstraints fields (`occasion` is both, so it stays where it was given).
 _PARAM_KEYS = ("recipient", "district", "delivery_date", "search_text", "time_sensitive", "repeat_past_gift",
-               "perishable", "refers_to")
-_FLAG_PARAMS = ("repeat_past_gift", "time_sensitive", "perishable")
+               "perishable", "refers_to", "chit_chat")
+_FLAG_PARAMS = ("repeat_past_gift", "time_sensitive", "perishable", "chit_chat")
 
 
 class RouteParams(BaseModel):
@@ -71,6 +71,9 @@ class RouteParams(BaseModel):
     # ids of products shown earlier in this chat that the message asks about ("the first one", "it", "that cake");
     # the orchestrator keeps only ids really shown in this session and loads them by id (no search)
     refers_to: list[str] = []
+    # a `direct` message that is normal conversation, not about gifts, people, products or Kapruka ("how are you?",
+    # "are you a real person?"): one quick chat reply instead of Writer + Checker (2026-12-14)
+    chit_chat: bool = False
 
     @model_validator(mode="before")
     @classmethod

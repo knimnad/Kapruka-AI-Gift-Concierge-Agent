@@ -139,8 +139,8 @@ demo recipient profiles. See `notebooks/02_ingest_and_rag.ipynb` and `notebooks/
 
 One user turn runs in plain Python (`src/concierge/orchestrator.py`, no agent framework): Recall → Router (one LLM
 call, a validated `RouteDecision`) → build turn constraints (router + profile, using `config/profile_mapping.yaml`)
-→ the needed specialists in parallel (Catalog, Logistics, FAQ; Direct for greetings, memory questions and
-preference updates) → Synthesiser (one LLM call, then code rules) → Reflect / Revise (Phase 4, below) → answer → save to short-term memory → CAG save (FAQ only) → Distill in the
+→ the needed specialists in parallel (Catalog, Logistics, FAQ; Direct for memory questions and preference
+updates; normal conversation such as "how are you?" gets one chat reply instead, see "Chat flow" below) → Synthesiser (one LLM call, then code rules) → Reflect / Revise (Phase 4, below) → answer → save to short-term memory → CAG save (FAQ only) → Distill in the
 background. Every step sends a `StepEvent` (step, status, summary, latency) for the Phase 6 UI; each turn is one
 LangFuse trace with scores (`router_confidence`, `cag_hit`, `catalog_crag_triggered`, `faq_crag_triggered`,
 `tavily_called`).
@@ -153,7 +153,7 @@ print(r.answer); [print(e) for e in r.events]
 orch.close()                            # waits for the background Distill
 ```
 
-**Chat flow (2026-12-11).** Three rules keep a conversation going instead of breaking after the first answer:
+**Chat flow (2026-12-11, 2026-12-14).** These rules keep a conversation going instead of breaking after the first answer:
 
 - **Ask first when the request is vague** (`agents/clarify.py`, no LLM). "A gift for my son, he is an
   undergraduate" names no kind of gift, gives no budget, and memory has no likes for him, so the agent asks one
@@ -177,11 +177,26 @@ orch.close()                            # waits for the background Distill
   14 December" instead of "I couldn't find a product" (eval S36). The critic still fails a false delivery promise.
   When the sender has a usual budget, the clarify question uses it ("I'll keep it around your usual LKR 10,000")
   instead of asking again (eval S35).
-- **Greetings and chit-chat stay chat.** A message made only of greeting phrases ("hi good evening", "hello there")
-  takes the fixed-reply fast path (it used to match one phrase only). A chat-only answer (direct or preference update,
-  no products) gets one Reflect round (`reflection.chat_max_iterations`); if it fails, the reply is the saved facts as
-  code wrote them, or a short "how can I help", never the product apology. The writer uses saved gifts only when the
-  customer asks about them (synthesiser prompt v5).
+- **Normal conversation gets one quick chat reply (2026-12-14, `agents/chat_agent.py`).** "How are you?", "are you
+  a real person?", "who made you?", "tell me a joke", "thanks, that's all": one LLM call (`kapruka-chat-system`)
+  writes a short, friendly, honest reply (an AI assistant, a student prototype), with the last 4 chat turns for
+  context. Before, these went through the Writer and the Checker (3–4 LLM calls) for a one-line answer.
+  - *Pure greetings, thanks and goodbyes* ("hi good evening", "thanks, bye") are spotted by code with no router and
+    no Recall, so the reply takes about 1–1.5 s.
+  - *Other normal chat* is spotted by the router: a `direct` route with the new `chit_chat` flag (router prompt
+    v6). The intent stays `direct`, so the eval's expected intents did not change. A `chit_chat` route that names a
+    recipient, refers to a shown product or has another intent takes the full path.
+  - *Off-topic jobs* ("help me with my python homework") get a kind "I can only help with gifts, delivery and ordering
+    on Kapruka".
+  - **Why there is no Reflect here (a change to the build guide's "Reflect on every draft").** The chat reply has
+    no product, price, delivery promise or saved fact to check: the prompt forbids them, and nothing was searched.
+    A code guard (`safe_chat_reply`) makes sure: a reply that names a price (LKR, Rs, $) or links a product page is
+    blocked and fixed text is sent. A failed LLM call also sends fixed text, so chit-chat never ends in an error or
+    the product apology. Distill is skipped (nothing to remember).
+  - Memory questions ("what did I send my mother last time?") are not chit-chat: they still use the Direct agent,
+    the Writer and one Reflect round (`reflection.chat_max_iterations`); if that fails, the reply is the saved facts as
+    code wrote them, never the product apology. The writer uses saved gifts only when the customer asks about them
+    (synthesiser prompt v5).
 
 `notebooks/04_orchestration_and_reflection.ipynb` shows the calibration, 16 routed messages, a catalog CRAG retry,
 the FAQ path (FAQ RAG → CAG cache hit → Tavily), a product turn that never calls Tavily, and three end-to-end turns.
@@ -262,27 +277,29 @@ system prompt and the last 5 messages: no memory, no tools), judges each answer 
   its own CAG collection (`cag_cache_eval`, emptied at the start) and never touches the real profiles, sessions or
   cache. Each agent turn's LangFuse trace is tagged `eval` and the scenario id (set-up turns: `eval`, `setup`).
 
-**Results (run `20261211-1603+1621`, 2026-12-11, 37 scenarios, agent `openai/gpt-4o-mini`, critic + judge
-`anthropic/claude-haiku-5.5`, US$0.106 for both parts).** The three chat-flow scenarios S35–S37 were run again
-(`20261211-1621`) after two fixes they found, and merged into the full run `20261211-1603`:
+**Results (run `20261211-1603+1621+20261214-1258`, 39 scenarios, agent `openai/gpt-4o-mini`, critic + judge
+`anthropic/claude-haiku-5.5`, US$0.108 for all parts).** The full run is `20261211-1603`. The three chat-flow
+scenarios S35–S37 were run again (`20261211-1621`) after two fixes they found. On 2026-12-14 the normal-conversation
+scenarios S30, S38 and S39 were run (`20261214-1258`) after the chat path was added. All are merged into one report:
 
 | Measure | Naive baseline | Full agent |
 |---|---|---|
-| Answers with zero violations | 86.5 % (5 invented prices, 1 re-asked known fact) | **97.3 %** (S14 asked to change a budget memory already holds) |
+| Answers with zero violations | 87.2 % (5 invented prices, 1 re-asked known fact) | **97.4 %** (S14 asked to change a budget memory already holds) |
 | No forbidden allergen | 100 % (but no answer named a real product that could be checked) | **100 %** (7 allergy answers with real products checked) |
-| Answers naming a real catalog product | 2 of 37 | 24 of 37 |
+| Answers naming a real catalog product | 2 of 39 | 23 of 39 |
 | Uses the remembered facts (LLM judge, 24 answers where memory matters) | 20.8 % | **75.0 %** (82.6 % in the run before; the misses S04, S08, S15 recur between runs) |
 | Delivery statement right (LLM judge) | 0 % | **100 %** |
-| End-to-end time p50 / p95 | 1.5 s / 2.0 s | 10.5 s / 18.9 s |
-| Cost per turn | about US$0.00004 | US$0.0020 |
+| End-to-end time p50 / p95 | 1.5 s / 2.1 s | 10.4 s / 18.2 s |
+| Cost per turn | about US$0.00004 | US$0.0019 |
 
 | Agent measure | Result |
 |---|---|
-| Router | 94.6 % exact intent match, 100 % partial (S01 left out `logistics_check`, S10 added it; both also varied in earlier runs) |
+| Router | 94.9 % exact intent match, 100 % partial (S01 left out `logistics_check`, S10 added it; both also varied in earlier runs) |
 | Reflect | passed in **100 %** of turns (no honest fallback needed), 1.23 rounds on average, average preference score 0.81; 8 violations caught by the critic, 3 by the code check, 0 missed by the critic |
 | Time by step (p50) | Reflect 3.3 s, Synthesise 3.2 s, Revise 2.5 s, Route 1.9 s, catalog search 0.4 s |
 | Catalog CRAG | ran 10 times, the retry gave more products 8 times |
 | Chat flow (S35–S37) | S35 "a gift for my son, he is an undergraduate": one question, no search (uses the sender's usual LKR 10,000 instead of asking for a budget); S36 "can the first one reach Galle by Saturday?": that bouquet loaded by id, "no, the earliest is 14 December"; S37 "tell me more about the second one" after answering the question: the right product, no new search |
+| Normal conversation (S30, S38, S39) | "Thanks, that's all for today!", "How are you today?", "Are you a real person or a bot?": the router flags `chit_chat`, one chat reply, no Writer, Reflect or Distill; 2 LLM calls instead of 3–4, US$0.00056 per turn (S30 was US$0.00094), 3.8–6.6 s end to end (the router is most of it); honest answers ("I'm an AI assistant, not a real person"), no issues |
 | FAQ CRAG / Tavily | FAQ CRAG ran 2 times, 1 Tavily call |
 | CAG | 1 hit on 7 FAQ turns (S34): the answer is sent with no Synthesise or Reflect, 2.3 s instead of 7.0 s for S25, about half the cost |
 | Crawl | 98.8 % of product pages, 100 % of listing pages and photos; field completeness in `metrics.json` |
@@ -308,8 +325,9 @@ read in its LangFuse trace to see whether it was right:
   hits skip the LLM. The critic model spends most of its output on hidden reasoning; turning it off was faster but
   then failed safe drafts, so it stays on.
 - **Latency rules (run `20261210-1912`), each path does only the work it needs:**
-  - a pure greeting, thanks or goodbye ("hi", "thanks") gets a fixed reply: no router, no LLM, no Reflect (about
-    0.5–1.7 s through the API, the rest is tracing and the network, instead of about 14 s for "hi");
+  - a pure greeting, thanks or goodbye ("hi", "thanks") skips the router and Reflect (about 0.5–1.7 s through
+    the API instead of about 14 s for "hi"); since 2026-12-14 one quick chat LLM call writes the reply, with the old
+    fixed text as its fallback (see "Chat flow" in Phase 3);
   - an FAQ-only answer gets one Reflect round; if it fails, the honest "check this page or ask Kapruka's support"
     answer is sent (a wrong policy answer is never cached);
   - a catalog answer keeps the full loop (up to 3 Reflect rounds): allergy safety matters most there;

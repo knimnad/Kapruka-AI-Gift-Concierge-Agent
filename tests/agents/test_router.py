@@ -190,3 +190,24 @@ def test_refers_to_nested_in_constraints_is_lifted():
     d = RouteDecision.model_validate({"intents": ["logistics_check"], "confidence": 0.9,
                                       "params": {"constraints": {"refers_to": ["p2"]}}})
     assert d.params.refers_to == ["p2"]
+
+
+def test_router_prompt_flags_general_conversation_as_chit_chat():
+    # 2026-12-14: "how are you?" / "are you real?" get one quick chat reply instead of Writer + Checker
+    from concierge.llm.prompts import ROUTER_SYSTEM
+    text = ROUTER_SYSTEM.text
+    assert ROUTER_SYSTEM.version >= 6
+    assert "chit_chat" in text and "how are you" in text and "are you a real person" in text
+    assert "params keys: recipient, district, occasion, delivery_date, search_text, constraints" in text
+    assert "refers_to, chit_chat" in text
+
+
+def test_chit_chat_is_a_param_even_when_written_as_an_intent_or_nested():
+    d = RouteDecision.model_validate({"intents": ["direct"], "confidence": 0.9, "params": {"chit_chat": True}})
+    assert d.params.chit_chat is True
+    d = RouteDecision.model_validate({"intents": ["direct", "chit_chat"], "confidence": 0.9})
+    assert d.intents == ["direct"] and d.params.chit_chat is True
+    d = RouteDecision.model_validate({"intents": ["direct"], "confidence": 0.9,
+                                      "params": {"constraints": {"chit_chat": True}}})
+    assert d.params.chit_chat is True
+    assert RouteDecision.model_validate({"intents": ["direct"], "confidence": 0.9}).params.chit_chat is False

@@ -13,6 +13,7 @@ const NAMES: Record<string, string> = {
   logistics: "Delivery check",
   direct: "Memory answer",
   clarify: "Ask first",
+  chat: "Chat reply",
   synthesise: "Draft answer",
   reflect: "Reflect (check)",
   revise: "Revise",

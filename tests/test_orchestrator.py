@@ -130,11 +130,22 @@ class FakeReflector:
         return self.outcome or ReflectOutcome(draft=draft, passed=True, iterations=1)
 
 
-def make(tmp_path, decision, *, catalog=None, distiller=None, max_workers=3, reflector=None):
+class FakeChat:
+    """The chat agent: one LLM reply for normal conversation; None = the call failed or the guard blocked it."""
+
+    def __init__(self, reply="I'm doing well, thanks! Who are we finding a gift for today?"):
+        self.reply, self.calls = reply, []
+
+    def run(self, message, turns, profile):
+        self.calls.append(message)
+        return self.reply
+
+
+def make(tmp_path, decision, *, catalog=None, distiller=None, max_workers=3, reflector=None, chat=None):
     parts = dict(store=Store(), recall=FakeRecall(), router=FakeRouter(decision), catalog=catalog or FakeCatalog(),
                  logistics=FakeLogistics(), faq=FakeFaq(), direct=FakeDirect(), synthesiser=FakeSynth(),
                  distiller=distiller or FakeDistiller(), reflector=reflector or FakeReflector(),
-                 st_factory=lambda sid: ShortTermMemory(sid, sessions_dir=tmp_path))
+                 chat=chat or FakeChat(), st_factory=lambda sid: ShortTermMemory(sid, sessions_dir=tmp_path))
     return Orchestrator(**parts), parts
 
 
@@ -539,17 +550,73 @@ class NoRouter:
         raise AssertionError("the router must not run for small talk")
 
 
-def test_small_talk_gets_a_fixed_reply_with_no_llm(tmp_path):
-    orch, parts = make(tmp_path, CAT_LOG)
+def test_small_talk_gets_one_chat_reply_with_no_router(tmp_path):
+    # 2026-12-14: a greeting gets a natural reply from one quick LLM call (was fixed text)
+    orch, parts = make(tmp_path, CAT_LOG, chat=FakeChat("Good evening! How can I help with a gift today?"))
     orch.router = NoRouter()
     seen = []
-    r = orch.run_turn("u1", "s1", "Hi!", now=NOW, on_event=seen.append)
-    assert r.answer.startswith("Hello") and r.route.intents == ["direct"] and r.products == []
-    assert [e.step for e in seen] == ["route", "save_memory", "distill"]
-    assert seen[0].summary == "small talk: fixed reply (no LLM)" and seen[2].status == "skipped"
+    r = orch.run_turn("u1", "s1", "hi good evening", now=NOW, on_event=seen.append)
+    assert r.answer == "Good evening! How can I help with a gift today?"
+    assert r.route.intents == ["direct"] and r.products == [] and r.used_facts == []
+    assert [e.step for e in seen] == ["route", "chat", "save_memory", "distill"]
+    assert seen[0].summary == "small talk (no router)" and seen[1].status == "ok" and seen[3].status == "skipped"
+    assert parts["chat"].calls == ["hi good evening"]
     assert parts["reflector"].calls == [] and parts["distiller"].runs == 0
-    assert ShortTermMemory("s1", sessions_dir=tmp_path).turns[-1].user == "Hi!"
+    assert ShortTermMemory("s1", sessions_dir=tmp_path).turns[-1].assistant == r.answer
+    assert r.metrics["small_talk"] == 1.0 and r.metrics["chat_reply"] == 1.0
     orch.close()
+
+
+def test_small_talk_falls_back_to_fixed_text_when_the_chat_call_fails(tmp_path):
+    orch, parts = make(tmp_path, CAT_LOG, chat=FakeChat(reply=None))
+    orch.router = NoRouter()
+    seen = []
+    r = orch.run_turn("u1", "s1", "Thanks, bye!", now=NOW, on_event=seen.append)
+    assert r.answer.startswith("Goodbye") and seen[1].step == "chat" and seen[1].status == "error"
+    assert r.metrics["chat_reply"] == 0.0
+    orch.close()
+
+
+CHIT_CHAT = {"intents": ["direct"], "confidence": 0.95, "params": {"chit_chat": True}}
+
+
+class SynthRuns(FakeSynth):
+    def __init__(self):
+        self.runs = 0
+
+    def run(self, state):
+        self.runs += 1
+        return super().run(state)
+
+
+def test_routed_chit_chat_gets_one_chat_reply_and_no_writer_or_checker(tmp_path):
+    orch, parts = make(tmp_path, CHIT_CHAT)
+    orch.synthesiser = synth = SynthRuns()
+    seen = []
+    r = orch.run_turn("u1", "s1", "how are you? do you actually exist?", now=NOW, on_event=seen.append)
+    assert r.answer == "I'm doing well, thanks! Who are we finding a gift for today?"
+    assert [e.step for e in seen] == ["recall", "route", "chat", "save_memory", "distill"]
+    assert seen[-1].status == "skipped" and r.used_facts == [] and r.products == []
+    assert synth.runs == 0 and parts["reflector"].calls == [] and parts["distiller"].runs == 0
+    assert parts["chat"].calls == ["how are you? do you actually exist?"]
+    orch.close()
+
+
+def test_routed_chit_chat_uses_fixed_text_when_the_chat_call_fails(tmp_path):
+    orch, parts = make(tmp_path, CHIT_CHAT, chat=FakeChat(reply=None))
+    r = orch.run_turn("u1", "s1", "are you a real person?", now=NOW)
+    assert r.answer.startswith("Hello! I'm your gift concierge") and parts["reflector"].calls == []
+    orch.close()
+
+
+def test_chit_chat_flag_with_a_recipient_or_another_intent_takes_the_full_path(tmp_path):
+    for decision in ({"intents": ["direct"], "confidence": 0.9, "params": {"chit_chat": True, "recipient": "wife"}},
+                     {"intents": ["direct", "faq"], "confidence": 0.9, "params": {"chit_chat": True}}):
+        orch, parts = make(tmp_path, decision)
+        orch.run_turn("u1", "s1", "how is my wife's gift going, and can I pay by card?", now=NOW)
+        orch.wait_for_background()
+        assert parts["chat"].calls == [] and parts["reflector"].calls, decision
+        orch.close()
 
 
 def test_small_talk_inside_a_real_request_still_routes(tmp_path):

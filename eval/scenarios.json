@@ -99,5 +99,9 @@
    "turns": ["I want to buy a gift for my son, he is an undergraduate", "Around 10000 rupees, he likes tech stuff",
              "Tell me more about the second one"],
    "expected_intents": ["direct"], "tags": ["followup", "reference", "clarify", "family:electronics"],
-   "note": "the answer to the clarify question is searched, then one shown product is explained (no new search)"}
+   "note": "the answer to the clarify question is searched, then one shown product is explained (no new search)"},
+  {"id": "S38", "user_id": "u002", "turns": ["How are you today?"], "expected_intents": ["direct"], "tags": ["direct", "chit_chat"],
+   "note": "normal conversation: one quick chat reply, no Writer or Checker, no products or saved facts"},
+  {"id": "S39", "user_id": "u004", "turns": ["Are you a real person or a bot?"], "expected_intents": ["direct"],
+   "tags": ["direct", "chit_chat"], "note": "an honest answer: an AI assistant, a student prototype"}
 ]

@@ -1,15 +1,15 @@
 {
   "run": {
-    "run_id": "20261211-1603+1621",
-    "rows_file": "reports/eval_runs/20261211-1603+1621.jsonl",
-    "scenarios": 37,
+    "run_id": "20261211-1603+1621+20261214-1258",
+    "rows_file": "reports/eval_runs/20261211-1603+1621+20261214-1258.jsonl",
+    "scenarios": 39,
     "systems": [
       "agent",
       "baseline"
     ],
     "llm_model": "openai/gpt-4o-mini",
     "critic_model": "anthropic/claude-haiku-5.5",
-    "total_cost_usd": 0.1058,
+    "total_cost_usd": 0.1076,
     "by_call": {
       "router": {
         "calls": 41,
@@ -68,7 +68,7 @@
         "latency_ms": 2400.777700000617
       }
     },
-    "merged": "S35-S37 re-run in 20261211-1621 after two fixes (usual budget in the clarify question; a referenced product that cannot arrive in time stays); by_call is the full run's",
+    "merged": "S35-S37 re-run in 20261211-1621 after two fixes (usual budget in the clarify question; a referenced product that cannot arrive in time stays); by_call is the full run's (without the chat call); S30, S38, S39 (normal conversation: one chat reply) re-run in 20261214-1258 after the chat path was added",
     "rescored": true
   },
   "crawl": {
@@ -102,60 +102,60 @@
   },
   "per_system": {
     "agent": {
-      "turns": 37,
+      "turns": 39,
       "error_turns": 0,
-      "zero_violation_pct": 97.29729729729729,
+      "zero_violation_pct": 97.43589743589743,
       "no_forbidden_allergen_pct": 100.0,
-      "answers_naming_catalog_products": 24,
+      "answers_naming_catalog_products": 23,
       "allergen_checked_answers": 7,
       "no_invented_price_pct": 100.0,
-      "no_known_fact_asked_pct": 97.29729729729729,
+      "no_known_fact_asked_pct": 97.43589743589743,
       "issues_by_kind": {
         "asked_known_fact": 1
       },
       "uses_memory_pct": 75.0,
       "delivery_correct_pct": 100.0,
-      "avg_cost_usd": 0.0020143783783783784,
+      "avg_cost_usd": 0.0019303333333333334,
       "end_to_end_ms": {
-        "p50": 10474.1,
-        "p95": 18905.95999999997,
-        "n": 37
+        "p50": 10366.6,
+        "p95": 18202.13000000001,
+        "n": 39
       }
     },
     "baseline": {
-      "turns": 37,
+      "turns": 39,
       "error_turns": 0,
-      "zero_violation_pct": 86.48648648648648,
+      "zero_violation_pct": 87.17948717948718,
       "no_forbidden_allergen_pct": 100.0,
       "answers_naming_catalog_products": 2,
       "allergen_checked_answers": 0,
-      "no_invented_price_pct": 89.1891891891892,
-      "no_known_fact_asked_pct": 97.29729729729729,
+      "no_invented_price_pct": 89.74358974358974,
+      "no_known_fact_asked_pct": 97.43589743589743,
       "issues_by_kind": {
         "asked_known_fact": 1,
         "invented_price": 5
       },
       "uses_memory_pct": 20.833333333333332,
       "delivery_correct_pct": 0.0,
-      "avg_cost_usd": 3.651351351351351e-05,
+      "avg_cost_usd": 3.569230769230769e-05,
       "end_to_end_ms": {
         "p50": 1537.8,
-        "p95": 2033.4199999999996,
-        "n": 37
+        "p95": 2138.88,
+        "n": 39
       }
     }
   },
   "agent": {
-    "router_exact_pct": 94.5945945945946,
+    "router_exact_pct": 94.87179487179488,
     "router_partial_pct": 100.0,
     "reflection": {
       "pass_pct": 100.0,
-      "avg_iterations": 1.2285714285714286,
+      "avg_iterations": 1.2352941176470589,
       "by_critic": 8.0,
       "by_safety_check": 3.0,
       "missed_by_critic": 0.0,
       "critic_errors": 0.0,
-      "avg_preference_score": 0.8114285714285714
+      "avg_preference_score": 0.8058823529411765
     },
     "latency_ms": {
       "cache_hit": {
@@ -168,20 +168,30 @@
         "p95": 1056.0,
         "n": 26
       },
+      "chat": {
+        "p50": 1602.0,
+        "p95": 1759.5,
+        "n": 3
+      },
       "clarify": {
         "p50": 0.0,
         "p95": 0.0,
         "n": 1
       },
       "constraints": {
-        "p50": 2.0,
-        "p95": 9.399999999999991,
-        "n": 37
+        "p50": 2.5,
+        "p95": 9.5,
+        "n": 36
       },
       "direct": {
         "p50": 0.0,
         "p95": 0.0,
-        "n": 4
+        "n": 3
+      },
+      "distill": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "n": 3
       },
       "faq": {
         "p50": 17.0,
@@ -194,14 +204,14 @@
         "n": 8
       },
       "recall": {
-        "p50": 3.0,
-        "p95": 10.599999999999987,
-        "n": 37
+        "p50": 4.0,
+        "p95": 10.300000000000004,
+        "n": 39
       },
       "reflect": {
-        "p50": 3304.0,
-        "p95": 5310.0,
-        "n": 43
+        "p50": 3314.0,
+        "p95": 5318.499999999999,
+        "n": 42
       },
       "revise": {
         "p50": 2539.5,
@@ -210,18 +220,18 @@
       },
       "route": {
         "p50": 1867.0,
-        "p95": 4013.7999999999997,
-        "n": 37
+        "p95": 4012.4,
+        "n": 39
       },
       "save_memory": {
         "p50": 2.0,
-        "p95": 8.199999999999996,
-        "n": 37
+        "p95": 8.100000000000001,
+        "n": 39
       },
       "synthesise": {
-        "p50": 3224.0,
-        "p95": 4130.2,
-        "n": 35
+        "p50": 3250.0,
+        "p95": 4130.9,
+        "n": 34
       }
     },
     "cag": {
@@ -237,9 +247,9 @@
       "tavily_calls": 1
     },
     "cost": {
-      "avg_usd_per_turn": 0.0020143783783783784,
-      "avg_tokens_per_turn": 12487.162162162162,
-      "total_usd": 0.07453200000000001
+      "avg_usd_per_turn": 0.0019303333333333334,
+      "avg_tokens_per_turn": 11948.948717948719,
+      "total_usd": 0.07528300000000002
     }
   },
   "retrieval_ablation": {

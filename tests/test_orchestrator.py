@@ -1,4 +1,4 @@
-"""Orchestrator: one turn end to end with fakes for every component (design §5.9)."""
+"""Orchestrator: one turn end to end with fakes for every component."""
 from __future__ import annotations
 
 import threading
@@ -271,7 +271,7 @@ class CountingSynth(FakeSynth):
 
 
 def test_a_cache_hit_on_a_faq_only_turn_answers_with_no_llm(tmp_path):
-    # CLAUDE.md §6: a CAG hit returns the cached answer immediately (no LLM): no Synthesise, no Reflect
+    # a CAG hit returns the cached answer immediately (no LLM): no Synthesise, no Reflect
     refl, synth = FakeReflector(), CountingSynth()
     orch, parts = make(tmp_path, FAQ_ONLY, reflector=refl)
     orch.faq, orch.synthesiser = CachedFaq(), synth
@@ -403,7 +403,7 @@ def test_span_names_match_the_functions():
     assert names.get("top_text_cosine") != "faq_search"
 
 
-# ---------- final review fixes ----------
+# ---------- regression tests ----------
 
 class RecordingLogistics(FakeLogistics):
     def __init__(self):

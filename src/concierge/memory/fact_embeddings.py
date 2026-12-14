@@ -1,4 +1,4 @@
-"""Embedding cache for free-text (taste) profile facts: `data/profile_embeddings.json` (CLAUDE.md §6 format).
+"""Embedding cache for free-text (taste) profile facts: `data/profile_embeddings.json`.
 
 The JSON profiles are the source of truth. `sync()` makes the cache match them: it embeds new facts, drops
 facts that are gone, and re-embeds everything when the model or the embed-text template changes.

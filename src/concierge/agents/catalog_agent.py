@@ -1,4 +1,4 @@
-"""Catalog agent (CLAUDE.md Phase 3, design §5.4): catalog search + CRAG, and "same as last year".
+"""Catalog agent: catalog search + CRAG, and "same as last year".
 
 Products, prices and stock come only from Qdrant. This path never uses web search.
 """
@@ -9,6 +9,7 @@ from collections.abc import Callable
 from loguru import logger
 from qdrant_client import QdrantClient, models
 
+from concierge.agents.brands import find_brand
 from concierge.agents.constraints import resolve_recipients
 from concierge.agents.safety_check import safety_reason, text_allergen_reason
 from concierge.agents.synthesiser import product_limit
@@ -108,6 +109,13 @@ class CatalogAgent:
         return CatalogResult(hits=hits, from_chat=True)
 
     def run(self, state: AgentState) -> CatalogResult:
+        result = self._run(state)
+        if state.route and state.route.params.prefer_brands and result.hits:
+            # "a good brand": products with a known brand first, search order kept inside each group
+            result.hits = sorted(result.hits, key=lambda h: find_brand(h.payload)[0] is None)
+        return result
+
+    def _run(self, state: AgentState) -> CatalogResult:
         params = state.route.params if state.route else None
         text = (params.search_text if params else "") or state.message
         c = state.constraints

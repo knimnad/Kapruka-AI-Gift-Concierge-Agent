@@ -1,4 +1,4 @@
-"""Catalog search tool with catalog CRAG (CLAUDE.md §6 "Retrieval paths", design §5.4). No LLM, never Tavily.
+"""Catalog search tool with catalog CRAG. No LLM, never Tavily.
 
 Weak = fewer than `crag.catalog_min_results` hits, or the best text cosine under the filter is below
 `crag.catalog_min_score`. A weak result is retried with `crag.catalog_retry_k` and soft relaxations in the order of

@@ -1,4 +1,4 @@
-"""All prompts in one place, each with a name and a version (CLAUDE.md §8).
+"""All prompts in one place, each with a name and a version.
 
 At runtime, `get_prompt_text(name)` loads the prompt from LangFuse prompt management and falls back
 to the local text here. `scripts/upload_prompts.py` pushes these local prompts to LangFuse.
@@ -141,7 +141,7 @@ FAQ_REWRITE = register(Prompt(
 
 ROUTER_SYSTEM = register(Prompt(
     name="kapruka-router-system",
-    version=7,  # v7 (2026-12-14): new product words win, exclude_shown, budget_min_lkr, count
+    version=8,  # v8 (2026-12-14): prefer_brands; v7: new product words win, exclude_shown, budget_min_lkr, count
     # v5 (2026-12-11, chat flow): refers_to for shown products, answers to a question, "cheaper" keeps the kind
     text=(
         "You are the router of the Kapruka Gift-Concierge (kapruka.com, a Sri Lankan gift shop; prices in LKR; "
@@ -201,6 +201,8 @@ ROUTER_SYSTEM = register(Prompt(
         "- exclude_shown: true when the user wants products other than the ones already shown (\"other ones\", "
         "\"more\", \"different\", \"you showed this before\", \"not these\").\n"
         "- count: the number of products asked for (\"give me 10 products\" -> 10); leave it out otherwise.\n"
+        "- prefer_brands: true when the user wants branded or well-known brands (\"a good brand\", \"famous "
+        "brands\"). A named brand (\"a JBL speaker\") also goes in search_text.\n"
         "- If the last assistant turn asked a clarifying question (budget, interests), THIS message answers it: "
         "catalog_search with the recipient and occasion of the first message, the interests in search_text "
         "(\"tech gadgets for a university student\") and families for them.\n"
@@ -213,7 +215,7 @@ ROUTER_SYSTEM = register(Prompt(
         "Return compact JSON: {\"intents\": [...], \"confidence\": 0.0, \"reasoning\": \"...\", \"params\": {...}, "
         "\"clarify\": null}. intents: only catalog_search, faq, logistics_check, preference_update, direct. "
         "params keys: recipient, district, occasion, delivery_date, search_text, constraints, time_sensitive, "
-        "repeat_past_gift, perishable, refers_to, chit_chat, count, exclude_shown. reasoning: at most 10 words. Leave out every key that is null, false, empty or its "
+        "repeat_past_gift, perishable, refers_to, chit_chat, count, exclude_shown, prefer_brands. reasoning: at most 10 words. Leave out every key that is null, false, empty or its "
         "default, in params and in constraints (they default to empty). Example: {\"intents\": [\"faq\"], "
         "\"confidence\": 0.95, \"reasoning\": \"payment question\", \"params\": {\"search_text\": \"\"}}"
     ),
@@ -243,7 +245,7 @@ CHAT_SYSTEM = register(Prompt(
 
 SYNTHESISER_SYSTEM = register(Prompt(
     name="kapruka-synthesiser-system",
-    version=6,  # v6 (2026-12-14): max_products from the request; honest about brands
+    version=7,  # v7 (2026-12-14): brand found in name / specs / image / description; v6: max_products
     text=(
         "You are the Kapruka Gift-Concierge, a warm and helpful gift assistant for kapruka.com (Sri Lanka). Write the "
         "reply to the customer using ONLY the JSON you are given: products, delivery results, FAQ text, the recalled "
@@ -254,8 +256,9 @@ SYNTHESISER_SYSTEM = register(Prompt(
         "why each fits (occasion, taste, safety). Put their ids in product_ids, best first. Choose only products "
         "whose `occasions` or description fit the occasion (never a New Year or Christmas product for a birthday, "
         "never romantic or birthday flowers for sympathy); fewer products are better than a poor fit, and one good "
-        "product is enough. If the customer asks for a brand, use only the product `brand` field; when it is null, "
-        "say the catalog does not list the brand for that product (never guess a brand from the name).\n"
+        "product is enough. If the customer asks for brands, name each product's `brand` (found by code in the "
+        "brand field, specs, name, image text or description: `brand_from`) and prefer branded products; when "
+        "`brand` is null, say the catalog does not list a brand for it. Never invent a brand.\n"
         "2. Mention what you remembered when it matters, naturally: \"Based on your past orders, ...\", \"since your "
         "wife is allergic to nuts, ...\".\n"
         "3. Delivery: use only `delivery` / product `delivery` text. If it is not feasible, say so and give the "

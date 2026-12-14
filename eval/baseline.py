@@ -1,4 +1,4 @@
-"""The naive baseline for Phase 5 (CLAUDE.md: "LLM + last 5 messages, no memory or tools")."""
+"""The naive baseline for Phase 5 ("LLM + last 5 messages, no memory or tools")."""
 from __future__ import annotations
 
 from collections.abc import Callable

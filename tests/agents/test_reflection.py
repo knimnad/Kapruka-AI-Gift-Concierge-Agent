@@ -1,4 +1,4 @@
-"""Reflect / Revise (CLAUDE.md Phase 4, design 2026-12-09-phase4). Fake LLMs only."""
+"""Reflect / Revise. Fake LLMs only."""
 from __future__ import annotations
 
 import json
@@ -338,7 +338,7 @@ def test_fallback_lists_products_when_the_critic_agrees_on_a_tag_fact():
     assert safe_fallback(state(), both, ["safe"], 3).product_ids == ["safe"]
 
 
-# ---------- final review fixes ----------
+# ---------- regression tests ----------
 
 def test_critic_allergy_claim_blocks_when_the_constraints_missed_it():
     """The router missed the allergy the message states: the critic's catch is the second net and must block."""

@@ -1,4 +1,4 @@
-"""Heading-aware chunking of the crawled FAQ / policy pages (CLAUDE.md 2b, Week 05).
+"""Heading-aware chunking of the crawled FAQ / policy pages (Week 05).
 
 Split on Markdown headings first (the heading path becomes `section`, e.g. "Delivery > Outstation"), then pack
 paragraphs up to `max_tokens`. A single paragraph longer than that is split by sentences.

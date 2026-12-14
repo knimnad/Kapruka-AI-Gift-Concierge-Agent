@@ -1,4 +1,4 @@
-# All thresholds, sizes and budgets live here (CLAUDE.md §8). Secrets and model names live in .env.
+# All thresholds, sizes and budgets live here. Secrets and model names live in .env.
 llm:
   temperature: 0.2
   timeout_s: 60

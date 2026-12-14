@@ -1,4 +1,4 @@
-"""Profile ↔ catalog alignment (CLAUDE.md 2d, design §5.9)."""
+"""Profile ↔ catalog alignment."""
 from __future__ import annotations
 
 from concierge.ingest.alignment import FieldCoverage, attribute_coverage
@@ -6,7 +6,7 @@ from concierge.ingest.rules_config import ProfileMapping, get_profile_mapping
 
 
 def before_alignment() -> ProfileMapping:
-    """The mapping as it was before Task 16 downgraded sizes and language: these tests check the rule itself."""
+    """The mapping as it was before the alignment downgraded sizes and language: these tests check the rule itself."""
     m = get_profile_mapping().model_copy(deep=True)
     for name in ("sizes", "language"):
         m.fields[name].roles = ["filter"]

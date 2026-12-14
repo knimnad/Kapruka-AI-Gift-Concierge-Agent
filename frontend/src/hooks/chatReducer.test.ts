@@ -52,7 +52,7 @@ describe("chatReducer", () => {
   });
 });
 
-describe("chatReducer with two turns (final review I1, I2)", () => {
+describe("chatReducer with two turns", () => {
   it("late events of an earlier turn update that turn, not the newest", () => {
     let s = chatReducer(sent(), { type: "message", turnId: "t1", message: answer });
     s = chatReducer(s, { type: "send", id: "t2", text: "she also loves orchids" });

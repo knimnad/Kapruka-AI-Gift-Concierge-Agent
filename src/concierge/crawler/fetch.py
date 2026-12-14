@@ -1,6 +1,6 @@
 """PoliteFetcher: the only crawler code that talks to the network.
 
-Every request goes through the same rules (CLAUDE.md §7 Phase 1, "Robustness"):
+Every request goes through the same robustness rules:
 - robots.txt is checked first (for URLs on the robots file's own host); a disallowed URL is never fetched,
 - a polite delay per host (`delay_s` + random jitter for www.kapruka.com, `image_delay_s` for other hosts),
 - retries with backoff (1 s, 2 s, 4 s … or the server's Retry-After) on 429, 5xx, timeouts and

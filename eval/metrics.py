@@ -1,4 +1,4 @@
-"""Phase 5 metrics: pure functions over the saved eval rows (design 2026-12-10). No LLM, no network."""
+"""Phase 5 metrics: pure functions over the saved eval rows. No LLM, no network."""
 from __future__ import annotations
 
 from collections import Counter, defaultdict

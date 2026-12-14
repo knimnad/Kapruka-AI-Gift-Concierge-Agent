@@ -1,4 +1,4 @@
-"""Keyword tag rules (CLAUDE.md §7 2a Steps 3-4, design §5.7)."""
+"""Keyword tag rules."""
 from __future__ import annotations
 
 from concierge.ingest.tag_rules import (
@@ -163,7 +163,7 @@ def test_summary_keys_setting_can_still_turn_a_line_into_a_summary():
 
 
 def test_negation_only_cancels_its_own_phrase():
-    # final review: "nut-free" must not hide the almonds named in the same text
+    # "nut-free" must not hide the almonds named in the same text
     assert "nuts" in food("Nut-free sponge finished with almond flakes").allergens
     assert "nuts" not in food("Nut-free vanilla sponge").allergens
     assert "eggs" not in food("Eggless chocolate cake made without eggs").allergens

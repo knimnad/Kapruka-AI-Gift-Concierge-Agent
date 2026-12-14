@@ -1,4 +1,4 @@
-"""Reflect / Revise (CLAUDE.md Phase 4, design 2026-12-09-phase4): the course's Reflection pattern.
+"""Reflect / Revise: the course's Reflection pattern.
 
 Reflect = the LLM critic + the code safety check (agents/safety_check.py); it passes only when both pass, and the
 critic never sees the code check's result (user decision 2026-12-10). Revise = an LLM that fixes the draft from
@@ -95,7 +95,7 @@ class Critic:
             verdict = self.chat_json_fn(messages, CriticVerdict, name="reflection_critic",
                                         model=get_settings().env.critic_model)
             return verdict.model_copy(update={"error": None})
-        except Exception as exc:  # the critic must never break a turn (design §4.4)
+        except Exception as exc:  # the critic must never break a turn
             logger.warning("reflection critic failed: {}", exc)
             return CriticVerdict(passed=True, error=f"critic unavailable: {exc}")
 
@@ -130,7 +130,7 @@ class Reviser:
 
 
 # ---------------------------------------------------------------------------
-# The loop: Reflect (critic + code check) → Revise → Reflect ... (design §4.6)
+# The loop: Reflect (critic + code check) → Revise → Reflect ...
 # ---------------------------------------------------------------------------
 
 Emit = Callable[[str, str, str, float], None]

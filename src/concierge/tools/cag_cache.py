@@ -1,4 +1,4 @@
-"""CAG: a semantic answer cache for the FAQ path only (CLAUDE.md §6 "CAG rules", Week 07).
+"""CAG: a semantic answer cache for the FAQ path only (Week 07).
 
 Question vs cached question is a symmetric comparison, so both sides use `kind="passage"`. Expired entries are
 ignored and removed. `cacheable` holds the save rules: FAQ-only turns, kapruka.com sources, and no personal data,

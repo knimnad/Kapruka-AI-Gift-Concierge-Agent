@@ -1,6 +1,6 @@
 """LangFuse tracing (SDK v4) with a silent no-op fallback.
 
-Rules (CLAUDE.md §6 "Tracing with LangFuse"):
+Rules:
 - If tracing is off or the keys are missing, every function here is a pass-through.
 - If LangFuse errors (bad host, network down), the app keeps working: helpers swallow the
   error and log one warning per helper.
@@ -79,7 +79,7 @@ def observe(name: str | None = None, *, as_type: Literal["span", "generation"] |
 def trace_turn(
     *, session_id: str, user_id: str, tags: list[str] | None = None, name: str = "turn"
 ) -> Iterator[None]:
-    """One LangFuse trace per user turn (CLAUDE.md §6).
+    """One LangFuse trace per user turn.
 
     Opens a root span named `name` with session, user and tags attached, so every observed call
     inside the block (router, specialists, reflection…) nests under the same trace, and

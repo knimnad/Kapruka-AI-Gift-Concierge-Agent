@@ -126,7 +126,7 @@ def test_parallel_updates_keep_both_facts(tmp_path, base_profile):
 
 
 def test_a_bad_user_is_kept_on_the_next_write_and_never_overwritten(tmp_path, base_profile):
-    # final review I2: a user that fails to load must not vanish (or lose their allergies) on the next write
+    # a user that fails to load must not vanish (or lose their allergies) on the next write
     import json
     p = tmp_path / "p.json"
     ProfileStore(p).replace_all({"u1": base_profile})

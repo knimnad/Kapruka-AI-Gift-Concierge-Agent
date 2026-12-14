@@ -1,4 +1,4 @@
-"""Phase 5 labelled scenarios (design 2026-12-10): one judged message per scenario, after optional set-up turns."""
+"""Phase 5 labelled scenarios: one judged message per scenario, after optional set-up turns."""
 from __future__ import annotations
 
 import json

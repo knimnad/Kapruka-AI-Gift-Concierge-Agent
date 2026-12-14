@@ -1,6 +1,6 @@
 """Parse Kapruka listing and product pages (HTML strings) into plain data. No network here.
 
-Structured sources come first (CLAUDE.md §7 Phase 1): meta tags → ld+json → page HTML.
+Structured sources come first: meta tags → ld+json → page HTML.
 Nothing is guessed: a field the page does not show is None / [] / {}.
 Built on the stdlib `html.parser` (BeautifulSoup is not on the allowed dependency list).
 """
@@ -260,7 +260,7 @@ _BULLET_LABEL = re.compile(r"^\s*([A-Za-z][A-Za-z &/()'-]{0,29}?)\s*:\s*(.*)$")
 
 
 def specs_from_bullets(bullets: list[str]) -> dict[str, str]:
-    """Labelled "Key: Value" bullet lines (CLAUDE.md Phase 1 step 4: "any labelled Key: Value lines").
+    """Labelled "Key: Value" bullet lines.
 
     A key is at most 4 words and 30 characters, with no comma (so a sentence that merely contains a colon
     is not a spec). The first value for a key wins, keys compared without case."""

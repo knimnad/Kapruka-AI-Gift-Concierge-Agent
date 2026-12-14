@@ -1,4 +1,4 @@
-"""FAQ agent (CLAUDE.md §6 FAQ path, design §5.6): CAG → FAQ RAG → FAQ CRAG (rewrite, then Tavily on kapruka.com).
+"""FAQ agent: CAG → FAQ RAG → FAQ CRAG (rewrite, then Tavily on kapruka.com).
 
 Saving to CAG happens only after Reflect passes (`save_to_cag`, called by the orchestrator).
 """
@@ -65,7 +65,7 @@ class FaqAgent:
             return FaqResult(incomplete=True, error=f"FAQ search failed: {exc}")
 
     def save_to_cag(self, state: AgentState, draft: Draft, result: FaqResult) -> bool:
-        """Cache the reviewed answer only when every CAG rule holds (CLAUDE.md §6 "Save to CAG")."""
+        """Cache the reviewed answer only when every CAG rule holds."""
         if result.cag_hit or state.route is None:
             return False
         if result.incomplete or draft.asked_question or draft.from_fallback:

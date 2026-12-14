@@ -4,7 +4,7 @@ Usage:
   python eval/cag_threshold.py
 
 A cached answer is reused when a new question scores >= `cag.threshold` against a cached question (same embedding
-model, `passage` on both sides, CLAUDE.md §4). A wrong hit gives the customer another question's answer, so the
+model, `passage` on both sides). A wrong hit gives the customer another question's answer, so the
 threshold must stay above every "different meaning" pair.
 """
 from __future__ import annotations

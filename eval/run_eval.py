@@ -1,4 +1,4 @@
-"""Phase 5 evaluation runner (CLAUDE.md §7 Phase 5, design 2026-12-10).
+"""Phase 5 evaluation runner.
 
 Runs the full agent and the naive baseline on every scenario, judges both the same way, saves one JSON row per judged
 turn to reports/eval_runs/<run>.jsonl, then writes reports/metrics.json and the charts in reports/figures/.

@@ -1,4 +1,4 @@
-"""delivery_check: deterministic delivery feasibility (CLAUDE.md Phase 3 Logistics, design §5.5)."""
+"""delivery_check: deterministic delivery feasibility."""
 from __future__ import annotations
 
 from datetime import date, datetime

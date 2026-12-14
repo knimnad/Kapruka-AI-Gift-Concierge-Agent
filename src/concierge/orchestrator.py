@@ -1,4 +1,4 @@
-"""The orchestrator: one user turn in plain Python (CLAUDE.md §6 "Orchestrator loop", design §5.9).
+"""The orchestrator: one user turn in plain Python.
 
 Recall → Route → Build constraints → Dispatch (parallel specialists) → Synthesise → Reflect → Answer,
 then Save Memory, CAG save (FAQ only) and a background Distill. No agent framework.
@@ -197,7 +197,7 @@ class Orchestrator:
             steps.add("clarify", "ok", "asked for the budget and interests before searching", time.perf_counter())
             outcome = ReflectOutcome(draft=Draft(answer=question, asked_question=True), passed=True, iterations=0)
         elif cached and not both_free:
-            # CLAUDE.md §6: a CAG hit returns the cached answer immediately, no LLM. It passed Reflect when it was
+            # a CAG hit returns the cached answer immediately, no LLM. It passed Reflect when it was
             # saved, and the cache only holds answers with no personal data, products, prices or stock.
             steps.add("cache_hit", "ok", "answer from the FAQ cache (no LLM call)", time.perf_counter())
             outcome = ReflectOutcome(draft=Draft(answer=cached), passed=True, iterations=0)
@@ -326,7 +326,7 @@ class Orchestrator:
                 steps.add("logistics", "error", "delivery check unavailable", t0)
 
     def _research(self, state: AgentState, removed: set[str]) -> list[CatalogHit]:
-        """Reflect's re-search hook (design §4.5): same constraints, a larger k, minus the removed products.
+        """Reflect's re-search hook: same constraints, a larger k, minus the removed products.
 
         New products get their own delivery check (all of them) when this turn checks delivery per product.
         """

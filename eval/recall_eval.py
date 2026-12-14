@@ -1,4 +1,4 @@
-"""Labelled recall test (CLAUDE.md 2e): compare Recall setups with Recall@k and precision.
+"""Labelled recall test: compare Recall setups with Recall@k and precision.
 
 Every case lists the taste facts a message SHOULD recall. To measure retrieval itself, the load-all shortcut is
 switched off (`recall_load_all_threshold = 0`), so every recipient goes through topic-first and similarity.

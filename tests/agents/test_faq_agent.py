@@ -1,4 +1,4 @@
-"""FAQ agent: CAG → RAG → rewrite → Tavily (design §5.6). Fakes only."""
+"""FAQ agent: CAG → RAG → rewrite → Tavily. Fakes only."""
 from __future__ import annotations
 
 from datetime import datetime, timezone

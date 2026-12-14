@@ -1,4 +1,4 @@
-"""Router: LLM JSON + code post-processing (design §5.2). Fake chat_json only."""
+"""Router: LLM JSON + code post-processing. Fake chat_json only."""
 from __future__ import annotations
 
 import json
@@ -231,3 +231,13 @@ def test_asking_for_other_products_sets_exclude_shown_even_when_the_router_forge
     assert not run(out, message="speakers for my son")[0].params.exclude_shown
     faq = {"intents": ["faq"], "confidence": 0.9}
     assert not run(faq, message="any other payment methods?")[0].params.exclude_shown  # not a product search
+
+
+def test_asking_for_a_brand_sets_prefer_brands():
+    out = {"intents": ["catalog_search"], "confidence": 0.9, "params": {"search_text": "tech gadgets"}}
+    for msg in ["any good brand products with world wide recognition", "branded headphones please",
+                "famous brands only"]:
+        assert run(out, message=msg)[0].params.prefer_brands, msg
+    assert not run(out, message="speakers for my son")[0].params.prefer_brands
+    from concierge.llm.prompts import ROUTER_SYSTEM
+    assert ROUTER_SYSTEM.version >= 8 and "prefer_brands" in ROUTER_SYSTEM.text

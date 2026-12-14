@@ -1,4 +1,4 @@
-# Keyword dictionaries for enrichment (CLAUDE.md §7 2a Step 3) and value normalisation (Distill).
+# Keyword dictionaries for enrichment and value normalisation (Distill).
 # All matching is case-insensitive and on whole words / phrases.
 
 allergens:
@@ -29,7 +29,7 @@ may_contain_patterns:
   - "made in a (?:facility|factory) (?:that|which) (?:also )?(?:handles|processes)"
   - "manufactured on (?:shared )?equipment (?:that|which) (?:also )?(?:handles|processes)"
 
-# Specs keys that hold a real ingredient list (design §5.7: only these make a product "verified").
+# Specs keys that hold a real ingredient list (only these make a product "verified").
 ingredient_spec_keys: [Key Ingredients, Ingredients, Ingredient]
 # Spec keys listed here only add ingredients and allergens and never make a product verified. Empty by user
 # decision (2026-12-09): a "Key Ingredients" line with no allergen word counts as checked and safe for that
@@ -43,7 +43,7 @@ ingredient_flags:
   gelatin: [gelatin, gelatine]
   caffeine: [coffee, espresso, caffeine, mocha]
 
-# Plants and flowers toxic to pets (CLAUDE.md 2a Step 3).
+# Plants and flowers toxic to pets.
 pet_toxic:
   lily: [cat]
   lilies: [cat]
@@ -75,7 +75,7 @@ gender_words:
   female: [for her, ladies, lady, women, womens, women's, women`s, woman, girls, girl, feminine]
   male: [for him, gents, gent, men, mens, men's, men`s, man, boys, boy, masculine]
 
-# Words that mean a product of a non-food family still contains food (design §5.7: combos, gift sets…).
+# Words that mean a product of a non-food family still contains food (combos, gift sets…).
 food_content_words: [cake, cakes, cupcake, cupcakes, chocolate, chocolates, choco, fruit, fruits, hamper,
                      hampers, sweets, candy, cookies, biscuits, wine, tea, coffee, snack, snacks, nuts, dried fruits,
                      confectionery, confectionaries, gummies, ferrero, toffee, infant formula, formula milk,
@@ -102,14 +102,14 @@ synonyms:
   grey: [grey, gray]
   multicolour: [multicolour, multicolor, multi colour, multi color]
 
-# Messages that are only small talk: Distill skips them (design §5.6).
+# Messages that are only small talk: Distill skips them.
 small_talk: [hi, hello, hey, thanks, thank you, thank you so much, thx, ok, okay, cool, great, bye, good morning,
              good night, good evening, ayubowan, vanakkam]
 
-# Single words too ambiguous to store as a taste fact on their own (CLAUDE.md §6 Distill).
+# Single words too ambiguous to store as a taste fact on their own.
 ambiguous_words: [apple, rose, gold, orange, rock, mint, pearl, coral, jasmine, ruby, amber, olive]
 
-# ---------- enrichment word lists (CLAUDE.md §7 2a Step 2) ----------
+# ---------- enrichment word lists ----------
 
 # Dietary tags. A negation phrase in the same source text cancels the tag ("not suitable for vegetarians").
 dietary:
@@ -175,3 +175,20 @@ beauty_ignore_words: [cream, creams, creme, butter, body butter, shea butter, co
 # (found by counting sentences repeated across many products, notebook 02).
 boilerplate_phrases:
   - 'From roses to lilies, Kapruka Flowers arranges fresh bouquets[^.]*\.'
+
+# ---------- brands ----------
+# Known brands sold in the crawled catalog (each one appears in at least one product name, image text or
+# description). The `brand` meta field is mostly the shop or partner-seller name, so a brand is taken from:
+# a known brand in that field, then a specs "Brand" line, then a known brand in the name, image text or
+# description. Words that are also common words (Apple, Cinnamon, Anchor, Pigeon) are left out on purpose.
+known_brands: [Philips, Panasonic, Nokia, Sanford, Kenwood, Samsung, Xiaomi, Redmi, Sony, JBL, Ugreen, HiFuture,
+  Kisonli, Aspor, Boya, Havit, Singer, Toshiba, Prestige, Tefal, Celebrat, Smailwolf, ZKTeco, Parker, Lindt,
+  Ferrero Rocher, Cadbury, Toblerone, Milka, Mars, Snickers, Kinder, KitKat, Twix, "M&M's", "Hershey's", Revello,
+  Ritzbury, Kandos, Anods Cocoa, Java Lounge, Gerard Mendis, Nescafe, Calvin Klein, Davidoff, Versace, Montblanc,
+  Lattafa, Yardley, Rexona, Sunsilk, Fogg, "Victoria's Secret", Missha, Jovees, Denver, Nivea, Armani, Adidas,
+  Old Spice, Enchanteur, Spa Ceylon, Prevense, Swadeshi, Giordano, Titan, Tommy Hilfiger, Naviforce, Swarovski,
+  Winsor, Omac, Raja Jewellers, Mallika Hemachandra, Arthur De Silva, Stone N String, Tash Gem, EKKO, Hilton,
+  BreadTalk, Bread Talk, Dilmah, Green Cabin, Caravan Fresh, Shangri-La, Kingsbury, Nawaloka, Odel, Lego,
+  Hot Wheels, Labubu, Pop Mart, Disney, Pampers, Nike, Velona, Khomba, Eduaids, MSZ, Parfois, DSI]
+# specs "Brand" values that name no brand
+not_brands: [no brand, unbranded, generic, none, n/a, kapruka]

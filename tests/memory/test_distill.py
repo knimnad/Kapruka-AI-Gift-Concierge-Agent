@@ -1,4 +1,4 @@
-"""Distill (CLAUDE.md §6): trigger check, extraction contract, and add / overwrite / skip with safety rules."""
+"""Distill: trigger check, extraction contract, and add / overwrite / skip with safety rules."""
 from __future__ import annotations
 
 from datetime import date
@@ -231,7 +231,7 @@ def test_prompt_lists_every_allowed_field():
 
 
 def test_birth_year_and_age_group_are_saved_with_an_allergy(tmp_path, profile):
-    # final review C4: birth_year / age_group sit in the safety group but live on the recipient
+    # birth_year / age_group sit in the safety group but live on the recipient
     store = ProfileStore(tmp_path / "p.json")
     store.replace_all({"u1": profile})
     emb = DictEmbed()
@@ -268,7 +268,7 @@ def test_one_failing_fact_does_not_drop_the_others(tmp_path, profile, monkeypatc
 
 
 def test_safety_remove_needs_a_change_cue_in_the_message(profile):
-    # final review I4: a mislabelled "remove" must not delete an allergy the user just restated
+    # a mislabelled "remove" must not delete an allergy the user just restated
     ch = apply(profile, X("wife", "allergies", "nuts", action="remove"), "Is this nut-free? My wife has a nut allergy")
     assert ch.action == "rejected"
     assert [f.value for f in profile.recipients["wife"].safety.allergies] == ["nuts"]

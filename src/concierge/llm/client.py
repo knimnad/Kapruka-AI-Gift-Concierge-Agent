@@ -307,7 +307,7 @@ def chat_json(messages: list[Message], schema: type[T], **kwargs: Any) -> T:
 
 
 # ---------------------------------------------------------------------------
-# Text embeddings: one model for the whole project (CLAUDE.md §4)
+# Text embeddings: one model for the whole project
 # ---------------------------------------------------------------------------
 #
 # kind="query"   -> asymmetric search side (user message, search_text); gets embeddings.query_prefix

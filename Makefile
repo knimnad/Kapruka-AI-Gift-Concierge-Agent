@@ -33,35 +33,34 @@ notebooks:       ## run every notebook top to bottom, saving outputs
 
 check: test notebooks   ## THE build check: unit tests + all notebooks
 
-# ---- later phases: each phase replaces its stub ----
-crawl:           ## Phase 1: full crawl (resumable; log in data/crawl_state/crawl.log)
+crawl:           ## full crawl (resumable; log in data/crawl_state/crawl.log)
 	$(PY) -m concierge.crawler.run --stage all
 
-crawl-sample:    ## Phase 1: quick end-to-end check on 30 products (never while a full crawl runs: 429s)
+crawl-sample:    ## quick end-to-end check on 30 products (never while a full crawl runs: 429s)
 	$(PY) -m concierge.crawler.run --stage all --sample 30
 
-crawl-report:    ## Phase 1: rebuild data/crawl_report.json from the saved crawl state
+crawl-report:    ## rebuild data/crawl_report.json from the saved crawl state
 	$(PY) -m concierge.crawler.run --stage report
 
-crawl-status:    ## Phase 1: how far the crawl is (add ARGS=--watch to refresh every minute)
+crawl-status:    ## how far the crawl is (add ARGS=--watch to refresh every minute)
 	$(PY) scripts/crawl_status.py $(ARGS)
 
-ingest:          ## Phase 2: catalog.json -> catalog_enriched.json -> Qdrant (indexer added in Task 13)
+ingest:          ## catalog.json -> catalog_enriched.json -> Qdrant
 	$(PY) -m concierge.ingest.enrich
 	$(PY) -m concierge.ingest.indexer
 
-seed:            ## Phase 2: reset demo recipient profiles from data/seed_profiles.json + rebuild fact cache
+seed:            ## reset demo recipient profiles from data/seed_profiles.json + rebuild fact cache
 	$(PY) scripts/seed_profiles.py
 
-eval:            ## Phase 5: retrieval ablation (free), then the scenario run (paid: add YES=1)
+eval:            ## retrieval ablation (free), then the scenario run (paid: add YES=1)
 	$(PY) eval/retrieval_ablation.py
 	$(PY) eval/run_eval.py $(if $(YES),--yes,)
 
-api:             ## Phase 6: FastAPI backend on http://localhost:8000 (SSE /chat for the UI)
+api:             ## FastAPI backend on http://localhost:8000 (SSE /chat for the UI)
 	$(PY) -m uvicorn api.main:app --port 8000
 
-ui-install:      ## Phase 6: install the React UI packages (once)
+ui-install:      ## install the React UI packages (once)
 	npm --prefix frontend install
 
-ui:              ## Phase 6: React UI dev server on http://localhost:5173 (start `make api` first)
+ui:              ## React UI dev server on http://localhost:5173 (start `make api` first)
 	npm --prefix frontend run dev

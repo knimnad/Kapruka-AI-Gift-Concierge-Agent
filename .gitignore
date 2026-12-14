@@ -17,13 +17,11 @@ data/crawl_state/
 # frontend
 node_modules/
 frontend/dist/
-# agent scratch
+# local notes and tool scratch (never committed)
 .superpowers/
-
-# build guide for Claude (kept local only)
 CLAUDE.md
 
-# Phase 2 runtime state (seeds are the committed source; `make seed` rebuilds these)
+# runtime state (seeds are the committed source; `make seed` rebuilds these)
 data/recipient_profiles.json
 data/recipient_profiles.json.corrupt
 data/profile_embeddings.json

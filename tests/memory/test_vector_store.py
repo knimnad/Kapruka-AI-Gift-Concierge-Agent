@@ -1,4 +1,4 @@
-"""Qdrant factory (design §5.8) and a spike: local mode supports RRF over dense + sparse(IDF) prefetches."""
+"""Qdrant factory and a spike: local mode supports RRF over dense + sparse(IDF) prefetches."""
 from __future__ import annotations
 
 from loguru import logger

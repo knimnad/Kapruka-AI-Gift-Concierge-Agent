@@ -1,4 +1,4 @@
-"""build_constraints: router constraints + recalled profile → one TurnConstraints (design §5.3)."""
+"""build_constraints: router constraints + recalled profile → one TurnConstraints."""
 from __future__ import annotations
 
 from concierge.agents.constraints import build_constraints, resolve_recipients

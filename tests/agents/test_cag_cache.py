@@ -1,4 +1,4 @@
-"""CAG cache: FAQ answers only, with expiry and strict save rules (CLAUDE.md §6 CAG rules)."""
+"""CAG cache: FAQ answers only, with expiry and strict save rules."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone

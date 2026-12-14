@@ -1,4 +1,4 @@
-"""Fact embedding cache (CLAUDE.md §6 format): only taste facts, re-embed on model/template change, rebuild."""
+"""Fact embedding cache: only taste facts, re-embed on model/template change, rebuild."""
 from __future__ import annotations
 
 import json
@@ -121,7 +121,7 @@ def test_key_ignores_case_and_spaces():
 
 
 def test_reads_while_other_threads_sync_never_crash(tmp_path, profiles):
-    # final review I3: Distill syncs in a background thread while Recall reads facts_for
+    # Distill syncs in a background thread while Recall reads facts_for
     import sys
     import threading
     c = cache(tmp_path, CountingEmbed())

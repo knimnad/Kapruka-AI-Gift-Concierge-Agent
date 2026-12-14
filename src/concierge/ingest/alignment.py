@@ -1,4 +1,4 @@
-"""Profile ↔ catalog alignment (CLAUDE.md 2d, design §5.9).
+"""Profile ↔ catalog alignment.
 
 For every profile field with a `filter` role, measure how many products in the families that carry its product
 attribute actually have a value. A fit field below `profile.min_attribute_coverage` is downgraded from hard

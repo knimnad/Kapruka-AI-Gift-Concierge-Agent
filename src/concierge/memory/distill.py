@@ -1,4 +1,4 @@
-"""Distill (CLAUDE.md §6): after the answer is sent, extract lasting facts and add / overwrite / skip them.
+"""Distill: after the answer is sent, extract lasting facts and add / overwrite / skip them.
 
 Distill is the only writer of recipient profiles. Safety facts follow stricter rules than everything else:
 they are stored only when the user's own message states them, severity only goes up automatically, and they

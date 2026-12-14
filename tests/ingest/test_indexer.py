@@ -1,4 +1,4 @@
-"""Qdrant indexer for kapruka_catalog, kapruka_faq and cag_cache (design §5.8), with :memory: Qdrant and fake
+"""Qdrant indexer for kapruka_catalog, kapruka_faq and cag_cache, with :memory: Qdrant and fake
 embedders (no model downloads)."""
 from __future__ import annotations
 
@@ -130,7 +130,7 @@ def test_manifest_is_current_detects_changed_file_and_model(tmp_path):
 
 
 def test_manifest_is_not_current_when_the_qdrant_folder_is_empty(tmp_path):
-    # final review I1: a fresh clone has the committed manifest but no qdrant_data/
+    # a fresh clone has the committed manifest but no qdrant_data/
     path = tmp_path / "catalog_enriched.json"
     path.write_text(json.dumps([{"id": "a"}]), encoding="utf-8")
     s = load_settings(SETTINGS_YAML, env={})

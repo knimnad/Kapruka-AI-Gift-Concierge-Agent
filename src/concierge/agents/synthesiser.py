@@ -1,4 +1,4 @@
-"""Synthesiser (design §5.8): one LLM call writes the draft from the tool results and recalled memory only.
+"""Synthesiser: one LLM call writes the draft from the tool results and recalled memory only.
 
 Code after the LLM enforces what must not depend on a prompt: only this turn's products, at most
 `product_limit` (3 by default, more when the user asks, up to `synthesiser.max_products_asked`), and the fixed unverified-ingredients warning + link for allergic recipients.
@@ -11,6 +11,7 @@ from collections.abc import Callable
 
 from loguru import logger
 
+from concierge.agents.brands import find_brand
 from concierge.agents.constraints import resolve_recipients
 from concierge.agents.safety_check import needs_warning
 from concierge.agents.types import AgentState, Draft
@@ -35,15 +36,6 @@ def product_limit(state: AgentState, settings: Settings | None = None) -> int:
     cfg = (settings or get_settings()).synthesiser
     asked = state.route.params.count if state.route else None
     return min(asked, cfg.max_products_asked) if asked else cfg.max_products
-
-
-def real_brand(p: dict) -> str | None:
-    """The product's brand, or None when the catalog only has the shop or seller name in that field."""
-    brand = str(p.get("brand") or "").strip()
-    seller = str(p.get("seller") or "").strip().lower()
-    if not brand or brand.lower() == "kapruka" or brand.lower() == seller or brand.lower() in seller.split(" | "):
-        return None
-    return brand
 
 
 def memory_view(state: AgentState) -> dict:
@@ -109,7 +101,8 @@ class Synthesiser:
             data["products"] = [{
                 "id": h.id, "name": h.payload.get("name"), "price": _price(h.payload),
                 "availability": h.payload.get("availability"), "url": h.payload.get("url"),
-                "family": h.payload.get("family"), "brand": real_brand(h.payload),
+                "family": h.payload.get("family"),
+                **dict(zip(("brand", "brand_from"), find_brand(h.payload))),
                 "ingredients_verified": h.ingredients_verified,
                 "allergens": h.payload.get("allergens"), "may_contain": h.payload.get("may_contain_allergens"),
                 "delivery": per[h.id].reason if h.id in per else None,
@@ -147,7 +140,7 @@ class Synthesiser:
     def enforce_rules(self, draft: Draft, state: AgentState) -> Draft:
         hits = _hits(state)
         if not hits and _PRICE.search(draft.answer):
-            # no products were searched this turn, so any price in the text is not from the catalog (CLAUDE.md §1)
+            # no products were searched this turn, so any price in the text is not from the catalog
             logger.warning("draft named a price with no products this turn: replaced")
             return Draft(answer=NO_SEARCH_ANSWER, asked_question=True, from_fallback=True)
         limit = product_limit(state, self.settings)

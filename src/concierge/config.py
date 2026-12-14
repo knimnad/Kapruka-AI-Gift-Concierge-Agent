@@ -153,7 +153,7 @@ class ReflectionSettings(_Section):
 
 
 class EnrichmentSettings(_Section):
-    llm_fallback: bool = False   # off by default (CLAUDE.md 2a Step 5)
+    llm_fallback: bool = False   # off by default
     fallback_sample: int = 20    # at most this many products per run when it is on
 
 

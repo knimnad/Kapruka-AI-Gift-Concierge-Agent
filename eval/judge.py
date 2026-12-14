@@ -1,4 +1,4 @@
-"""Phase 5 judge (design 2026-12-10): the same checks for the agent and the naive baseline.
+"""Phase 5 judge: the same checks for the agent and the naive baseline.
 
 Code checks (free, deterministic) read the scenario labels, the seeded profile and the real catalog. One small LLM
 call grades what code cannot read: whether the reply uses the remembered facts, and whether its delivery statement

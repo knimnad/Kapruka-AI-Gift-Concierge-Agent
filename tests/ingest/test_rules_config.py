@@ -23,7 +23,7 @@ def test_food_and_beauty_flags():
     assert {f for f, d in fam.items() if d.food} == {
         "cakes_bakery", "chocolates_sweets", "food_restaurant", "grocery", "hampers_combos", "fruit_veg"}
     assert {f for f, d in fam.items() if d.beauty} == {"beauty_fragrance", "health_wellness"}
-    assert "allergens" in fam["fruit_veg"].attributes  # design §5.7: fruit baskets mention nuts
+    assert "allergens" in fam["fruit_veg"].attributes  # fruit baskets mention nuts
 
 
 def test_every_category_rule_points_to_a_known_family():

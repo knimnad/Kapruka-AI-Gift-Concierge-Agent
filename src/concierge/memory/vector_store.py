@@ -1,4 +1,4 @@
-"""Qdrant client factory and collection names (CLAUDE.md §7 2b, design §5.8).
+"""Qdrant client factory and collection names.
 
 Local embedded mode (`QDRANT_MODE=local`, a folder on disk) for development, or a Docker/Cloud URL with an
 API key. One client per process: embedded Qdrant locks its folder, so a second client would fail.

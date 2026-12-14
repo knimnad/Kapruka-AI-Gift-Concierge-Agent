@@ -1,4 +1,4 @@
-"""TurnConstraints → Qdrant filter, and the multimodal hybrid search (design §5.8, §8 user decision 2026-12-09).
+"""TurnConstraints → Qdrant filter, and the multimodal hybrid search.
 
 Built on a :memory: collection with fake embedders; the filters are the point of these tests, not the ranking.
 """
@@ -237,7 +237,7 @@ def test_build_filter_never_excludes_unknown():
 
 
 def test_household_allergy_blocks_food_in_any_family(client):
-    # final review C3: a Ferrero box sold as flowers, milk powder sold in the pharmacy
+    # a Ferrero box sold as flowers, milk powder sold in the pharmacy
     got = set(ids(client, TurnConstraints(household_exclude_allergens=["nuts"])))
     assert "roses_ferrero" not in got and "milk_powder" in got
     assert "milk_powder" not in set(ids(client, TurnConstraints(household_exclude_allergens=["dairy"])))
@@ -251,7 +251,7 @@ def test_diabetic_diet_does_not_remove_perfume(client):
 
 
 def test_allergen_synonyms_are_normalised(client):
-    # final review I5: the router may say "peanuts" or "milk"; the tags say nuts and dairy
+    # the router may say "peanuts" or "milk"; the tags say nuts and dairy
     assert "cake_nuts" not in ids(client, TurnConstraints(exclude_allergens=["peanuts"]))
     assert "cake_nuts" not in ids(client, TurnConstraints(household_exclude_allergens=["milk"]))
     assert "cake_nuts" not in ids(client, TurnConstraints(exclude_allergens_strict=["Tree Nuts"]))

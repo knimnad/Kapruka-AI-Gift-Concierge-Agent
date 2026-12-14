@@ -1,6 +1,6 @@
-"""Long-term memory (LT-RAG): Qdrant catalog and FAQ retrieval (CLAUDE.md 2b, design §5.8).
+"""Long-term memory (LT-RAG): Qdrant catalog and FAQ retrieval.
 
-`build_filter` is the one place search safety lives. Rules (design §5.8 and the user decision of 2026-12-09):
+`build_filter` is the one place search safety lives. Rules (the user decision of 2026-12-09):
 - a named allergen is excluded; for strict (severe or unstated-severity) allergies, `may_contain` is excluded too;
 - household allergies apply to shared food only (a nested `must_not` on the `contains_food` payload flag, which
   enrichment sets for food families and for food inside any other family: a Ferrero box sold as flowers);
@@ -215,7 +215,7 @@ def search_catalog(search_text: str, constraints: TurnConstraints, *, top_k: int
     if al.other or al.other_household:
         hits = _check_other_allergens(hits, al)
     if constraints.has_allergen_constraints():
-        # checked products first; RRF order kept inside each group (design §8)
+        # checked products first; RRF order kept inside each group
         hits = [h for h in hits if h.ingredients_verified] + [h for h in hits if not h.ingredients_verified]
     return hits[:limit]
 
@@ -244,7 +244,7 @@ def _check_other_allergens(hits: list[CatalogHit], al: AllergenSplit) -> list[Ca
 @tracing.observe(name="catalog_cosine")
 def top_text_cosine(search_text: str, constraints: TurnConstraints, *, client: QdrantClient | None = None,
                     emb: Embedders | None = None) -> float | None:
-    """Best raw dense `text` cosine among the products that pass the filter (catalog CRAG, design §5.4).
+    """Best raw dense `text` cosine among the products that pass the filter (catalog CRAG).
 
     The fused RRF score cannot measure a weak result (rank 1 always scores 1/(1+k)), so one cheap text-only
     query with the same filter and limit 1 gives the real similarity. None when nothing passes the filter.

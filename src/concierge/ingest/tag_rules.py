@@ -1,4 +1,4 @@
-"""Keyword tag rules (CLAUDE.md §7 2a Steps 3-4, design §5.7). Free, fast and re-runnable.
+"""Keyword tag rules. Free, fast and re-runnable.
 
 Every function reads its word lists from `config/tag_rules.yaml`, matches whole words case-insensitively, and
 takes `Sources`: `(source_name, text)` pairs in priority order (specs, name, bullets, description, qa, image).
@@ -130,7 +130,7 @@ def _strip(text: str, ignore_words: list[str] | None) -> str:
 
 def tag_allergens(sources: Sources, specs: dict[str, str], image_allergens: list[str], needs_allergens: bool,
                   rules: TagRules | None = None, ignore_words: list[str] | None = None) -> AllergenTags:
-    """Allergens and may-contain allergens from the text sources and the image read (design §5.7).
+    """Allergens and may-contain allergens from the text sources and the image read.
 
     `ignore_words` are removed from the text first (beauty products: "cream", "shea butter" are not dairy).
     An image allergen may be a phrase ("almond oil"): it counts for every allergen group whose words it contains.

@@ -1,4 +1,4 @@
-"""Heading-aware FAQ chunking (CLAUDE.md 2b, design §5.8)."""
+"""Heading-aware FAQ chunking."""
 from __future__ import annotations
 
 from concierge.ingest.faq_chunks import FaqChunk, chunk_faq

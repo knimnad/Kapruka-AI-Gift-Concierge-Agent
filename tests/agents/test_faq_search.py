@@ -1,4 +1,4 @@
-"""FAQ RAG helpers: weak check and query rewrite (design §5.6). No LLM calls."""
+"""FAQ RAG helpers: weak check and query rewrite. No LLM calls."""
 from __future__ import annotations
 
 from concierge.config import get_settings

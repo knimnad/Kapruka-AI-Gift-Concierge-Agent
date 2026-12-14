@@ -1,4 +1,4 @@
-"""Build the Qdrant collections (CLAUDE.md 2b, design §5.8).
+"""Build the Qdrant collections.
 
 - `kapruka_catalog`: one point per enriched product, named vectors `text` (dense, text model), `image` (CLIP,
   only when the image file exists) and `sparse` (BM25 with Qdrant's IDF modifier). Payload = the enriched product.
@@ -41,7 +41,7 @@ from concierge.memory.vector_store import CAG, CATALOG, FAQ, MANIFEST_PATH, clos
 ENRICHED_PATH = PROJECT_ROOT / "data" / "catalog_enriched.json"
 FAQ_PATH = PROJECT_ROOT / "data" / "faq_pages.json"
 
-# CLAUDE.md 2b payload indexes; everything not listed as float/bool is a keyword index
+# payload indexes; everything not listed as float/bool is a keyword index
 KEYWORD_FIELDS = ["id", "family", "product_type", "category", "subcategory", "sub_subcategory", "category_prefixes",
                   "listing_memberships", "vendor", "occasions", "price_band", "availability", "allergens",
                   "may_contain_allergens", "dietary", "ingredient_flags", "toxic_to_pets", "colours", "flower_types",

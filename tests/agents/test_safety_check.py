@@ -1,4 +1,4 @@
-"""Code safety check inside Reflect (CLAUDE.md Phase 4, design 2026-12-09-phase4 §4.3). No LLM."""
+"""Code safety check inside Reflect. No LLM."""
 from __future__ import annotations
 
 from datetime import date, datetime
@@ -226,7 +226,7 @@ def test_price_check_runs_without_products():
     assert [v.type for v in vs] == ["grounding"]
 
 
-# ---------- final review fixes ----------
+# ---------- regression tests ----------
 
 NUTS = TurnConstraints(exclude_allergens=["nuts"])
 

@@ -1,6 +1,6 @@
 """Strict loaders for the rules config files (taxonomy, tag rules, profile mapping).
 
-All word lists and mappings live in `config/*.yaml`, never in code (CLAUDE.md §8). A typo or unknown key in a
+All word lists and mappings live in `config/*.yaml`, never in code. A typo or unknown key in a
 YAML file fails loudly here instead of silently dropping a rule.
 """
 from __future__ import annotations
@@ -114,6 +114,8 @@ class TagRules(_Strict):
     care_content_words: list[str] = []
     beauty_ignore_words: list[str] = []
     boilerplate_phrases: list[str] = []
+    known_brands: list[str] = []
+    not_brands: list[str] = []
 
     @model_validator(mode="after")
     def _check_patterns(self) -> "TagRules":

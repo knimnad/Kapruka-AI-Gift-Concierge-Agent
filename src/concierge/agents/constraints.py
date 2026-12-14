@@ -1,4 +1,4 @@
-"""Turn constraints: the router's constraints merged with the recalled profile (CLAUDE.md §6 step 3, design §5.3).
+"""Turn constraints: the router's constraints merged with the recalled profile.
 
 Safety fields come from every recipient named this turn (a union, strictest severity wins, youngest age group).
 Fit fields (budget, gender, colours, families, language) come from the main recipient only, and only when
@@ -37,7 +37,7 @@ def resolve_recipients(route: RouteDecision, recall: RecallResult, profile: User
     """Router's recipient (through keys, relations, names, aliases) first, then Recall's matches. Unknown names dropped.
 
     When the router names someone who is not in the profile ("my brother"), Recall's fallback to the previous
-    turn's recipient does not apply: only recipients named in this message itself are kept (final review I4).
+    turn's recipient does not apply: only recipients named in this message itself are kept.
     """
     if profile is None:
         return []
@@ -120,7 +120,7 @@ def _apply_fit(c: TurnConstraints, rec: Recipient, occasion: str | None) -> None
 
 def _strict_message_allergies(c: TurnConstraints, stated: list[str], recipients: list[Recipient]) -> None:
     """An allergy stated in the message has no severity, so it counts as strict (may-contain excluded too), unless
-    the profile records that allergen as mild for these recipients (CLAUDE.md 2d table; final review I1)."""
+    the profile records that allergen as mild for these recipients."""
     rules = get_tag_rules()
     mild = {normalise(f.value, rules) for r in recipients for f in r.safety.allergies if f.severity == "mild"}
     for a in stated:

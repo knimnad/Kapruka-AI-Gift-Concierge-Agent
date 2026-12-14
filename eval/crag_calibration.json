@@ -1,5 +1,5 @@
 {
-  "note": "Labelled queries for the CRAG weak thresholds (Phase 3 design §5.4). answerable = the crawled catalog / FAQ pages can answer it. Measured in notebooks/04_orchestration_and_reflection.ipynb.",
+  "note": "Labelled queries for the CRAG weak thresholds. answerable = the crawled catalog / FAQ pages can answer it. Measured in notebooks/04_orchestration_and_reflection.ipynb.",
   "catalog": [
     {"q": "chocolate birthday cake", "label": "answerable"},
     {"q": "red roses bouquet", "label": "answerable"},

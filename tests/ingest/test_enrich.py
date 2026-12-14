@@ -1,4 +1,4 @@
-"""Catalog enrichment (CLAUDE.md §7 2a, design §5.7)."""
+"""Catalog enrichment."""
 from __future__ import annotations
 
 import json
@@ -212,7 +212,7 @@ def test_allergen_coverage_counts_only_products_that_need_tags():
 
 
 def test_infant_formula_needs_allergen_tags():
-    # final review C2: formula sat in "Baby > Food And Nutrition" with allergens [] and verified
+    # formula sat in "Baby > Food And Nutrition" with allergens [] and verified
     e = enrich_product(prod(["Baby", "Food And Nutrition"], name="COW GATE INFANT FORMULA 200G BIRTH TO 6 MONTHS",
                             image_read={"possible_allergens": ["Milk"], "visible_items": ["Infant Formula text"]}))
     assert "dairy" in e["allergens"] and e["ingredients_verified"] is False

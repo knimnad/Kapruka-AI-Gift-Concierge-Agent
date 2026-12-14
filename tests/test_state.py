@@ -1,4 +1,4 @@
-"""Phase 3 state models (design §5.1-5.2)."""
+"""Phase 3 state models."""
 from __future__ import annotations
 
 from datetime import date

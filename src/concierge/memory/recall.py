@@ -1,4 +1,4 @@
-"""Hybrid Recall (CLAUDE.md §6): runs first in every turn and fills the memory part of the agent state.
+"""Hybrid Recall: runs first in every turn and fills the memory part of the agent state.
 
 1. Short-term turns (60% of the token budget).
 2. Exact lookup of the recipient(s) by relation / name / aliases, never by similarity. Their whole safety group,

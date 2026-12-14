@@ -2,7 +2,7 @@
 
 Facts found on Kapruka's crawled help pages are used with the page URL as `source`. Everything
 else is a clearly marked assumption (`"source": "assumption"`, and each assumed field is listed in
-`assumed`), as CLAUDE.md requires. The README and report list the assumptions.
+`assumed`). The README and report list the assumptions.
 """
 from __future__ import annotations
 

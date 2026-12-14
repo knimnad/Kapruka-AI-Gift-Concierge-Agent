@@ -1,4 +1,4 @@
-# Profile field → what it drives (CLAUDE.md §7 2d table). Recall, constraint building, Distill and the Reflect
+# Profile field → what it drives. Recall, constraint building, Distill and the Reflect
 # safety check read this file, so the mapping is data, not code.
 #
 # roles: filter (Qdrant hard filter) | safety (Reflect code check) | rank (soft preference) | wording (answer text)
@@ -6,7 +6,7 @@
 # attribute: the product attribute it matches in catalog_enriched.json (dotted for nested keys).
 # single: true for single-value facts (an update overwrites); false for lists (a new value is added).
 # stale_key: key into settings.yaml profile.stale_after_days.
-# The final roles after the profile ↔ catalog alignment (Phase 2, Task 16) are recorded here too.
+# The final roles after the profile ↔ catalog alignment (Phase 2) are recorded here too.
 # Coverage on the catalog of 1,955 products (the 1,958-product catalog with liquor keeps every role; the test checks it): gender 100%, age_group 100%, colours 98%, allergens 68%,
 # fragrant 77%, family/price 100%; sizes 20% and language 9% are downgraded. Safety fields keep filter even
 # when low (dietary 18%, ingredient_flags 12%, age_range 10%): a missing value there never means "safe".
@@ -40,7 +40,7 @@ fields:
   avoid_families:    {group: fit, roles: [filter], attribute: family}
   budget_lkr:        {group: fit, roles: [filter], attribute: price_lkr, single: true, stale_key: budget_lkr}
   # Alignment 2026-12-09: language covered 9% of books_stationery (< 30%) -> critic-only; after labelled
-  # "Language: …" bullet lines were read into specs (Phase 1 Task 11 step 2) it covers 39% -> filter again.
+  # "Language: …" bullet lines were read into specs, it covers 39% -> filter again.
   language:          {group: fit, roles: [filter], attribute: language, single: true}
   already_owns:      {group: fit, roles: [rank], attribute: product_type}
   household_size:    {group: fit, roles: [rank], attribute: serves, single: true}
@@ -78,7 +78,7 @@ sender_fields:
   card_tone:          {group: sender, roles: [wording], single: true}
   reply_language:     {group: sender, roles: [wording], single: true}
 
-# Taste-fact topics: every product family plus a few non-product topics (CLAUDE.md §6 Distill).
+# Taste-fact topics: every product family plus a few non-product topics.
 extra_topics: [hobby, colour, style, brand, general]
 
 # Recall topic expansion, applied once (not transitively).
@@ -101,11 +101,11 @@ opposite_pairs:
   - [likes, dislikes]
   - [favourite_colours, disliked_colours]
 
-# Shared food families (CLAUDE.md 2d table). Search does not read this list: enrichment writes `contains_food`
+# Shared food families. Search does not read this list: enrichment writes `contains_food`
 # (these families, plus food inside any other family, e.g. a Ferrero box sold as flowers) and the filter uses it.
 shared_food_families: [cakes_bakery, chocolates_sweets, food_restaurant, grocery, hampers_combos, fruit_veg]
 
-# Distill may remove a safety fact only when the user's message says it changed (final review I4): one of these
+# Distill may remove a safety fact only when the user's message says it changed: one of these
 # phrases must appear in the message, otherwise a "remove" from the extraction LLM is rejected.
 safety_remove_cues: [no longer, not anymore, any more, anymore, not allergic, isn't allergic, is not allergic,
                      aren't allergic, are not allergic, outgrew, outgrown, grew out of, stopped, can eat, can now eat,

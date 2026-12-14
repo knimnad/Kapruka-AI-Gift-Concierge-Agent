@@ -1,10 +1,10 @@
-# Our own product taxonomy (CLAUDE.md §7 2a Step 1–2). Kapruka's names stay in the payload; this maps them
+# Our own product taxonomy. Kapruka's names stay in the payload; this maps them
 # into clean families, product types, occasions and vendors. Grown from the real catalog (Phase 1 crawl).
 #
-# families: every family from the guide. `food` / `beauty` decide allergen tagging (design §5.7),
+# families: every family from the guide. `food` / `beauty` decide allergen tagging,
 # `product_types` lists the types a family may take (empty = any); stops "Chocolate Cake" becoming chocolates.
 # `perishable` drives is_perishable / needs_fast_delivery, `keywords` are used for family detection from
-# product names AND for Recall's topic step (one source, design §5.2).
+# product names AND for Recall's topic step (one source).
 
 families:
   cakes_bakery:
@@ -231,7 +231,7 @@ category_rules:
   - {prefix: "Religious Products", family: religious}
 
 # Container top levels: occasion / collection pages, not product types. The container is removed from the
-# path, its hints are applied, and the rest of the path is mapped by category_rules (design §5.2).
+# path, its hints are applied, and the rest of the path is mapped by category_rules.
 containers:
   "Gift Products": {collection: gifts}
   "Teddy Products": {collection: teddy}
@@ -399,7 +399,7 @@ product_types:
   lamp: [lamp, night light, projector]
   wallet: [wallet, purse]
 
-# LKR lower bounds (design §5.7): budget < 3,000; mid 3,000–9,999; premium 10,000–24,999; luxury >= 25,000.
+# LKR lower bounds: budget < 3,000; mid 3,000–9,999; premium 10,000–24,999; luxury >= 25,000.
 price_bands: {budget: 0, mid: 3000, premium: 10000, luxury: 25000}
 
 # tag_confidence = mean over tagged attributes of the confidence of their source.

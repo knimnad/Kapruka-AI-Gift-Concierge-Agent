@@ -1,4 +1,4 @@
-"""Results passed between the orchestrator, the specialists and the synthesiser (Phase 3 design §5.1)."""
+"""Results passed between the orchestrator, the specialists and the synthesiser."""
 from __future__ import annotations
 
 from datetime import date, datetime
@@ -14,7 +14,7 @@ from concierge.state import RouteDecision, TurnConstraints
 
 
 class StepEvent(BaseModel):
-    """One small UI event per orchestrator step (CLAUDE.md §6)."""
+    """One small UI event per orchestrator step."""
 
     step: str
     status: Literal["ok", "skipped", "error"]
@@ -84,11 +84,11 @@ class Draft(BaseModel):
     answer: str
     product_ids: list[str] = []
     asked_question: bool = False
-    from_fallback: bool = False   # set by code when the synthesiser LLM failed; never cached (final review I5)
+    from_fallback: bool = False   # set by code when the synthesiser LLM failed; never cached
 
 
 class Violation(BaseModel):
-    """One problem Reflect found in a draft (Phase 4 design §4.3-4.4). `blocking=False` is a warning only."""
+    """One problem Reflect found in a draft. `blocking=False` is a warning only."""
 
     product_id: str | None = None
     type: str
@@ -104,7 +104,7 @@ class CriticViolation(BaseModel):
 
 
 class CriticVerdict(BaseModel):
-    """The LLM critic's JSON (CLAUDE.md Phase 4): {"pass", "violations", "preference_score", "suggestions"}."""
+    """The LLM critic's JSON: {"pass", "violations", "preference_score", "suggestions"}."""
 
     model_config = ConfigDict(populate_by_name=True)
 
@@ -116,7 +116,7 @@ class CriticVerdict(BaseModel):
 
 
 class ReflectOutcome(BaseModel):
-    """What the Reflect/Revise loop returns to the orchestrator (Phase 4 design §4.6)."""
+    """What the Reflect/Revise loop returns to the orchestrator."""
 
     draft: Draft
     passed: bool

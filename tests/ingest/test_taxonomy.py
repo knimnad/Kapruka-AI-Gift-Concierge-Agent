@@ -1,4 +1,4 @@
-"""Taxonomy mapping (CLAUDE.md 2a Step 1): Kapruka category + listings → family, type, occasions, vendor…"""
+"""Taxonomy mapping: Kapruka category + listings → family, type, occasions, vendor…"""
 from __future__ import annotations
 
 import json

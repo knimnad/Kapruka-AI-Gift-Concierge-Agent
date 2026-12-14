@@ -1,4 +1,4 @@
-"""Short-term memory (CLAUDE.md §7 2c): the last N turns of one chat session, persisted per session.
+"""Short-term memory: the last N turns of one chat session, persisted per session.
 
 It also keeps the products shown and the recipients named in each turn, so follow-ups like "make it cheaper"
 or "the second one", and Recall's fallback recipient, work.

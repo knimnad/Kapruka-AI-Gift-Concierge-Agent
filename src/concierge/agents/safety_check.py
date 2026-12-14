@@ -1,4 +1,4 @@
-"""Code safety check inside Reflect (CLAUDE.md Phase 4, design 2026-12-09-phase4 §4.3). No LLM.
+"""Code safety check inside Reflect. No LLM.
 
 Compares every product the draft recommends with this turn's constraints and the recipients' profiles. It is the
 safety floor of Reflect: whatever the LLM critic says, a product failing a blocking rule here never reaches the user.
@@ -204,7 +204,7 @@ def enabled() -> bool:
 
 @tracing.observe(name="safety_check")
 def check_draft(state: AgentState, draft: Draft) -> list[Violation]:
-    """Every rule of design §4.3 for every recommended product. [] when switched off in settings.yaml."""
+    """Every safety rule for every recommended product. [] when switched off in settings.yaml."""
     if not enabled():
         return []
     hits = _hits(state)
@@ -257,7 +257,7 @@ def _known_amounts(state: AgentState) -> set[float]:
 
 
 def _price_violations(state: AgentState, answer: str) -> list[Violation]:
-    """CLAUDE.md §1.4: never invent a price. An LKR / Rs amount in the answer must be one of the known amounts."""
+    """Never invent a price. An LKR / Rs amount in the answer must be one of the known amounts."""
     known = _known_amounts(state)
     out = []
     for m in _PRICE_IN_TEXT.finditer(answer):

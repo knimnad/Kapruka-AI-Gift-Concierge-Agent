@@ -1,4 +1,4 @@
-"""Router (CLAUDE.md Phase 3, design §5.2): one LLM call → a validated RouteDecision, then code post-processing.
+"""Router: one LLM call → a validated RouteDecision, then code post-processing.
 
 The router only decides where to go and extracts this turn's params. It never saves facts (Distill does).
 """
@@ -95,7 +95,7 @@ def clean_search_text(text: str) -> tuple[str, list[str]]:
 
 
 def memory_brief(recall: RecallResult, profile: UserProfile | None, turns: list[Turn]) -> str:
-    """Recalled memory in short form for the router (design §5.2)."""
+    """Recalled memory in short form for the router."""
     data: dict = {"recent_turns": [
         {"user": t.user, "assistant": t.assistant[:300], "recipients": t.recipients,
          "shown_products": [{"id": p.id, "name": p.name, "family": p.family, "price_lkr": p.price_lkr}
@@ -164,6 +164,9 @@ def asks_for_other_products(message: str) -> bool:
     return bool(_OTHER_PRODUCTS.search(message))
 
 
+_BRAND_WORDS = re.compile(r"\bbrand(s|ed)?\b", re.I)
+
+
 class Router:
     def __init__(self, chat_json_fn: Callable[..., RouteDecision] = chat_json, settings: Settings | None = None) -> None:
         self.chat_json_fn = chat_json_fn
@@ -179,6 +182,8 @@ class Router:
                 p.constraints.exclude_allergens.append(a)
         if "catalog_search" in d.intents and asks_for_other_products(message):
             p.exclude_shown = True  # code backup: the router sometimes leaves this flag out
+        if "catalog_search" in d.intents and _BRAND_WORDS.search(message):
+            p.prefer_brands = True
         if p.delivery_date is not None and p.delivery_date < today:
             logger.info("router date {} is in the past: dropped", p.delivery_date)
             p.delivery_date = None

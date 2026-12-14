@@ -1,4 +1,4 @@
-"""Catalog agent: search + "same as last year" (design §5.4). Fakes only."""
+"""Catalog agent: search + "same as last year". Fakes only."""
 from __future__ import annotations
 
 import ast
@@ -149,3 +149,18 @@ def test_search_size_follows_how_many_products_were_asked_for():
     s.route.params.count = 10
     CatalogAgent(tool, get_product=fake_get_product).run(s)
     assert seen and seen[0] >= 6  # capped at synthesiser.max_products_asked, never fewer than asked up to the cap
+
+
+def test_branded_products_come_first_when_the_user_asks_for_a_brand():
+    def search(text, c, top_k=None):
+        names = ["Bluetooth speaker", "JBL Go speaker", "Power bank", "Philips trimmer"]
+        return [CatalogHit(id=f"r{i}", score=0.5, ingredients_verified=True,
+                           payload={"name": n, "brand": "Kapruka", "seller": "Kapruka"}) for i, n in enumerate(names)]
+
+    tool = CatalogSearchTool(search_fn=search, cosine_fn=lambda t, c: 0.9, all_prefixes=set(), families_of=lambda p: [])
+    s = state("safe1", repeat=False)
+    s.route.params.prefer_brands = True
+    got = [h.id for h in CatalogAgent(tool, get_product=fake_get_product).run(s).hits]
+    assert got == ["r1", "r3", "r0", "r2"]  # branded first, search order kept inside each group
+    s.route.params.prefer_brands = False
+    assert [h.id for h in CatalogAgent(tool, get_product=fake_get_product).run(s).hits] == ["r0", "r1", "r2", "r3"]

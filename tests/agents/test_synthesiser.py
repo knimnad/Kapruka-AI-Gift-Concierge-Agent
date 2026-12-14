@@ -1,4 +1,4 @@
-"""Synthesiser + Direct agent (design §5.7-5.8). Fake chat_json only."""
+"""Synthesiser + Direct agent. Fake chat_json only."""
 from __future__ import annotations
 
 import json
@@ -106,8 +106,8 @@ def test_direct_agent_lists_past_gifts():
 
 
 def test_no_prices_when_no_products_were_searched():
-    """Live check after the final review: with no catalog results this turn, the LLM listed earlier products with a
-    made-up price. Code replaces such an answer (CLAUDE.md §1: never invent a price)."""
+    """Live check: with no catalog results this turn, the LLM listed earlier products with a
+    made-up price. Code replaces such an answer (never invent a price)."""
     st = AgentState(user_id="u", session_id="s", message="now a gift for my brother", now=NOW,
                     route=RouteDecision.model_validate({"intents": ["preference_update"], "confidence": 0.9}))
     s = Synthesiser(chat_json_fn=Fake(None))
@@ -242,3 +242,12 @@ def test_writer_prompt_is_honest_about_missing_brands_and_uses_max_products():
     from concierge.llm.prompts import SYNTHESISER_SYSTEM
     assert SYNTHESISER_SYSTEM.version >= 6
     assert "max_products" in SYNTHESISER_SYSTEM.text and "brand" in SYNTHESISER_SYSTEM.text
+
+
+def test_the_writer_sees_a_brand_found_in_the_name_and_where_it_came_from():
+    named = hit("a", name="HiFuture Altus Wireless Bluetooth Speaker")
+    named.payload.update(brand="Browns", seller="Browns")
+    fake = Fake(Draft(answer="x", product_ids=["a"]))
+    Synthesiser(chat_json_fn=fake).run(state([named]))
+    prod = json.loads(fake.messages[1]["content"])["products"][0]
+    assert prod["brand"] == "HiFuture" and prod["brand_from"] == "product name"

@@ -1,4 +1,4 @@
-"""Direct agent (design §5.7): no LLM call. Gives the Synthesiser the recalled memory for greetings, memory questions
+"""Direct agent: no LLM call. Gives the Synthesiser the recalled memory for greetings, memory questions
 ("what did I send my mother last time?") and preference updates."""
 from __future__ import annotations
 

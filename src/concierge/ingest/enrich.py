@@ -1,4 +1,4 @@
-"""Catalog enrichment: `data/catalog.json` → `data/catalog_enriched.json` (CLAUDE.md §7 2a, design §5.7).
+"""Catalog enrichment: `data/catalog.json` → `data/catalog_enriched.json`.
 
 Pure functions, no network (unless the optional LLM fallback is switched on), re-runs in seconds.
 Source order for every attribute: specs → breadcrumb → listings → name → bullets → description → Q&A → image.

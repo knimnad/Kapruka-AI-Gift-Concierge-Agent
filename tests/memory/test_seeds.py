@@ -1,4 +1,4 @@
-"""Demo users (CLAUDE.md 2d): five invented Sri Lankan senders that cover every case the guide names."""
+"""Demo users: five invented Sri Lankan senders that cover every case the guide names."""
 from __future__ import annotations
 
 import json
@@ -79,7 +79,7 @@ def test_seed_has_no_phone_or_street_address():
 
 
 def test_wife_past_cake_is_nut_free_in_the_catalog():
-    """The brief: "the nut-free chocolate one" (Phase 3 design §5.4 seed fix)."""
+    """The brief: "the nut-free chocolate one"."""
     import json
     from concierge.config import PROJECT_ROOT
     cat = {p["id"]: p for p in json.loads((PROJECT_ROOT / "data/catalog_enriched.json").read_text("utf-8"))}

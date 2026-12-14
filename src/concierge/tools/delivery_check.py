@@ -1,4 +1,4 @@
-"""Deterministic delivery check over data/delivery_rules.json (CLAUDE.md Phase 3 Logistics, design §5.5). No LLM."""
+"""Deterministic delivery check over data/delivery_rules.json. No LLM."""
 from __future__ import annotations
 
 import json
@@ -63,7 +63,7 @@ def _local(now: datetime) -> datetime:
 
 
 def earliest_date(rule: dict, now: datetime) -> tuple[date, bool]:
-    """(earliest delivery date, same day?) by the design §5.5 rule."""
+    """(earliest delivery date, same day?) by the delivery rules."""
     local = _local(now)
     today = local.date()
     before_cutoff = local.hour < int(rule.get("order_cutoff_hour", 14))

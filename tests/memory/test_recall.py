@@ -1,4 +1,4 @@
-"""Hybrid Recall (CLAUDE.md §6): exact recipient lookup, topic-first taste facts, similarity fill, budgets."""
+"""Hybrid Recall: exact recipient lookup, topic-first taste facts, similarity fill, budgets."""
 from __future__ import annotations
 
 from datetime import date, datetime

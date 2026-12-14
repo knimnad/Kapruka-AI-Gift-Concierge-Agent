@@ -1,4 +1,4 @@
-"""FAQ RAG helpers (CLAUDE.md §6 FAQ path, design §5.6): search, weak check and one query rewrite."""
+"""FAQ RAG helpers: search, weak check and one query rewrite."""
 from __future__ import annotations
 
 import json

@@ -1,4 +1,4 @@
-"""Tavily web search for the FAQ path only (CLAUDE.md §6 FAQ CRAG). Never used for products.
+"""Tavily web search for the FAQ path only. Never used for products.
 
 Only kapruka.com results are kept (any other host is dropped). Calls are limited by `tavily.max_calls_per_day`,
 counted in a small JSON file per Asia/Colombo day. A missing key, the limit, or a Tavily error all give `[]`

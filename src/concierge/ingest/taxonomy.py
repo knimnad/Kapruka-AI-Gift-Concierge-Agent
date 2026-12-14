@@ -1,4 +1,4 @@
-"""Map Kapruka's own categories and listing names into our taxonomy (CLAUDE.md §7 2a Step 1).
+"""Map Kapruka's own categories and listing names into our taxonomy.
 
 Kapruka's menus mix product types, vendors and occasions ("Cakes > Colombo Hilton" is a vendor, "Flowers >
 Birthday Flowers" an occasion, "Anniversary Products > Jewellery" an occasion container). This module turns them

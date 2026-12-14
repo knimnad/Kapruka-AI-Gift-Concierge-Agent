@@ -1,4 +1,4 @@
-"""Catalog search tool + catalog CRAG (design §5.4). Fakes only: no Qdrant model loading, no network."""
+"""Catalog search tool + catalog CRAG. Fakes only: no Qdrant model loading, no network."""
 from __future__ import annotations
 
 from qdrant_client import QdrantClient

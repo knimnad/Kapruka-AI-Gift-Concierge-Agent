@@ -1,4 +1,4 @@
-"""Phase 5 retrieval ablation (CLAUDE.md §7 Phase 5): text vs text + image vs text + image + BM25
+"""Phase 5 retrieval ablation: text vs text + image vs text + image + BM25
 (+ text + BM25, to see what the image branch adds on top of the other two).
 
 25 labelled queries (eval/retrieval_set.json, ≥ 8 visual). The label is a rule over the enriched product fields; the

@@ -1,4 +1,4 @@
-"""Semantic memory: recipient profiles (CLAUDE.md §7 2d) and their store.
+"""Semantic memory: recipient profiles and their store.
 
 `data/recipient_profiles.json` is the source of truth and holds text only. Recall reads it; Distill is the only
 writer, through `ProfileStore.update`, which re-reads the file under a process-wide lock so two background

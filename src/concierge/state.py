@@ -10,7 +10,7 @@ Intent = Literal["catalog_search", "faq", "logistics_check", "preference_update"
 
 
 class TurnConstraints(BaseModel):
-    """Search filters and safety rules for one turn (CLAUDE.md Phase 3 `params.constraints`, design §5.8).
+    """Search filters and safety rules for one turn.
 
     The router fills its own fields; the constraint builder (Phase 3) adds the profile's safety facts, including
     the two extra allergen lists below. `build_filter` in `memory/long_term.py` is the one place they become a
@@ -54,12 +54,12 @@ class TurnConstraints(BaseModel):
 
 # RouteParams keys that are not TurnConstraints fields (`occasion` is both, so it stays where it was given).
 _PARAM_KEYS = ("recipient", "district", "delivery_date", "search_text", "time_sensitive", "repeat_past_gift",
-               "perishable", "refers_to", "chit_chat", "count", "exclude_shown")
-_FLAG_PARAMS = ("repeat_past_gift", "time_sensitive", "perishable", "chit_chat", "exclude_shown")
+               "perishable", "refers_to", "chit_chat", "count", "exclude_shown", "prefer_brands")
+_FLAG_PARAMS = ("repeat_past_gift", "time_sensitive", "perishable", "chit_chat", "exclude_shown", "prefer_brands")
 
 
 class RouteParams(BaseModel):
-    """What the router extracts for this turn only (CLAUDE.md Phase 3). Never saved directly."""
+    """What the router extracts for this turn only. Never saved directly."""
 
     recipient: str | None = None
     district: str | None = None
@@ -80,6 +80,8 @@ class RouteParams(BaseModel):
     count: int | None = Field(default=None, ge=1)
     # "other ones" / "you showed this before": leave out the products already shown in this chat (2026-12-14)
     exclude_shown: bool = False
+    # "a good brand", "famous brands": products with a known brand are shown first
+    prefer_brands: bool = False
 
     @model_validator(mode="before")
     @classmethod

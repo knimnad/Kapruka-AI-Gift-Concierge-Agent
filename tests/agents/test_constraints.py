@@ -143,3 +143,26 @@ def test_unknown_router_recipient_ignores_previous_turn_recipient():
     # a recipient named in the message itself still counts
     both = build_constraints(route("brother"), RecallResult(recipients=["wife"]), p, message="for my brother and my wife")
     assert both.exclude_allergens == ["nuts"]
+
+
+def _shown_turns():
+    from datetime import datetime
+
+    from concierge.memory.short_term import ShownProduct, Turn
+    at = datetime(2026, 12, 14, 10)
+    return [Turn(user="gadgets", assistant="a", at=at, shown_products=[ShownProduct(id="p1", name="Headphone"),
+                                                                       ShownProduct(id="p2", name="Speaker")]),
+            Turn(user="more", assistant="b", at=at, shown_products=[ShownProduct(id="p3", name="Mouse"),
+                                                                    ShownProduct(id="p1", name="Headphone")])]
+
+
+def test_exclude_shown_leaves_out_every_product_shown_in_this_chat():
+    r = RouteDecision.model_validate({"intents": ["catalog_search"], "confidence": 0.9,
+                                      "params": {"exclude_shown": True}})
+    c = build_constraints(r, RecallResult(recalled_st=_shown_turns()), None)
+    assert c.exclude_ids == ["p1", "p2", "p3"]
+
+
+def test_shown_products_stay_searchable_without_exclude_shown():
+    r = RouteDecision.model_validate({"intents": ["catalog_search"], "confidence": 0.9})
+    assert build_constraints(r, RecallResult(recalled_st=_shown_turns()), None).exclude_ids == []

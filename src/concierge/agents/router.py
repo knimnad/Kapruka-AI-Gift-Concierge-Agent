@@ -154,6 +154,16 @@ def occasion_date(profile: UserProfile | None, recipient: str | None, occasion: 
     return None
 
 
+# "other ones", "something else", "you showed this before": the user wants products not shown yet (2026-12-14)
+_OTHER_PRODUCTS = re.compile(
+    r"\b(others?|another|different|else|new ones?|not these|not those|more options|show me more)\b"
+    r"|\bshow(ed|n)? (this|these|that|those|them|it) (before|already)\b|\balready (shown|showed|seen)\b", re.I)
+
+
+def asks_for_other_products(message: str) -> bool:
+    return bool(_OTHER_PRODUCTS.search(message))
+
+
 class Router:
     def __init__(self, chat_json_fn: Callable[..., RouteDecision] = chat_json, settings: Settings | None = None) -> None:
         self.chat_json_fn = chat_json_fn
@@ -167,6 +177,8 @@ class Router:
         for a in allergens:
             if a not in p.constraints.exclude_allergens:
                 p.constraints.exclude_allergens.append(a)
+        if "catalog_search" in d.intents and asks_for_other_products(message):
+            p.exclude_shown = True  # code backup: the router sometimes leaves this flag out
         if p.delivery_date is not None and p.delivery_date < today:
             logger.info("router date {} is in the past: dropped", p.delivery_date)
             p.delivery_date = None

@@ -14,7 +14,7 @@ from loguru import logger
 
 from concierge import tracing
 from concierge.agents.safety_check import check_draft, recommended_ids
-from concierge.agents.synthesiser import Synthesiser, memory_view
+from concierge.agents.synthesiser import Synthesiser, memory_view, product_limit
 from concierge.agents.types import (AgentState, CatalogResult, CriticVerdict, Draft, ReflectOutcome,
                                     Violation)
 from concierge.config import Settings, get_settings
@@ -281,7 +281,7 @@ class Reflector:
     def run(self, state: AgentState, draft: Draft, emit: Emit | None = None,
             research: Research | None = None) -> ReflectOutcome:
         cfg = self._s.reflection
-        max_products = self._s.synthesiser.max_products
+        max_products = product_limit(state, self._s)
         emit = emit or (lambda *a: None)
         removed: set[str] = set()
         every: list[Violation] = []

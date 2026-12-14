@@ -200,3 +200,45 @@ def test_synthesiser_prompt_keeps_earlier_products_as_context_only():
 def test_synthesiser_prompt_keeps_saved_gifts_out_of_chit_chat():
     from concierge.llm.prompts import SYNTHESISER_SYSTEM
     assert "direct_note" in SYNTHESISER_SYSTEM.text and SYNTHESISER_SYSTEM.version >= 5
+
+
+def test_more_products_when_the_user_asks_for_them():
+    st = state([hit(x) for x in "abcdefgh"])
+    st.route.params.count = 5
+    d = Synthesiser(chat_json_fn=Fake(None)).enforce_rules(Draft(answer="x", product_ids=list("abcdefgh")), st)
+    assert d.product_ids == list("abcde")
+
+
+def test_asking_for_more_than_the_cap_shows_the_cap_and_says_so():
+    st = state([hit(x) for x in "abcdefgh"])
+    st.route.params.count = 10
+    d = Synthesiser(chat_json_fn=Fake(None)).enforce_rules(Draft(answer="Here you go.", product_ids=list("abcdefgh")), st)
+    assert d.product_ids == list("abcdef")
+    assert "up to 6 products" in d.answer
+
+
+def test_the_writer_is_told_how_many_products_to_show():
+    st = state([hit("a")])
+    st.route.params.count = 5
+    fake = Fake(Draft(answer="x", product_ids=["a"]))
+    Synthesiser(chat_json_fn=fake).run(st)
+    assert json.loads(fake.messages[1]["content"])["max_products"] == 5
+
+
+def test_the_writer_sees_a_brand_only_when_it_is_a_real_brand():
+    shop = hit("a")
+    shop.payload.update(brand="Kapruka", seller="Kapruka")
+    seller = hit("b")
+    seller.payload.update(brand="Browns", seller="Browns")
+    real = hit("c")
+    real.payload.update(brand="JBL", seller="Browns")
+    fake = Fake(Draft(answer="x", product_ids=["a"]))
+    Synthesiser(chat_json_fn=fake).run(state([shop, seller, real]))
+    brands = {p["id"]: p["brand"] for p in json.loads(fake.messages[1]["content"])["products"]}
+    assert brands == {"a": None, "b": None, "c": "JBL"}
+
+
+def test_writer_prompt_is_honest_about_missing_brands_and_uses_max_products():
+    from concierge.llm.prompts import SYNTHESISER_SYSTEM
+    assert SYNTHESISER_SYSTEM.version >= 6
+    assert "max_products" in SYNTHESISER_SYSTEM.text and "brand" in SYNTHESISER_SYSTEM.text

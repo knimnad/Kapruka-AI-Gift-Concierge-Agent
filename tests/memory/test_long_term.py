@@ -282,3 +282,15 @@ def test_build_filter_kapruka_categories_any_of():
 def test_build_filter_language_excludes_only_other_languages():
     f = build_filter(TurnConstraints(language="sinhala"))
     assert any(c.key == "language" and sorted(c.match.any) == ["english", "tamil"] for c in _conds(f, "must_not"))
+
+
+def test_budget_min_keeps_only_products_at_or_above_it(client):
+    # "between 8,000 and 10,000" (live chat 2026-12-14): a lowest price is a real filter
+    got = set(ids(client, TurnConstraints(budget_min_lkr=10000, in_stock_only=False)))
+    assert got == {"watch"}
+
+
+def test_exclude_ids_hides_products_already_shown(client):
+    # "you showed this before, give me others": products shown earlier in the chat are left out
+    got = set(ids(client, TurnConstraints(exclude_ids=["teddy", "roses"], in_stock_only=False)))
+    assert "teddy" not in got and "roses" not in got and "perfume" in got

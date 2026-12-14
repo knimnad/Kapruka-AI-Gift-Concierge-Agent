@@ -46,3 +46,11 @@ def test_nested_value_beats_a_top_level_null_or_default():
     kept = RouteDecision.model_validate({"intents": ["logistics_check"], "confidence": 0.9, "params": {
         "district": "Kandy", "constraints": {"district": "Galle"}}})
     assert kept.params.district == "Kandy"  # a real top-level value still wins
+
+
+def test_count_exclude_shown_and_budget_min_are_read_even_when_misplaced():
+    # gpt-4o-mini nests params in constraints and writes flags as intents (same rescue as chit_chat)
+    d = RouteDecision.model_validate({"intents": ["catalog_search", "exclude_shown"], "confidence": 0.9,
+                                      "params": {"constraints": {"count": 10, "budget_min_lkr": 8000}}})
+    assert d.intents == ["catalog_search"] and d.params.exclude_shown and d.params.count == 10
+    assert d.params.constraints.budget_min_lkr == 8000

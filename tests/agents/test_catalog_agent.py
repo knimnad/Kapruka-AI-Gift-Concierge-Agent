@@ -135,3 +135,17 @@ def test_a_product_gone_from_the_catalog_is_skipped_and_none_left_is_an_error():
     assert [h.id for h in a.load_shown(["ghost", "safe1"], state("safe1", repeat=False)).hits] == ["safe1"]
     r = a.load_shown(["ghost"], state("safe1", repeat=False))
     assert r.hits == [] and r.error
+
+
+def test_search_size_follows_how_many_products_were_asked_for():
+    seen = []
+
+    def search(text, c, top_k=None):
+        seen.append(top_k)
+        return [CatalogHit(id=f"r{i}", score=0.5, ingredients_verified=True, payload={"name": f"R{i}"}) for i in range(8)]
+
+    tool = CatalogSearchTool(search_fn=search, cosine_fn=lambda t, c: 0.9, all_prefixes=set(), families_of=lambda p: [])
+    s = state("safe1", repeat=False)
+    s.route.params.count = 10
+    CatalogAgent(tool, get_product=fake_get_product).run(s)
+    assert seen and seen[0] >= 6  # capped at synthesiser.max_products_asked, never fewer than asked up to the cap

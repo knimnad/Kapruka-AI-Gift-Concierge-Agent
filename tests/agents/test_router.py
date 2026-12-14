@@ -211,3 +211,23 @@ def test_chit_chat_is_a_param_even_when_written_as_an_intent_or_nested():
                                       "params": {"constraints": {"chit_chat": True}}})
     assert d.params.chit_chat is True
     assert RouteDecision.model_validate({"intents": ["direct"], "confidence": 0.9}).params.chit_chat is False
+
+
+def test_router_prompt_v7_new_words_win_and_shown_products_are_skipped():
+    # live chat 2026-12-14: "speakers, power banks" was dropped and the same 3 products came back 4 times
+    from concierge.llm.prompts import ROUTER_SYSTEM
+    text = ROUTER_SYSTEM.text
+    assert ROUTER_SYSTEM.version >= 7
+    assert "new kind" in text and "exclude_shown" in text and "budget_min_lkr" in text and "count" in text
+    assert "refers_to, chit_chat, count, exclude_shown" in text
+
+
+def test_asking_for_other_products_sets_exclude_shown_even_when_the_router_forgets():
+    # live replay 2026-12-14: router v7 left exclude_shown out for "you showed this before ... some other"
+    out = {"intents": ["catalog_search"], "confidence": 0.9, "params": {"search_text": "speakers"}}
+    for msg in ["you showed this before gan you give some other in budget range",
+                "show me different ones", "anything else?", "not these, something new please"]:
+        assert run(out, message=msg)[0].params.exclude_shown, msg
+    assert not run(out, message="speakers for my son")[0].params.exclude_shown
+    faq = {"intents": ["faq"], "confidence": 0.9}
+    assert not run(faq, message="any other payment methods?")[0].params.exclude_shown  # not a product search

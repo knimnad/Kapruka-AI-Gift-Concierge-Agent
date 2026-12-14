@@ -36,6 +36,7 @@ class TurnConstraints(BaseModel):
     exclude_families: list[str] = []
     allow_age_restricted: bool = False
     budget_max_lkr: float | None = None
+    budget_min_lkr: float | None = None            # "between 8,000 and 10,000" (2026-12-14)
     in_stock_only: bool = True
     same_day_needed: bool = False
     # filled from the profile, not by the router
@@ -45,6 +46,7 @@ class TurnConstraints(BaseModel):
     exclude_colours: list[str] = []                # disliked colours (fit, CRAG may relax)
     kapruka_categories: list[str] = []             # CRAG sibling relaxation: any of these Kapruka prefixes
     language: str | None = None                    # books: sinhala / tamil / english; untagged books still pass
+    exclude_ids: list[str] = []                    # products already shown, when the user asks for other ones
 
     def has_allergen_constraints(self) -> bool:
         return bool(self.exclude_allergens or self.exclude_allergens_strict or self.household_exclude_allergens)
@@ -52,8 +54,8 @@ class TurnConstraints(BaseModel):
 
 # RouteParams keys that are not TurnConstraints fields (`occasion` is both, so it stays where it was given).
 _PARAM_KEYS = ("recipient", "district", "delivery_date", "search_text", "time_sensitive", "repeat_past_gift",
-               "perishable", "refers_to", "chit_chat")
-_FLAG_PARAMS = ("repeat_past_gift", "time_sensitive", "perishable", "chit_chat")
+               "perishable", "refers_to", "chit_chat", "count", "exclude_shown")
+_FLAG_PARAMS = ("repeat_past_gift", "time_sensitive", "perishable", "chit_chat", "exclude_shown")
 
 
 class RouteParams(BaseModel):
@@ -74,6 +76,10 @@ class RouteParams(BaseModel):
     # a `direct` message that is normal conversation, not about gifts, people, products or Kapruka ("how are you?",
     # "are you a real person?"): one quick chat reply instead of Writer + Checker (2026-12-14)
     chit_chat: bool = False
+    # how many products the user asked for ("give me 10"); the writer shows up to synthesiser.max_products_asked
+    count: int | None = Field(default=None, ge=1)
+    # "other ones" / "you showed this before": leave out the products already shown in this chat (2026-12-14)
+    exclude_shown: bool = False
 
     @model_validator(mode="before")
     @classmethod

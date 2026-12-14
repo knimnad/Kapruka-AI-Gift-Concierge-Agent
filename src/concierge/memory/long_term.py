@@ -146,6 +146,11 @@ def build_filter(c: TurnConstraints) -> models.Filter:
         must.append(_any("recipient_fit.age_group", [c.age_group, "any"]))
     if c.budget_max_lkr is not None:
         must.append(models.FieldCondition(key="price_lkr", range=models.Range(lte=c.budget_max_lkr)))
+    if c.budget_min_lkr is not None:
+        must.append(models.FieldCondition(key="price_lkr", range=models.Range(gte=c.budget_min_lkr)))
+    if c.exclude_ids:
+        from concierge.ingest.indexer import point_id  # local: the indexer imports the heavy embedding code
+        must_not.append(models.HasIdCondition(has_id=[point_id(i) for i in c.exclude_ids]))
     if c.in_stock_only:
         must_not.append(_is("availability", "out_of_stock"))
     if c.same_day_needed:

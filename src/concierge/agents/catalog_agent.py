@@ -11,6 +11,7 @@ from qdrant_client import QdrantClient, models
 
 from concierge.agents.constraints import resolve_recipients
 from concierge.agents.safety_check import safety_reason, text_allergen_reason
+from concierge.agents.synthesiser import product_limit
 from concierge.agents.types import AgentState, CatalogResult, PastGiftOutcome
 from concierge.ingest.indexer import point_id
 from concierge.memory.long_term import CatalogHit, _check_other_allergens, build_filter, split_allergens
@@ -110,9 +111,10 @@ class CatalogAgent:
         params = state.route.params if state.route else None
         text = (params.search_text if params else "") or state.message
         c = state.constraints
+        k = product_limit(state) + 2  # a few spare hits for Reflect to swap in
         gift = _latest_gift(state) if params and params.repeat_past_gift else None
         if gift is None:
-            return self.tool.search_with_crag(text, c)
+            return self.tool.search_with_crag(text, c, top_k=k)
         try:
             outcome, payload, similar = self._past_gift(gift, c)
         except Exception as exc:  # Qdrant down: fall back to the normal search

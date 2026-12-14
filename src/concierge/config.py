@@ -164,7 +164,8 @@ class TavilySettings(_Section):
 
 
 class SynthesiserSettings(_Section):
-    max_products: int = 3
+    max_products: int = 3          # products per answer by default
+    max_products_asked: int = 6    # the most shown when the user asks for more ("give me 10")
 
 
 class ClarifySettings(_Section):

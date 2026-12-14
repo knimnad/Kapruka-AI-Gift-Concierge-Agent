@@ -140,3 +140,21 @@ def test_crag_records_hits_before_the_retry():
     assert r.crag_triggered and r.hits_before_crag == 1 and len(r.hits) == 5
     strong = tool(Recorder(lambda c: hits(5))).search_with_crag("cake", TurnConstraints())
     assert strong.hits_before_crag is None
+
+
+def test_budget_step_widens_a_price_range_both_ways():
+    pct = get_settings().crag.budget_relax_pct
+    c = TurnConstraints(budget_min_lkr=8000, budget_max_lkr=10000)
+    step = dict(relaxations(c, ["budget"], PREFIXES, lambda p: []))["budget"]
+    assert step.budget_max_lkr == 10000 * (1 + pct / 100) and step.budget_min_lkr == 8000 * (1 - pct / 100)
+
+
+def test_a_larger_top_k_is_used_when_more_products_are_asked_for():
+    seen = []
+
+    def search(text, c, top_k=None):
+        seen.append(top_k)
+        return hits(8)
+
+    tool(search).search_with_crag("speakers", TurnConstraints(), top_k=8)
+    assert seen == [max(8, get_settings().catalog_search.top_k)]

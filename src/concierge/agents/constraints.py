@@ -136,6 +136,8 @@ def build_constraints(route: RouteDecision, recall: RecallResult, profile: UserP
     keys = resolve_recipients(route, recall, profile, message)
     recipients = [profile.recipients[k] for k in keys] if profile is not None else []
     _strict_message_allergies(c, stated, recipients)
+    if route.params.exclude_shown:
+        c.exclude_ids = list(dict.fromkeys(p.id for t in recall.recalled_st for p in t.shown_products))
     if not recipients:
         return c
     for rec in recipients:

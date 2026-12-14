@@ -64,8 +64,10 @@ def relaxations(c: TurnConstraints, steps: list[str], all_prefixes: set[str],
     pct = get_settings().crag.budget_relax_pct
     cur = c
     for step in steps:
-        if step == "budget" and cur.budget_max_lkr is not None:
-            cur = cur.model_copy(update={"budget_max_lkr": cur.budget_max_lkr * (1 + pct / 100)})
+        if step == "budget" and (cur.budget_max_lkr is not None or cur.budget_min_lkr is not None):
+            cur = cur.model_copy(update={
+                "budget_max_lkr": None if cur.budget_max_lkr is None else cur.budget_max_lkr * (1 + pct / 100),
+                "budget_min_lkr": None if cur.budget_min_lkr is None else cur.budget_min_lkr * (1 - pct / 100)})
             yield "budget", cur
         elif step == "category" and cur.kapruka_category:
             category = cur.kapruka_category
@@ -141,9 +143,10 @@ class CatalogSearchTool:
         return CatalogResult(hits=best, weak=weak, crag_triggered=True, relaxations=applied)
 
     @tracing.observe(name="catalog_search")
-    def search_with_crag(self, text: str, c: TurnConstraints) -> CatalogResult:
+    def search_with_crag(self, text: str, c: TurnConstraints, top_k: int | None = None) -> CatalogResult:
+        """`top_k` asks for more hits than the default when the user wants more products (never fewer)."""
         try:
-            hits, weak = self._try(text, c, get_settings().catalog_search.top_k)
+            hits, weak = self._try(text, c, max(top_k or 0, get_settings().catalog_search.top_k))
             if not weak:
                 return CatalogResult(hits=hits)
             return self._crag(text, c, hits).model_copy(update={"hits_before_crag": len(hits)})

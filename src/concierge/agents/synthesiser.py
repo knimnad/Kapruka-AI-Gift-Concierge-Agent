@@ -1,7 +1,7 @@
 """Synthesiser (design §5.8): one LLM call writes the draft from the tool results and recalled memory only.
 
 Code after the LLM enforces what must not depend on a prompt: only this turn's products, at most
-`synthesiser.max_products`, and the fixed unverified-ingredients warning + link for allergic recipients.
+`product_limit` (3 by default, more when the user asks, up to `synthesiser.max_products_asked`), and the fixed unverified-ingredients warning + link for allergic recipients.
 """
 from __future__ import annotations
 
@@ -25,8 +25,25 @@ MAX_PRODUCTS_IN_PROMPT = 8
 RECENT_ANSWER_CHARS = 700  # enough of an earlier answer to follow the chat ("the second one", "cheaper")
 DESCRIPTION_CHARS = 160  # enough for what a product is for; the whole page is too long
 _PRICE = re.compile(r"\b(?:lkr|rs\.?|usd)\s*\d|\$\s*\d", re.I)
+CAP_NOTE = "I can show up to {n} products at a time, so here are {n}. Ask for more and I'll show you others."
 NO_SEARCH_ANSWER = ("I haven't searched Kapruka's catalog for this yet. Would you like me to find some gift ideas? "
                     "Tell me who it is for and your budget.")
+
+
+def product_limit(state: AgentState, settings: Settings | None = None) -> int:
+    """How many products this answer may show: the default, or the number asked for up to the cap."""
+    cfg = (settings or get_settings()).synthesiser
+    asked = state.route.params.count if state.route else None
+    return min(asked, cfg.max_products_asked) if asked else cfg.max_products
+
+
+def real_brand(p: dict) -> str | None:
+    """The product's brand, or None when the catalog only has the shop or seller name in that field."""
+    brand = str(p.get("brand") or "").strip()
+    seller = str(p.get("seller") or "").strip().lower()
+    if not brand or brand.lower() == "kapruka" or brand.lower() == seller or brand.lower() in seller.split(" | "):
+        return None
+    return brand
 
 
 def memory_view(state: AgentState) -> dict:
@@ -70,12 +87,9 @@ class Synthesiser:
     def __init__(self, chat_json_fn: Callable[..., Draft] = chat_json, settings: Settings | None = None) -> None:
         self.chat_json_fn, self.settings = chat_json_fn, settings
 
-    @property
-    def max_products(self) -> int:
-        return (self.settings or get_settings()).synthesiser.max_products
-
     def _inputs(self, state: AgentState) -> dict:
-        data: dict = {"message": state.message, "today": state.now.date().isoformat()}
+        data: dict = {"message": state.message, "today": state.now.date().isoformat(),
+                      "max_products": product_limit(state, self.settings)}
         if state.route:
             data["route"] = {"intents": state.route.intents, "params": state.route.params.model_dump(
                 mode="json", exclude={"constraints"}), "clarify": state.route.clarify}
@@ -95,13 +109,14 @@ class Synthesiser:
             data["products"] = [{
                 "id": h.id, "name": h.payload.get("name"), "price": _price(h.payload),
                 "availability": h.payload.get("availability"), "url": h.payload.get("url"),
-                "family": h.payload.get("family"), "ingredients_verified": h.ingredients_verified,
+                "family": h.payload.get("family"), "brand": real_brand(h.payload),
+                "ingredients_verified": h.ingredients_verified,
                 "allergens": h.payload.get("allergens"), "may_contain": h.payload.get("may_contain_allergens"),
                 "delivery": per[h.id].reason if h.id in per else None,
                 # the critic judges occasion fit from these, so the writer must see them too (eval S06 / S10)
                 "occasions": h.payload.get("occasions") or [],
                 "description": str(h.payload.get("description") or "")[:DESCRIPTION_CHARS],
-            } for h in c.hits[:MAX_PRODUCTS_IN_PROMPT]]
+            } for h in c.hits[:max(MAX_PRODUCTS_IN_PROMPT, product_limit(state, self.settings) + 2)]]
             data["catalog_notes"] = {"weak": c.weak, "relaxed": c.relaxations, "error": c.error}
             if c.past_gift:
                 data["past_gift"] = c.past_gift.model_dump(mode="json")
@@ -135,8 +150,14 @@ class Synthesiser:
             # no products were searched this turn, so any price in the text is not from the catalog (CLAUDE.md §1)
             logger.warning("draft named a price with no products this turn: replaced")
             return Draft(answer=NO_SEARCH_ANSWER, asked_question=True, from_fallback=True)
-        ids = [pid for pid in dict.fromkeys(draft.product_ids) if pid in hits][: self.max_products]
+        limit = product_limit(state, self.settings)
+        ids = [pid for pid in dict.fromkeys(draft.product_ids) if pid in hits][:limit]
         answer = draft.answer.rstrip()
+        asked = state.route.params.count if state.route else None
+        if asked and asked > limit and ids:
+            note = CAP_NOTE.format(n=limit)
+            if note not in answer:
+                answer += "\n\n" + note
         for pid in ids:
             h = hits[pid]
             url = h.payload.get("url") or ""
@@ -151,7 +172,7 @@ class Synthesiser:
         ids: list[str] = []
         if state.catalog and state.catalog.hits:
             lines = []
-            for h in state.catalog.hits[: self.max_products]:
+            for h in state.catalog.hits[: product_limit(state, self.settings)]:
                 ids.append(h.id)
                 lines.append(f"- {h.payload.get('name') or h.id}: {_price(h.payload)} {h.payload.get('url') or ''}".rstrip())
             parts.append("Here is what I found on Kapruka:\n" + "\n".join(lines))

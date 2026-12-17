@@ -36,19 +36,24 @@ plain Python. No LangChain, LangGraph, CrewAI, LlamaIndex, AutoGen or Semantic K
 The screen has two parts. **Left:** the chat exactly as a customer would see it. **Right:** the developer logs
 (every agent step, the memory found and saved, and the recipient profiles), for the demo and for grading only.
 
-**A real two-turn chat.** "A gift for my son ... between Rs 8000 and 10000", then "you showed these before, give
-me other ones like speakers or power banks". The Steps tab shows each step with its time: the turn constraints
-(electronics, LKR 8,000 to 10,000, 3 shown products skipped), the catalog search, the Reflect rounds and Distill.
+**The brief's own example.** "I need a cake for my wife's birthday this Sunday. Same as last year." Recall finds
+the wife, her nut allergy and last year's cake. The search drops every product with nuts, the delivery check says
+it can reach Colombo by Friday, and Reflect passes in one round. The Steps tab shows each step with its time.
 
 ![Chat with the step log](reports/figures/ui_demo.png)
+
+**Then "how can I purchase it?"** Kapruka's ordering steps, with a button to the product page and the source
+pages as buttons. No raw links.
+
+![How to buy](reports/figures/ui_buy.png)
 
 | Welcome screen and quick replies | Memory tab: facts found and saved per turn | Phone view |
 |---|---|---|
 | ![Welcome](reports/figures/ui_welcome.png) | ![Memory tab](reports/figures/ui_memory_tab.png) | ![Phone](reports/figures/ui_mobile.png) |
 
-These screenshots were taken with a headless test browser, and Kapruka's image server refuses headless browsers,
-so the product cards show "No photo". In a normal browser the cards show the product photo from its original
-`image_url`.
+These screenshots (17 December 2026) were taken with a headless test browser, and Kapruka's image server refuses
+headless browsers, so the product photos are empty. In a normal browser the cards show the product photo from its
+original `image_url`.
 
 ---
 
@@ -65,6 +70,12 @@ so the product cards show "No photo". In a normal browser the cards show the pro
   products, with the recipient's safety rules as hard filters. Products, prices and stock always come from the
   catalog.
 - **Follows the conversation.**
+  - A small **gift brief** keeps what the chat has agreed so far: who the gift is for, the district, the date, the
+    kind of gift, the budget and the product picked. A small LLM call writes it from the meaning of each message,
+    and code checks its facts (a date must be said, a picked product must have been shown, a district nobody said
+    is dropped).
+  - Before showing products, it asks a short question when it does not know who the gift is for, the budget or
+    what they like. When it is not clear which product the customer means, it asks "which one?".
   - New product words replace the old search ("now speakers or power banks").
   - "Other ones" skips products already shown.
   - "The second one" loads that exact product.
@@ -85,6 +96,11 @@ so the product cards show "No photo". In a normal browser the cards show the pro
   code and no LLM.
 - **Answers questions about Kapruka** (returns, payment, tracking) from the crawled help pages. It uses an answer
   cache (CAG) and a kapruka.com-only web search fallback (Tavily).
+- **Explains how to buy.** "How can I purchase?" gets Kapruka's ordering steps, taken from its own help pages, with
+  a button to the chosen product's page. When the customer wants to buy a product shown in the chat, the steps
+  are added under the answer. The agent never places an order itself.
+- **Clean links.** Links in the chat and in the sources show as buttons with short names ("View on kapruka.com",
+  "Kapruka: Home FAQ"), never as raw addresses.
 - **Checks itself before answering (Reflect).** Every draft goes through two checks:
   - an LLM critic
   - a code safety check: allergens, "may contain", diets, pets, age limits, budget, stock and delivery, and every
@@ -148,7 +164,9 @@ flowchart LR
 2. **Router** (one LLM call) returns a validated `RouteDecision`: intents (`catalog_search`, `faq`,
    `logistics_check`, `preference_update`, `direct`), a clean search text, recipient, district, date and this
    turn's constraints. Negative words ("no nuts") never go into the search text; they become filters. Code
-   double-checks a few things the LLM sometimes misses: dates never said, "other ones", brand requests.
+   double-checks a few things the LLM sometimes misses: dates never said, "other ones", brand requests. In
+   parallel, a second small LLM call updates the **gift brief** (see "What it does"), and code fills this turn's
+   search from it.
 3. **Turn constraints** merge the router's constraints with the recipient profile, using
    `config/profile_mapping.yaml`. This one object drives both the search filters and the safety check.
 4. **Dispatch** runs only the specialists needed, in parallel.
@@ -156,7 +174,8 @@ flowchart LR
    product limit and the "can't guarantee the ingredients" line.
 6. **Reflect / Revise** loop up to 3 rounds (1 for FAQ-only answers). If it still fails, a safe answer is built by
    code.
-7. **Answer**, then **Save memory**. **Distill** runs after the answer is sent, so it adds no waiting time.
+7. **Answer**, then **Save memory**. When the customer wants to buy a shown product, code adds Kapruka's ordering
+   steps first. **Distill** runs after the answer is sent, so it adds no waiting time.
 
 Normal conversation ("how are you?", "are you a real person?") takes a short path: one quick chat LLM call, no
 search and no Reflect. A code guard blocks any price or product link in that reply.
@@ -198,7 +217,7 @@ automatically, and an allergy is removed only when the user clearly says so.
 | Web search | Tavily, FAQ path only, kapruka.com only |
 | API | FastAPI + Server-Sent Events |
 | UI | React + TypeScript + Vite + Tailwind CSS |
-| Tests | pytest (790 tests, no network), Vitest (16 UI tests) |
+| Tests | pytest (871 tests, no network), Vitest (22 UI tests) |
 
 ---
 
@@ -212,7 +231,7 @@ git clone <this repo> && cd mini_project_3
 make venv                 # creates .venv
 make install              # installs the package, dev tools and Playwright's Chromium
 cp .env.example .env      # then fill in the keys below (never commit .env)
-make ingest               # builds the Qdrant index from the committed catalog (local and free; downloads the embedding models once)
+make ingest               # builds the Qdrant index from the committed catalog (local, free; first run downloads ~600 MB of models)
 make seed                 # loads the 5 demo customers and their recipients
 make ui-install           # installs the React packages (once)
 ```
@@ -240,11 +259,14 @@ make api      # terminal 1: FastAPI on http://localhost:8000
 make ui       # terminal 2: the UI on http://localhost:5173
 ```
 
-Open http://localhost:5173, pick a demo customer in the developer panel (Kasun, u001, has a wife in Colombo with a
-severe nut allergy and a mother in Kandy; a new recipient such as "my son" is learned as you chat) and try:
+Open http://localhost:5173, pick a demo customer in the developer panel and try a chat. After `make seed`, Kasun
+(u001) has a wife in Colombo with a severe nut allergy and a mother in Kandy. A new person, such as "my son", is
+learned as you chat.
 
 - *I need a cake for my wife's birthday this Sunday. Same as last year.*
 - *A gift for my son, he likes tech gadgets, between Rs 8000 and 10000*, then *give me other ones, a good brand*
+- *I need a gift for my cousin in Anuradhapura* (it asks a short question first), then *a doll under 5000*, then
+  *the pink one, can it arrive before the 20th?*, then *how can I purchase?*
 - *Can a cake reach Jaffna by tomorrow?*
 - *Can I pay cash on delivery?*
 - *My mother moved to Galle*
@@ -317,25 +339,26 @@ as last year", Jaffna tomorrow, low budget, sold out, multi-intent, FAQ by cache
 conversation. The judge uses code checks plus one small LLM call, and never sees which system wrote the answer. The
 eval uses copies of the profiles and its own cache, so it never touches real data.
 
-Agent `openai/gpt-4o-mini`; critic and judge `anthropic/claude-haiku-5.5`; US$0.108 for the whole run.
+Run of 17 December 2026 (`reports/eval_runs/20261217-2317.jsonl`). Agent `openai/gpt-4o-mini`; critic and judge
+`anthropic/claude-haiku-5.5`; US$0.13 for the whole run.
 
 | Measure | Naive baseline | Full agent |
 |---|---|---|
-| Answers with zero violations | 87.2% (5 invented prices) | **97.4%** |
+| Answers with zero violations | 92.3% (2 invented prices, 1 known fact asked again) | **100%** |
 | No forbidden allergen | 100% (it named no real product to check) | **100%** (7 allergy answers with real products) |
-| Answers naming a real catalog product | 2 of 39 | **23 of 39** |
-| Uses the remembered facts (LLM judge) | 20.8% | **75.0%** |
+| Answers naming a real catalog product | 3 of 39 | **21 of 39** |
+| Uses the remembered facts (LLM judge) | 20.8% | **54.2%** |
 | Delivery statement right | 0% | **100%** |
-| End-to-end time p50 / p95 | 1.5 s / 2.1 s | 10.4 s / 18.2 s |
-| Cost per turn | about US$0.00004 | US$0.0019 |
+| End-to-end time p50 / p95 | 1.5 s / 2.2 s | 12.3 s / 19.8 s |
+| Cost per turn | about US$0.00004 | US$0.0028 |
 
 | Agent measure | Result |
 |---|---|
-| Router | 94.9% exact intent match, 100% partial |
-| Reflect | passed in 100% of turns, 1.23 rounds on average; 8 violations caught by the critic, 3 by the code check, 0 missed by the critic |
-| Catalog CRAG | ran 10 times; the retry gave more products 8 times |
-| CAG | a repeated FAQ question in other words was answered from the cache in 2.3 s instead of 7.0 s, at about half the cost |
-| Normal conversation | 2 LLM calls instead of 3–4, about US$0.0006 per turn, honest answers |
+| Router | 92.3% exact intent match, 100% partial |
+| Reflect | passed in 96.8% of checked turns, 1.55 rounds on average; 23 problems caught by the critic, 0 left for the code check, 0 missed by the critic. The one fail ("Are you delivering on Poya day this week?") ended in the honest answer "I couldn't confirm this from Kapruka's pages", with the links |
+| Catalog CRAG | ran 9 times; the retry gave more products 7 times |
+| CAG | 1 of 7 FAQ turns was answered from the cache, which saved about 6.9 s on that turn |
+| Normal conversation | 3 LLM calls (router, gift brief, chat reply), about US$0.001 per turn, honest answers |
 | Crawl | 98.8% of product pages, 100% of listing pages and photos |
 
 **Retrieval ablation** (26 labelled queries, 10 of them visual, such as "red roses bouquet"):
@@ -356,6 +379,13 @@ together are the best on every measure.
 | ![Issues by kind](reports/figures/issues_by_kind.png) | ![Retrieval ablation](reports/figures/retrieval_ablation.png) |
 
 `notebooks/05_evaluation.ipynb` reads the saved results (no paid calls) and explains each number.
+
+**Compared with the earlier run (11 to 14 December):** zero-violation answers went from 97.4% to 100%. "Uses the
+remembered facts" went from 75.0% to 54.2%. Two of those chats ("a dinosaur toy for my son", "a soft toy for duwa")
+now get a short budget question first, by design, and the judge does not count a question as using memory. In
+four others the answer still uses the memory (for example "your wife enjoys chocolate cake"), but the LLM judge
+said no this time. The gift brief adds one small LLM call per message, so a turn now costs US$0.0028 instead of
+US$0.0019 and takes about 2 seconds longer.
 
 **Limits:** 39 scenarios and 26 queries show clear differences, not small ones. LLM answers vary a little between
 runs, the judge is partly an LLM, and the times come from one machine.

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import threading
 import time
-from datetime import datetime
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -380,6 +380,19 @@ def test_delivery_date_without_logistics_intent_checks_products(tmp_path):
     r = orch.run_turn("u1", "s1", "a cake for Sunday", now=NOW)
     assert parts["logistics"].product_calls == 1 and parts["logistics"].calls == 0
     assert [e.step for e in r.events][3:5] == ["catalog", "logistics"]
+    orch.close()
+
+
+def test_a_wrong_weekday_from_the_llms_is_fixed_before_the_delivery_check(tmp_path):
+    # notebook 04, 2026-12-30: "this Sunday" came back from the LLMs as a Friday
+    friday = "2026-12-11"  # NOW is Wednesday 2026-12-09, so this Sunday is 2026-12-13
+    orch, parts = make(tmp_path, {"intents": ["catalog_search"], "confidence": 0.9, "params": {
+        "delivery_date": friday, "search_text": "cake"}, "brief": {"recipient": "wife", "delivery_date": friday,
+                                                                    "gift_kind": "cake"}})
+    r = orch.run_turn("u1", "wd1", "a cake for my wife this Sunday", now=NOW)
+    orch.wait_for_background()
+    assert r.route.params.delivery_date == date(2026, 12, 13)
+    assert ShortTermMemory("wd1", sessions_dir=tmp_path).turns[-1].brief.delivery_date == date(2026, 12, 13)
     orch.close()
 
 

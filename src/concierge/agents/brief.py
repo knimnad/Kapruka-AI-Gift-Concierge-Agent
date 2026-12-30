@@ -13,6 +13,7 @@ so it got its own short prompt.) Apart from that call, this module does not read
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -125,6 +126,28 @@ def take_said_date(brief: GiftBrief, route: RouteDecision, message: str, setting
     turn's params (live 2026-12-14: "deliver before 20th december")."""
     if route.params.delivery_date and says_a_date(message, settings.router.date_words):
         brief.delivery_date = route.params.delivery_date
+
+
+_WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+_WEEKDAY_RE = re.compile(r"\b(" + "|".join(_WEEKDAYS) + r")\b")
+_NOT_THAT_DAY_RE = re.compile(r"\b(before|after)\b")
+
+
+def fix_said_weekday(day: date | None, message: str, today: date) -> date | None:
+    """The LLMs look a weekday up in next_7_days, but can still miss it (notebook 04, 2026-12-30: "this Sunday" came
+    back as Friday 2027-01-01). When the message names one weekday and the date falls on another one, the date is
+    that weekday in the next 7 days, as the prompts define it. "before" / "after" a weekday, two weekdays, or no
+    date at all: the date is left as it is."""
+    text = message.lower()
+    named = set(_WEEKDAY_RE.findall(text))
+    if day is None or len(named) != 1 or _NOT_THAT_DAY_RE.search(text):
+        return day
+    wanted = _WEEKDAYS.index(named.pop())
+    if day.weekday() == wanted:
+        return day
+    fixed = today + timedelta(days=(wanted - today.weekday()) % 7 or 7)
+    logger.info("date {} is not a {}: fixed to {}", day, _WEEKDAYS[wanted], fixed)
+    return fixed
 
 
 _SEARCH_FIELDS = ("gift_kind", "families", "likes", "budget_min_lkr", "budget_max_lkr")

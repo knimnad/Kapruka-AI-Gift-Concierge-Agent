@@ -197,6 +197,33 @@ def test_a_date_said_in_this_message_goes_into_the_brief():
     assert b.delivery_date is None
 
 
+WED = date(2026, 12, 30)  # a Wednesday, the day before a new year
+
+
+def test_a_wrong_weekday_from_the_llm_is_fixed_by_code():
+    # notebook 04, 2026-12-30: "this Sunday" came back as 2027-01-01, a Friday
+    from concierge.agents.brief import fix_said_weekday
+    msg = "I need a cake for my wife's birthday this Sunday. Same as last year."
+    assert fix_said_weekday(date(2027, 1, 1), msg, WED) == date(2027, 1, 3)
+    assert fix_said_weekday(date(2027, 1, 7), "flowers for amma by Saturday", WED) == date(2027, 1, 2)
+
+
+def test_a_weekday_date_that_already_fits_is_kept():
+    from concierge.agents.brief import fix_said_weekday
+    assert fix_said_weekday(date(2027, 1, 10), "next Sunday please", WED) == date(2027, 1, 10)  # a Sunday
+
+
+def test_the_weekday_fix_stays_out_when_the_message_is_not_clear():
+    from concierge.agents.brief import fix_said_weekday
+    wrong = date(2027, 1, 1)  # a Friday
+    assert fix_said_weekday(wrong, "deliver before Sunday", WED) == wrong  # the day before is meant
+    assert fix_said_weekday(wrong, "any day after Sunday", WED) == wrong
+    assert fix_said_weekday(wrong, "Saturday or Sunday is fine", WED) == wrong  # two weekdays
+    assert fix_said_weekday(wrong, "can it come tomorrow?", WED) == wrong  # no weekday
+    assert fix_said_weekday(None, "a cake for Sunday", WED) is None  # no date to fix
+    assert fix_said_weekday(wrong, "sundays are busy", WED) == wrong  # not the weekday word itself
+
+
 # ---------- the brief writer: its own small LLM call, next to the router (live 2026-12-14) ----------
 
 class FakeLLM:

@@ -18,8 +18,8 @@ from loguru import logger
 from concierge import tracing
 from concierge.agents.catalog_agent import CatalogAgent
 from concierge.agents.chat_agent import ChatAgent
-from concierge.agents.brief import (BriefWriter, apply_brief, keep_said_district, last_brief, settle_brief,
-                                   take_said_date)
+from concierge.agents.brief import (BriefWriter, apply_brief, fix_said_weekday, keep_said_district, last_brief,
+                                   settle_brief, take_said_date)
 from concierge.agents.clarify import assumed_budget, brief_question
 from concierge.agents.constraints import build_constraints, resolve_recipients
 from concierge.agents.direct_agent import DirectAgent
@@ -195,7 +195,9 @@ class Orchestrator:
             logger.error("brief writer failed: {}", exc)
             update = None
         brief = settle_brief(prev_brief, update, message, st.turns, profile, now.date(), self.settings)
+        route.params.delivery_date = fix_said_weekday(route.params.delivery_date, message, now.date())
         if brief is not None:
+            brief.delivery_date = fix_said_weekday(brief.delivery_date, message, now.date())
             take_said_date(brief, route, message, self.settings)
             apply_brief(route, brief, prev_brief)
         keep_said_district(route, brief, message, st.turns)

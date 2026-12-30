@@ -217,7 +217,7 @@ automatically, and an allergy is removed only when the user clearly says so.
 | Web search | Tavily, FAQ path only, kapruka.com only |
 | API | FastAPI + Server-Sent Events |
 | UI | React + TypeScript + Vite + Tailwind CSS |
-| Tests | pytest (871 tests, no network), Vitest (22 UI tests) |
+| Tests | pytest (875 tests, no network), Vitest (22 UI tests) |
 
 ---
 

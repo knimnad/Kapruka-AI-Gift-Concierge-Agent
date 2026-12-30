@@ -1,4 +1,4 @@
-"""HTML → clean Markdown for FAQ / policy pages (Week 05: clean text before chunking).
+"""HTML → clean Markdown for FAQ / policy pages (clean text before chunking).
 
 Drops page chrome (scripts, menus, header, footer, forms, breadcrumbs) and keeps headings,
 paragraphs, lists, links (absolute), bold text and tables. Built on the stdlib DOM in parsers.py.

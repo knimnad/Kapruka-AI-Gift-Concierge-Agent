@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "kapruka-gift-concierge"
 version = "0.1.0"
-description = "Kapruka Gift-Concierge agent: plain-Python orchestration, 3-tier memory, reflection (AEE Mini Project 03)"
+description = "Kapruka Gift-Concierge agent: plain-Python orchestration, 3-tier memory, reflection"
 requires-python = ">=3.11"
 dependencies = [
     "openai>=2.0",

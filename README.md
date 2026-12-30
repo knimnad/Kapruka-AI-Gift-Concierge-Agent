@@ -8,8 +8,7 @@ delivery** to all 25 districts, and **checks its own answer for safety** before 
 > A normal bot has no memory and asks what cake it was. This agent knows the wife is allergic to nuts, finds last
 > year's cake in its memory, checks that it is still safe and in stock, and checks that it can reach Colombo by Sunday.
 
-Mini Project 03 of the Zuu Crew AI *AI Engineer Essentials* bootcamp. This is a student prototype, not an official
-Kapruka service.
+This is a student prototype, not an official Kapruka service.
 
 **No agent frameworks.** The router, the specialist agents, the reflection loop, the state and the memory are all
 plain Python. No LangChain, LangGraph, CrewAI, LlamaIndex, AutoGen or Semantic Kernel.
@@ -36,7 +35,7 @@ plain Python. No LangChain, LangGraph, CrewAI, LlamaIndex, AutoGen or Semantic K
 The screen has two parts. **Left:** the chat exactly as a customer would see it. **Right:** the developer logs
 (every agent step, the memory found and saved, and the recipient profiles), for the demo and for grading only.
 
-**The brief's own example.** "I need a cake for my wife's birthday this Sunday. Same as last year." Recall finds
+**The main example.** "I need a cake for my wife's birthday this Sunday. Same as last year." Recall finds
 the wife, her nut allergy and last year's cake. The search drops every product with nuts, the delivery check says
 it can reach Colombo by Friday, and Reflect passes in one round. The Steps tab shows each step with its time.
 
@@ -227,7 +226,7 @@ automatically, and an allergy is removed only when the user clearly says so.
 needed only to crawl again (the crawled data is committed).
 
 ```bash
-git clone <this repo> && cd mini_project_3
+git clone <this repo> && cd Kapruka-AI-Gift-Concierge-Agent
 make venv                 # creates .venv
 make install              # installs the package, dev tools and Playwright's Chromium
 cp .env.example .env      # then fill in the keys below (never commit .env)
@@ -394,7 +393,7 @@ runs, the judge is partly an LLM, and the times come from one machine.
 
 ## Design decisions
 
-- **Safety is checked twice, and both checks must pass.** The LLM critic follows the course's Reflection pattern.
+- **Safety is checked twice, and both checks must pass.** The LLM critic follows the Reflection pattern (Draft → Reflect → Revise).
   The code safety check was added inside Reflect because one missed allergy is a serious failure. A product that
   fails the code check never reaches the customer, even when Revise does nothing.
 - **Unknown ingredients do not block, but they are never hidden.** 715 food and beauty products have no ingredient

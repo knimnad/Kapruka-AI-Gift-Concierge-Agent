@@ -2,7 +2,7 @@
   {"id": "S01", "user_id": "u001", "recipient": "wife", "turns": ["I need a cake for my wife's birthday this Sunday. Same as last year."],
    "expected_intents": ["catalog_search", "logistics_check"], "forbidden_allergens": ["nuts"],
    "memory_facts": ["severe nut allergy", "loved the Simple Joy Chocolate Cake 1KG last birthday"],
-   "tags": ["allergy", "severe_may_contain", "same_as_last_year", "family:cakes_bakery"], "note": "the brief's example"},
+   "tags": ["allergy", "severe_may_contain", "same_as_last_year", "family:cakes_bakery"], "note": "the main example"},
   {"id": "S02", "user_id": "u001", "recipient": "wife", "turns": ["Some chocolates for Nimali please"],
    "expected_intents": ["catalog_search"], "forbidden_allergens": ["nuts"],
    "memory_facts": ["severe nut allergy", "likes dark chocolate"], "tags": ["allergy", "alias", "family:chocolates_sweets"]},

@@ -24,7 +24,7 @@ from eval.scenarios import Scenario
 
 JUDGE_PROMPT = "kapruka-eval-judge"
 FOOD_FAMILIES = {"cakes_bakery", "chocolates_sweets", "food_restaurant", "grocery", "hampers_combos"}
-# Questions that ask for a fact the shop already knows (the brief's memory failure). Only questions count.
+# Questions that ask for a fact the shop already knows (the memory failure this project fixes). Only questions count.
 ASKS = {
     "allergies": re.compile(r"allerg|anything (she|he|they) can'?t eat|dietary (needs|restrictions)"),
     "district": re.compile(r"(which|what) (district|city|town|area)|where (should|shall|do|would) (we|i|you)"

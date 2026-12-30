@@ -1,4 +1,4 @@
-"""Reflect / Revise: the course's Reflection pattern.
+"""Reflect / Revise: the Reflection pattern.
 
 Reflect = the LLM critic + the code safety check (agents/safety_check.py); it passes only when both pass, and the
 critic never sees the code check's result (user decision 2026-12-10). Revise = an LLM that fixes the draft from

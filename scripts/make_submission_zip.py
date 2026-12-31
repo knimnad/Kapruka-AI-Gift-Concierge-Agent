@@ -1,16 +1,18 @@
-"""Build the submission ZIP: the committed code and notebooks, plus the report (Word file).
+"""Build the submission ZIP: the committed code and notebooks, plus the report PDF.
 
 Only files committed to git go in (via ``git archive``), so ``.env``, CLAUDE.md,
 images, raw HTML, Qdrant data, sessions and real profiles can never slip in.
 The report is added on top because it is not committed.
 
-Usage:  python scripts/make_submission_zip.py [--report reports/Kapruka_Gift_Concierge_Report.docx]
+Usage:  python scripts/make_submission_zip.py [--report reports/Kapruka_Gift_Concierge_Report.pdf] [--folder]
+        --folder also unpacks the checked ZIP into a plain folder next to it (to zip and upload by hand).
 """
 
 from __future__ import annotations
 
 import argparse
 import re
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -60,13 +62,23 @@ def check(out: Path) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--report", default="reports/Kapruka_Gift_Concierge_Report.docx")
+    p.add_argument("--report", default="reports/Kapruka_Gift_Concierge_Report.pdf")
     p.add_argument("--out", default="kapruka-gift-concierge-submission.zip")
+    p.add_argument("--folder", action="store_true", help="also unpack it into a plain folder")
     a = p.parse_args()
     report = (ROOT / a.report).resolve()
     if not report.exists():
         sys.exit(f"Report not found: {report}")
-    build(report, (ROOT.parent / a.out).resolve())
+    out = (ROOT.parent / a.out).resolve()
+    build(report, out)
+    if a.folder:
+        folder = out.parent / PREFIX.rstrip("/")
+        if folder.exists():
+            shutil.rmtree(folder)
+        with zipfile.ZipFile(out) as z:
+            z.extractall(out.parent)
+        out.unlink()
+        print(f"folder: {folder}")
 
 
 if __name__ == "__main__":
